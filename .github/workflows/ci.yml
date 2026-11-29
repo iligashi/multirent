@@ -59,6 +59,7 @@ jobs:
       # The seeded owner is the admin the browser test signs in as.
       E2E_ADMIN_EMAIL: admin@nexorarentacar.com
       E2E_ADMIN_PASSWORD: TestAdminPassword!2026
+      E2E_ADMIN_FIRST_NAME: Admin
       SEED_ADMIN_PASSWORD: TestAdminPassword!2026
     steps:
       - uses: actions/checkout@v4

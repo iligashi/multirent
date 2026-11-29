@@ -49,7 +49,8 @@ test('admin can sign in and open reservation management', async ({ page }) => {
   await page.getByRole('button', { name: /sign in/i }).click();
   await expect(page).toHaveURL('/');
 
-  await page.getByRole('button', { name: /e2e/i }).hover();
+  // The navbar shows the admin's first name (the seeded owner is "Admin").
+  await page.getByRole('button', { name: new RegExp(process.env.E2E_ADMIN_FIRST_NAME || 'e2e', 'i') }).hover();
   await page.getByRole('link', { name: /dashboard/i }).click();
   await page.locator('a[href="/admin/reservations"]').click();
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();

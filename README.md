@@ -143,7 +143,7 @@ sign in as the seeded owner, so pass its password:
 ```sh
 cd client
 npx playwright install chromium
-E2E_ADMIN_EMAIL=admin@nexorarentacar.com E2E_ADMIN_PASSWORD=<SEED_ADMIN_PASSWORD> npm run test:e2e
+E2E_ADMIN_EMAIL=admin@nexorarentacar.com E2E_ADMIN_FIRST_NAME=Admin E2E_ADMIN_PASSWORD=<SEED_ADMIN_PASSWORD> npm run test:e2e
 ```
 
 Playwright starts the .NET API (on port 5081) and the web app when they are not already running.
