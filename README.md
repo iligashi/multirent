@@ -2,7 +2,7 @@
 
 ![CI](https://github.com/iligashi/nexorarent/actions/workflows/ci.yml/badge.svg?branch=main)
 
-Nexora Rent a Car is a full-stack vehicle-rental platform for browsing a fleet, submitting reservations, and managing rental operations. The repository contains a Next.js customer experience and an Express API backed by MySQL.
+Nexora Rent a Car is a full-stack vehicle-rental platform for browsing a fleet, submitting reservations, and managing rental operations. This repository contains the Next.js web app; the API is the ASP.NET Core service in [nexorarent-api](https://github.com/iligashi/nexorarent-api), backed by MySQL.
 
 > **Status:** The project includes local development tooling and automated tests, but this repository does not provision production infrastructure. Review [Production operations](./OPERATIONS.md) before deployment. In particular, backups, restore drills, staging, monitoring, and rollback must be configured and verified with the hosting providers.
 
@@ -44,108 +44,49 @@ Admin pages are available after signing in with an authorized staff account. Adm
 
 ### Backend and reliability
 
+The API lives in [nexorarent-api](https://github.com/iligashi/nexorarent-api) (.NET 10). It replaced
+the Express API that used to be in `server/`, route by route, with the same URLs and JSON.
+
 - REST API with request validation, structured logging, request IDs, and health reporting.
 - MySQL-backed reservation workflows with overlap checks and per-car serialization.
 - Hashed, rotating refresh-token sessions with logout/revocation support.
-- Shared Redis-compatible rate limits and S3-compatible image storage in production.
-- MySQL migrations, unit tests, database integration tests, and Playwright browser tests.
+- S3-compatible image storage in production.
+- MySQL migrations, unit, integration and Playwright browser tests.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
     Browser[Customer or admin browser] --> Web[Next.js web app]
-    Web --> API[Express REST API]
+    Web -- /api/v1, /uploads --> API[.NET API: nexorarent-api]
     API --> MySQL[(MySQL)]
-    API --> Redis[(Redis-compatible rate-limit store)]
     API --> Media[(S3-compatible image storage)]
 ```
 
-Redis and object storage are required by the API in production. In development, the API can use process-local rate limits and local image storage. The production API health endpoint reports the database, rate-limit store, and image-storage mode.
+The browser only talks to Next.js, which forwards `/api/v1` and `/uploads` to the API
+(`API_URL`, see `client/next.config.ts`), so the refresh cookie stays first-party.
 
 ## Technology
 
 | Area | Technologies |
 |---|---|
 | Web | Next.js 16, React 19, TypeScript, Tailwind CSS 4, Zustand |
-| API | Node.js 22, Express 4, Zod, JWT |
-| Database | MySQL 8.4-compatible; accessed through `mysql2` |
-| Production integrations | Redis-compatible shared rate limiting; S3-compatible media storage |
-| Quality | Node.js test runner, MySQL integration tests, Playwright, ESLint |
-| CI | GitHub Actions: MySQL migrations/integration, browser workflows, lint, build, and dependency audits |
+| API | [nexorarent-api](https://github.com/iligashi/nexorarent-api): ASP.NET Core (.NET 10), Dapper, JWT |
+| Database | MySQL 8.4-compatible |
+| Production integrations | S3-compatible media storage |
+| Quality | Playwright, ESLint; the API has its own unit and MySQL integration tests |
+| CI | GitHub Actions: browser workflows on the whole stack, lint, build, and dependency audits |
 
 ## Getting started
 
 ### Prerequisites
 
 - Node.js 22 and npm
+- The [.NET 10 SDK](https://dotnet.microsoft.com/download)
 - Docker Desktop with Docker Compose, or a local MySQL-compatible database
 - Git
 
-### 1. Install dependencies
-
-Run these commands from the repository root:
-
-```sh
-npm install
-npm install --prefix server
-npm install --prefix client
-```
-
-### 2. Configure local environment
-
-Copy the example file to the repository root for Docker Compose and to `server/.env` for the API:
-
-```powershell
-Copy-Item .env.example .env
-Copy-Item .env.example server/.env
-```
-
-On macOS/Linux, use `cp .env.example .env` and `cp .env.example server/.env`.
-
-Edit both files and replace the example database passwords. `MYSQL_PASSWORD` in the root `.env` must match `DB_PASSWORD` in `server/.env`; keep the database name, user, and port consistent as well. The example uses MySQL on `127.0.0.1:3307`.
-
-Create `client/.env.local`:
-
-```env
-NEXT_PUBLIC_API_URL=http://localhost:4000/api/v1
-NEXT_PUBLIC_SITE_URL=http://localhost:3000
-```
-
-Do not commit `.env`, `server/.env`, or `client/.env.local`.
-
-### 3. Start MySQL and apply migrations
-
-The included Compose file is for local development only and binds MySQL to loopback:
-
-```sh
-docker compose up -d
-npm run db:migrate
-```
-
-If you use an existing local MySQL instance instead, configure its connection in `server/.env` and create the `drenas_rentacar` database before running migrations.
-
-### 4. Start the application
-
-From the repository root:
-
-```sh
-npm run dev
-```
-
-The web app is available at [http://localhost:3000](http://localhost:3000), the API at [http://localhost:4000/api/v1](http://localhost:4000/api/v1), and the API health endpoint at [http://localhost:4000/api/health](http://localhost:4000/api/health).
-
-The root `dev` script starts the web app and API together. Alternatively, start each service in its own terminal with `npm --prefix server run dev` and `npm --prefix client run dev`.
-
-### Run with the .NET API
-
-The backend is being moved route by route to an ASP.NET Core API in
-[nexorarent-api](https://github.com/iligashi/nexorarent-api). Both backends share the same database
-and JWT secret, and Next.js forwards each `/api/v1` route to the backend that owns it
-(see `client/next.config.ts`). The cars, locations, extras and blog routes are served by .NET; everything else by Express.
-
-Requirements: the [.NET 10 SDK](https://dotnet.microsoft.com/download) and the API checked out next to
-this repository:
+Check out the API next to this repository:
 
 ```
 nexora-dev/
@@ -153,86 +94,75 @@ nexora-dev/
   nexorarent-api/   git clone https://github.com/iligashi/nexorarent-api.git
 ```
 
+Set `API_DIR` if the API is checked out somewhere else.
+
+### Run it
+
 From this repository's root:
 
 ```sh
-npm run setup      # creates .env, server/.env and client/.env.local with random secrets (never overwrites)
+npm install
+npm install --prefix client
+npm run setup      # creates .env, api.env and client/.env.local with random secrets (never overwrites)
 npm run db:up      # MySQL 8.4 in Docker on 127.0.0.1:3307
 npm run db:reset   # tables and sample data
-npm run dev:all    # Next.js :3000, Express :4000, .NET :5080
+npm run dev        # Next.js :3000, .NET API :5080
 ```
 
-Open [http://localhost:3000](http://localhost:3000). The browser only talks to Next.js, so the refresh
-cookie stays first-party. To run without the .NET API, remove `DOTNET_API_URL` from
-`client/.env.local`; to call Express directly as before, set
-`NEXT_PUBLIC_API_URL=http://localhost:4000/api/v1` and remove `EXPRESS_API_URL`.
+Open [http://localhost:3000](http://localhost:3000). Sign in to the admin with
+`admin@nexorarentacar.com` and `SEED_ADMIN_PASSWORD` from `api.env`. The API health endpoint is
+[http://localhost:5080/api/health](http://localhost:5080/api/health).
 
-`npm run dev:dotnet` loads `server/.env`, so the .NET API always uses the same database and
-`JWT_SECRET` as Express. Set `DOTNET_API_DIR` if the API is checked out somewhere else.
+`api.env` holds the API's settings (`DB_*`, `JWT_*`, `CLIENT_URL`); `MYSQL_PASSWORD` in `.env` must
+match its `DB_PASSWORD`. If you use an existing local MySQL instead of Docker, point `api.env` at it
+and create the `drenas_rentacar` database before `npm run db:reset`. An older checkout's
+`server/.env` is still read when `api.env` does not exist. Do not commit `.env`, `api.env` or
+`client/.env.local`.
 
 ## Development commands
 
 | Command (from repository root) | Purpose |
 |---|---|
 | `npm run setup` | Create local env files with generated secrets |
-| `npm run dev` | Start the API and web app |
-| `npm run dev:all` | Start the web app, Express API and .NET API |
+| `npm run dev` | Start the web app and the .NET API |
+| `npm run dev:client` / `npm run dev:api` | Start one of them |
 | `npm run db:up` / `npm run db:down` | Start or stop the local MySQL container |
-| `npm run db:migrate` | Apply pending MySQL migrations |
+| `npm run db:migrate` | Apply pending MySQL migrations (the API's `migrate` command) |
 | `npm run db:seed` | Insert development seed data (safe to rerun; set `SEED_ADMIN_PASSWORD` or a random owner password is printed) |
 | `npm run db:reset` | Apply migrations and seed data |
-| `npm --prefix server test` | Run backend unit tests |
 | `npm --prefix client run lint` | Run frontend ESLint |
 | `npm --prefix client run build` | Build the frontend for production |
 
-### Database integration tests
-
-Backend integration tests need a migrated MySQL database. In PowerShell:
-
-```powershell
-$env:RUN_DB_INTEGRATION_TESTS = "1"
-npm --prefix server test
-Remove-Item Env:RUN_DB_INTEGRATION_TESTS
-```
+The API's own tests run in its repository (`dotnet test`).
 
 ### Browser end-to-end tests
 
-After applying migrations, prepare the isolated E2E admin account using test mode, install Chromium once, then run the Playwright workflows:
-
-```powershell
-$env:NODE_ENV = "test"
-npm --prefix server run test:e2e:prepare
-Remove-Item Env:NODE_ENV
-```
+With a migrated and seeded database, install Chromium once and run the Playwright workflows. They
+sign in as the seeded owner, so pass its password:
 
 ```sh
 cd client
 npx playwright install chromium
-npm run test:e2e
+E2E_ADMIN_EMAIL=admin@nexorarentacar.com E2E_ADMIN_PASSWORD=<SEED_ADMIN_PASSWORD> npm run test:e2e
 ```
 
-Playwright starts the app services when they are not already running. The E2E setup script refuses to run unless `NODE_ENV=test`; its test credentials are for local/CI verification only.
+Playwright starts the .NET API (on port 5081) and the web app when they are not already running.
 
 ## Configuration
 
-See [`.env.example`](./.env.example) for the local Compose and application variables.
-
 | Variable | Used by | Purpose |
 |---|---|---|
-| `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | API | Runtime MySQL connection |
-| `JWT_SECRET`, `JWT_REFRESH_SECRET` | API | Separate access-token and refresh-token signing secrets |
-| `CLIENT_URL` | API | Allowed browser origins; HTTPS origins are required in production |
-| `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SITE_URL` | Web build | Public API and site URLs |
-| `REDIS_URL` | API | Shared production rate-limit storage |
-| `OBJECT_STORAGE_BUCKET`, `OBJECT_STORAGE_REGION`, `OBJECT_STORAGE_PUBLIC_URL` | API | Production image storage and public media URL |
-| `OBJECT_STORAGE_ENDPOINT`, `OBJECT_STORAGE_FORCE_PATH_STYLE` | API | Optional S3-compatible provider settings |
-| `MIGRATION_DB_USER`, `MIGRATION_DB_PASSWORD` | Release migration step | Separate production migration account |
+| `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SITE_URL` | Web build | Public API base (`/api/v1` with `API_URL`) and site URL |
+| `API_URL` | Web server | The .NET API that `/api/v1` and `/uploads` are forwarded to (`DOTNET_API_URL` is still read) |
 
-Production startup validates its required database, HTTPS, secret, Redis, and object-storage configuration. Supply object-storage credentials through the hosting provider’s workload identity or secret manager; do not put credentials in the repository. See [OPERATIONS.md](./OPERATIONS.md) for deployment, migration, health, backup, restore, and rollback guidance.
+The API's settings (database, JWT, CORS, object storage, migration account) are documented in
+[nexorarent-api](https://github.com/iligashi/nexorarent-api#run-locally). See
+[OPERATIONS.md](./OPERATIONS.md) for deployment, migration, health, backup, restore, and rollback
+guidance.
 
 ## API overview
 
-Base URL: `http://localhost:4000/api/v1`
+Base URL: `http://localhost:5080/api/v1` (or `/api/v1` through Next.js)
 
 | Method | Route | Description |
 |---|---|---|
@@ -257,20 +187,18 @@ client/                 Next.js application and Playwright browser tests
   e2e/                  Customer and admin browser workflows
   lib/                  API client and utilities
   stores/               Zustand state stores
-server/                 Express API
-  src/db/migrations/    MySQL schema and data migrations
-  src/db/seeds/         Development seed script
-  src/routes/           REST endpoints
-  src/services/         Booking, auth-session, and domain logic
-  test/                 Unit and MySQL integration tests
+scripts/                Local setup and the API runner (api.mjs)
 docs/screenshots/       Product screenshots used in this README
 ```
 
+The schema migrations and seed live in nexorarent-api (`src/NexoraRent.Infrastructure/Migrations`).
+
 ## Production and data safety
 
-- This repository does **not** create a production deployment, managed database, Redis service, object-storage bucket, backup schedule, or monitoring integration.
-- The current migration history includes local/demo fixture data, and the standalone development seed script creates an owner account (`admin@nexorarentacar.com`) whose password comes from `SEED_ADMIN_PASSWORD` or is generated randomly. Review and remove or replace these fixtures and seed behavior before using the migration chain in a production environment. Never run development seed/reset commands against production.
-- Use separate least-privilege runtime and migration database users, strong unique JWT secrets, HTTPS, a shared Redis-compatible rate-limit store, and durable object storage.
+- This repository does **not** create a production deployment, managed database, object-storage bucket, backup schedule, or monitoring integration.
+- The migration history includes local/demo fixture data, and the development seed creates an owner account (`admin@nexorarentacar.com`) whose password comes from `SEED_ADMIN_PASSWORD` or is generated randomly. Review these fixtures before using the migration chain in a new production environment. Never run development seed/reset commands against production.
+- Use separate least-privilege runtime and migration database users, strong unique JWT secrets, HTTPS, and durable object storage.
+- Rate limits are kept in the API process's memory: run a single API instance, or the limits apply per instance.
 - Audit rows are written before successful admin mutation responses are returned, but the audit write and business mutation are not an atomic transactional outbox.
 - Backups, restore drills, provider-specific deployment, and rollback must be tested and documented outside this repository before accepting real customer bookings.
 
