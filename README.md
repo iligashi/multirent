@@ -196,7 +196,7 @@ The schema migrations and seed live in nexorarent-api (`src/NexoraRent.Infrastru
 ## Production and data safety
 
 - This repository does **not** create a production deployment, managed database, object-storage bucket, backup schedule, or monitoring integration.
-- The migration history includes local/demo fixture data, and the development seed creates an owner account (`admin@nexorarentacar.com`) whose password comes from `SEED_ADMIN_PASSWORD` or is generated randomly. Review these fixtures before using the migration chain in a new production environment. Never run development seed/reset commands against production.
+- The development seed creates an owner account (`admin@nexorarentacar.com`) whose password comes from `SEED_ADMIN_PASSWORD` or is generated randomly. Never run development seed/reset commands against production. (Express's migrations also inserted a local data snapshot with user accounts; the .NET `migrate` leaves it out, but databases migrated by Express still contain those rows.)
 - Use separate least-privilege runtime and migration database users, strong unique JWT secrets, HTTPS, and durable object storage.
 - Rate limits are kept in the API process's memory: run a single API instance, or the limits apply per instance.
 - Audit rows are written before successful admin mutation responses are returned, but the audit write and business mutation are not an atomic transactional outbox.
