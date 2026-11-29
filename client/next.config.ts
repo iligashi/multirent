@@ -3,36 +3,26 @@ import type { NextConfig } from "next";
 /**
  * API routing.
  *
- * When EXPRESS_API_URL is set, the browser calls the API on this site's own
- * origin (NEXT_PUBLIC_API_URL=/api/v1) and Next.js forwards each request to
- * the backend that owns the route. That keeps the refresh-token cookie
- * first-party and lets routes move from Express to the .NET API one group at
- * a time (see https://github.com/iligashi/nexorarent-api).
+ * When API_URL is set (the .NET API, https://github.com/iligashi/nexorarent-api),
+ * the browser calls the API on this site's own origin (NEXT_PUBLIC_API_URL=/api/v1)
+ * and Next.js forwards /api/v1 and /uploads to it. That keeps the refresh-token
+ * cookie first-party.
  *
- * When EXPRESS_API_URL is not set, no rewrites are added and the client calls
- * NEXT_PUBLIC_API_URL directly, as before.
+ * DOTNET_API_URL, its name while routes moved from Express one group at a time,
+ * is still read so a deployment keeps working until its settings are renamed.
+ *
+ * When neither is set, no rewrites are added and the client calls
+ * NEXT_PUBLIC_API_URL directly.
  */
-const expressApiUrl = process.env.EXPRESS_API_URL?.replace(/\/+$/, "");
-const dotnetApiUrl = process.env.DOTNET_API_URL?.replace(/\/+$/, "");
-
-/** Route groups under /api/v1 that the .NET API serves when DOTNET_API_URL is set. */
-const DOTNET_ROUTE_GROUPS = ["cars", "locations", "extras", "blog", "auth"] as const;
+const apiUrl = (process.env.API_URL || process.env.DOTNET_API_URL)?.replace(/\/+$/, "");
 
 function apiRewrites() {
-  if (!expressApiUrl) return [];
-
-  const dotnetRoutes = dotnetApiUrl
-    ? DOTNET_ROUTE_GROUPS.flatMap((group) => [
-        { source: `/api/v1/${group}`, destination: `${dotnetApiUrl}/api/v1/${group}` },
-        { source: `/api/v1/${group}/:path*`, destination: `${dotnetApiUrl}/api/v1/${group}/:path*` },
-      ])
-    : [];
+  if (!apiUrl) return [];
 
   return [
-    ...dotnetRoutes,
-    { source: "/api/v1/:path*", destination: `${expressApiUrl}/api/v1/:path*` },
-    // Uploaded car images are served by Express.
-    { source: "/uploads/:path*", destination: `${expressApiUrl}/uploads/:path*` },
+    { source: "/api/v1/:path*", destination: `${apiUrl}/api/v1/:path*` },
+    // Uploaded car images, when the API stores them locally (outside production).
+    { source: "/uploads/:path*", destination: `${apiUrl}/uploads/:path*` },
   ];
 }
 

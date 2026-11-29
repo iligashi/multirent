@@ -5,17 +5,15 @@
   "description": "Premium Rent-a-Car platform for Drenas, Kosovo",
   "scripts": {
     "setup": "node scripts/setup-local.mjs",
-    "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
-    "dev:all": "concurrently -n express,next,dotnet -c blue,green,magenta \"npm run dev:server\" \"npm run dev:client\" \"npm run dev:dotnet\"",
+    "dev": "concurrently -n next,api -c green,magenta \"npm run dev:client\" \"npm run dev:api\"",
     "dev:client": "cd client && npm run dev",
-    "dev:server": "cd server && npm run dev",
-    "dev:dotnet": "node --env-file=server/.env scripts/dev-dotnet.mjs",
+    "dev:api": "node scripts/api.mjs dev",
     "db:up": "docker compose up -d --wait mysql",
     "db:down": "docker compose down",
     "build:client": "cd client && npm run build",
-    "db:migrate": "cd server && npm run db:migrate",
-    "db:seed": "cd server && npm run db:seed",
-    "db:reset": "cd server && npm run db:reset"
+    "db:migrate": "node scripts/api.mjs migrate",
+    "db:seed": "node scripts/api.mjs seed",
+    "db:reset": "node scripts/api.mjs migrate && node scripts/api.mjs seed"
   },
   "devDependencies": {
     "concurrently": "^8.2.2"

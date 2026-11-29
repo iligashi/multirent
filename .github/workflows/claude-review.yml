@@ -65,9 +65,8 @@ jobs:
               every route, input validation, SQL injection (all SQL must be parameterized),
               XSS/CSRF, cookie flags, rate limits, data that one user could see of another.
             - Correctness: races and transactions, error paths, time zones, null handling.
-              While the Express API and the .NET API share one database, a ported route must
-              keep the Express URL, status codes, messages and JSON shape, or the difference
-              must be listed in docs/migration-plan.md.
+              The API lives in github.com/iligashi/nexorarent-api: client changes must match
+              its routes, status codes and snake_case JSON.
             - Clean code: naming, duplication, dead code, strict typing, consistency with the
               patterns already in the repo.
             - Repo health: tests for new behaviour, CI, docs updated with the change.

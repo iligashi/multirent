@@ -1,4 +1,10 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { defineConfig, devices } from '@playwright/test';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+// The .NET API checkout, next to this repo unless API_DIR says otherwise (CI checks it out there).
+const apiDir = path.resolve(process.env.API_DIR || path.join(here, '..', '..', 'nexorarent-api'));
 
 export default defineConfig({
   testDir: './e2e',
@@ -14,16 +20,16 @@ export default defineConfig({
   },
   webServer: [
     {
-      command: 'npm run start',
-      url: 'http://127.0.0.1:4000/api/health',
+      command: `dotnet run --project "${path.join(apiDir, 'src', 'NexoraRent.Api')}" -c Release --no-launch-profile -- --urls http://127.0.0.1:5081`,
+      url: 'http://127.0.0.1:5081/api/health',
       reuseExistingServer: !process.env.CI,
-      timeout: 120_000,
+      timeout: 180_000,
       env: {
         ...process.env,
-        NODE_ENV: 'test',
-        PORT: '4000',
+        // Development allows the 127.0.0.1 origin for CORS and the refresh cookie checks.
+        ASPNETCORE_ENVIRONMENT: 'Development',
+        UPLOADS_DIR: path.join(here, 'test-results', 'uploads'),
       },
-      cwd: '../server',
     },
     {
       command: 'npm run dev -- --hostname 127.0.0.1 --port 3003',
@@ -32,7 +38,9 @@ export default defineConfig({
       timeout: 120_000,
       env: {
         ...process.env,
-        NEXT_PUBLIC_API_URL: 'http://127.0.0.1:4000/api/v1',
+        // As in production: the browser calls this site and Next.js forwards to the API.
+        NEXT_PUBLIC_API_URL: '/api/v1',
+        API_URL: 'http://127.0.0.1:5081',
         NEXT_PUBLIC_SITE_URL: 'http://127.0.0.1:3003',
       },
     },

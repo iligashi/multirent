@@ -2,10 +2,13 @@ node_modules/
 .env
 .env.local
 .env.production
+api.env
 .next/
 dist/
-server/uploads/*
-!server/uploads/.gitkeep
+# Local image uploads of the .NET API (UPLOADS_DIR, see scripts/api.mjs)
+/uploads/
 *.log
 .DS_Store
 Thumbs.db
+# Local leftovers (.env, node_modules, uploads) of the removed Express API
+/server/

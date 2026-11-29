@@ -267,7 +267,7 @@ export default function CarForm({ car, onSubmit, loading }: CarFormProps) {
                       <div key={img.id} className="relative group rounded-lg overflow-hidden border border-gray-200">
                         <div className="aspect-[4/3] bg-gray-100">
                           <img
-                            src={img.url.startsWith('http') ? img.url : `http://localhost:4000${img.url}`}
+                            src={img.url.startsWith('http') ? img.url : `${process.env.NEXT_PUBLIC_API_URL?.replace('/api/v1', '') || ''}${img.url}`}
                             alt={img.alt_text || ''}
                             className="w-full h-full object-cover"
                           />
