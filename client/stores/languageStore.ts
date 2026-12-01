@@ -206,6 +206,8 @@ const translations = {
     // ============ LOGIN PAGE ============
     welcomeBack: 'Welcome Back',
     signInSubtitle: 'Sign in to manage your reservations',
+    staffSignInTitle: 'Staff Sign In',
+    staffSignInSubtitle: 'Sign in to the admin area of your company',
     password: 'Password',
     signIn: 'Sign In',
     noAccount: "Don't have an account?",
@@ -853,6 +855,8 @@ const translations = {
     // ============ LOGIN PAGE ============
     welcomeBack: 'Mirë se Erdhët Përsëri',
     signInSubtitle: 'Hyni për të menaxhuar rezervimet tuaja',
+    staffSignInTitle: 'Hyrja e Stafit',
+    staffSignInSubtitle: 'Hyni në panelin e administrimit të kompanisë suaj',
     password: 'Fjalëkalimi',
     signIn: 'Hyr',
     noAccount: 'Nuk keni llogari?',

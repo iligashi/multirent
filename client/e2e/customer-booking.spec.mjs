@@ -43,15 +43,13 @@ test('customer can register, book a car, and cancel the reservation', async ({ p
 });
 
 test('admin can sign in and open reservation management', async ({ page }) => {
-  await page.goto('/auth/login');
+  // Staff have their own sign-in; the store's is for its customers.
+  await page.goto('/staff/login');
   await page.getByPlaceholder('your@email.com').fill(process.env.E2E_ADMIN_EMAIL || 'e2e-admin@nexorarent.test');
   await page.getByPlaceholder(/password/i).fill(process.env.E2E_ADMIN_PASSWORD || 'TestAdminPassword!2026');
   await page.getByRole('button', { name: /sign in/i }).click();
-  await expect(page).toHaveURL('/');
+  await expect(page).toHaveURL('/admin');
 
-  // The navbar shows the admin's first name (the seeded owner is "Admin").
-  await page.getByRole('button', { name: new RegExp(process.env.E2E_ADMIN_FIRST_NAME || 'e2e', 'i') }).hover();
-  await page.getByRole('link', { name: /dashboard/i }).click();
   await page.locator('a[href="/admin/reservations"]').click();
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(page.getByRole('table')).toBeVisible();
