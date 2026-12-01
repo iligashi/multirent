@@ -98,11 +98,6 @@ export default function Navbar() {
                     </div>
                   </div>
                 )}
-                {['staff', 'manager', 'owner'].includes(user.role) && (
-                  <Link href="/admin" className="block px-4 py-2 text-sm text-text-secondary hover:text-white hover:bg-bg-tertiary">
-                    {t.dashboard}
-                  </Link>
-                )}
                 <Link href="/my-bookings" className="block px-4 py-2 text-sm text-text-secondary hover:text-white hover:bg-bg-tertiary">
                   {t.myBookings}
                 </Link>

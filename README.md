@@ -143,7 +143,7 @@ sign in as the seeded owner, so pass its password:
 ```sh
 cd client
 npx playwright install chromium
-E2E_ADMIN_EMAIL=admin@nexorarentacar.com E2E_ADMIN_FIRST_NAME=Admin E2E_ADMIN_PASSWORD=<SEED_ADMIN_PASSWORD> npm run test:e2e
+E2E_ADMIN_EMAIL=admin@nexorarentacar.com E2E_ADMIN_PASSWORD=<SEED_ADMIN_PASSWORD> npm run test:e2e
 ```
 
 Playwright starts the .NET API (on port 5081) and the web app when they are not already running.
@@ -167,7 +167,8 @@ Base URL: `http://localhost:5080/api/v1` (or `/api/v1` through Next.js)
 | Method | Route | Description |
 |---|---|---|
 | `POST` | `/auth/register` | Register a customer |
-| `POST` | `/auth/login` | Authenticate a user |
+| `POST` | `/auth/login` | Sign in a customer of the store |
+| `POST` | `/auth/staff/login` | Sign in a staff member (the admin area, at `/staff/login`) |
 | `GET` | `/cars` | Browse vehicles with filters and pagination |
 | `GET` | `/cars/:id/availability` | Check vehicle availability for a date range |
 | `GET` | `/locations` | List pickup and drop-off locations |

@@ -32,7 +32,7 @@ const navItemDefs = [
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  const { user, isLoading, fetchUser, logout } = useAuthStore();
+  const { staffUser: user, isLoading, fetchStaffUser, staffLogout } = useAuthStore();
   const { t } = useLanguageStore();
   const router = useRouter();
   const pathname = usePathname();
@@ -40,12 +40,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
-    fetchUser();
-  }, [fetchUser]);
+    fetchStaffUser();
+  }, [fetchStaffUser]);
 
   useEffect(() => {
     if (!isLoading && (!user || !['staff', 'manager', 'owner'].includes(user.role))) {
-      router.push('/auth/login');
+      router.push('/staff/login');
     }
   }, [user, isLoading, router]);
 
@@ -159,7 +159,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 <p className="text-sm font-medium text-gray-900">{user.first_name} {user.last_name}</p>
                 <p className="text-xs text-gray-500 capitalize">{user.role}</p>
               </div>
-              <button onClick={() => { logout(); router.push('/auth/login'); }} className="p-2 text-gray-400 hover:text-red-500 transition-colors" title={t.logout}>
+              <button onClick={() => { staffLogout(); router.push('/staff/login'); }} className="p-2 text-gray-400 hover:text-red-500 transition-colors" title={t.logout}>
                 <LogOut className="w-4 h-4" />
               </button>
             </div>
