@@ -23,6 +23,29 @@ export interface StaffAccess {
 }
 
 /** A company as the platform area lists it (GET /platform/companies). */
+/** One row of the platform audit log (ADR 9 in nexorarent-api). */
+export interface PlatformAuditEvent {
+  id: number;
+  created_at: string;
+  action: string;
+  /** Null for the command line, or a deleted user. */
+  actor: { id: string; email: string; name: string | null } | null;
+  tenant: { id: string; slug: string; name: string } | null;
+  target_id: string | null;
+  support_session_id: string | null;
+  request_id: string | null;
+  method: string | null;
+  path: string | null;
+  status_code: number | null;
+  reason: string | null;
+  change_summary: unknown;
+}
+
+export interface PlatformAuditFilters {
+  actions: string[];
+  actors: { id: string; email: string; name: string | null }[];
+}
+
 export interface PlatformCompany {
   id: string;
   slug: string;
