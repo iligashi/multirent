@@ -8,7 +8,7 @@ import {
   LayoutDashboard, Car, CalendarDays, Users, TrendingUp,
   FileText, Mail, Settings, ChevronsLeft, ChevronsRight,
   LogOut, Menu, X, Star, Wrench, DollarSign, Award,
-  MessageSquare, Truck, Gauge, Building2, ShieldCheck, KeyRound, ScrollText, LifeBuoy,
+  MessageSquare, Truck, Gauge, Building2, ShieldCheck, KeyRound, ScrollText, LifeBuoy, UsersRound,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/stores/authStore';
@@ -20,6 +20,7 @@ import type { StaffCompany } from '@/types';
 
 const platformHome = '/admin/platform';
 const auditPage = '/admin/platform/audit';
+const staffPage = '/admin/platform/staff';
 /** The user's own sign-in settings: open to every staff user, with or without a company. */
 const securityPage = '/admin/security';
 
@@ -78,6 +79,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
 
   const canUsePlatform = platformPermissions.includes('platform.tenants.read');
   const canReadAudit = platformPermissions.includes('platform.audit.read');
+  const canManageStaff = platformPermissions.includes('platform.staff.grant');
   // In a support session the company is the session's, never one of the user's own.
   const company = useMemo<StaffCompany | null>(() => (supportSession
     ? { id: supportSession.tenant_id, slug: supportSession.tenant_slug, name: supportSession.tenant_name, status: 'active', role: 'staff' }
@@ -153,13 +155,14 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
     ? [
         { href: platformHome, icon: Building2, labelKey: 'adminCompaniesLabel' },
         ...(canReadAudit ? [{ href: auditPage, icon: ScrollText, labelKey: 'auditLogTitle' as const }] : []),
+        ...(canManageStaff ? [{ href: staffPage, icon: UsersRound, labelKey: 'platformStaffTitle' as const }] : []),
       ]
     : [];
   const accountItems: NavItem[] = [{ href: securityPage, icon: KeyRound, labelKey: 'mfaTitle' }];
 
   const isActive = (href: string) => {
     if (href === '/admin') return pathname === '/admin';
-    if (href === platformHome) return onPlatformPage && !pathname.startsWith(auditPage);
+    if (href === platformHome) return onPlatformPage && !pathname.startsWith(auditPage) && !pathname.startsWith(staffPage);
     return pathname.startsWith(href);
   };
 

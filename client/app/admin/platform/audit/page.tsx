@@ -21,6 +21,7 @@ const actionLabels = {
   'tenant.reopen': 'auditTenantReopen',
   'tenant.close': 'auditTenantClose',
   'platform_staff.grant': 'auditStaffGrant',
+  'platform_staff.revoke': 'auditStaffRevoke',
   'support_session.open': 'auditSupportOpen',
   'support_session.end': 'auditSupportEnd',
   'support_session.request': 'auditSupportRequest',
