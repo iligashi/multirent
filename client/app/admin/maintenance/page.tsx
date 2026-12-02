@@ -77,7 +77,7 @@ const statusConfigStyles: Record<string, { bg: string; text: string }> = {
   in_progress: { bg: 'bg-yellow-50', text: 'text-yellow-700' },
   completed: { bg: 'bg-green-50', text: 'text-green-700' },
   overdue: { bg: 'bg-red-50', text: 'text-red-700' },
-  cancelled: { bg: 'bg-gray-50', text: 'text-gray-500' },
+  cancelled: { bg: 'bg-slate-50', text: 'text-ink-muted' },
 };
 
 function StatusBadge({ status, label }: { status: string; label: string }) {
@@ -399,7 +399,7 @@ export default function AdminMaintenancePage() {
       key: 'car',
       label: 'Car',
       render: (r: MaintenanceRecord) => (
-        <span className="font-medium text-gray-900">{r.car_brand} {r.car_model}</span>
+        <span className="font-medium text-ink">{r.car_brand} {r.car_model}</span>
       ),
     },
     {
@@ -420,13 +420,13 @@ export default function AdminMaintenancePage() {
     {
       key: 'vendor',
       label: 'Vendor',
-      render: (r: MaintenanceRecord) => <span className="text-gray-600">{r.vendor || '-'}</span>,
+      render: (r: MaintenanceRecord) => <span className="text-slate-600">{r.vendor || '-'}</span>,
     },
     {
       key: 'cost',
       label: 'Cost',
       render: (r: MaintenanceRecord) => (
-        <span className="font-semibold text-gray-900">{r.cost != null ? formatPrice(r.cost) : '-'}</span>
+        <span className="font-semibold text-ink">{r.cost != null ? formatPrice(r.cost) : '-'}</span>
       ),
     },
     {
@@ -447,7 +447,7 @@ export default function AdminMaintenancePage() {
             <button
               onClick={(e) => { e.stopPropagation(); openEditRecord(r); }}
               title="Edit"
-              className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-500 transition-colors"
+              className="p-1.5 rounded-lg hover:bg-slate-100 text-ink-muted transition-colors"
             >
               <Edit className="w-4 h-4" />
             </button>
@@ -472,7 +472,7 @@ export default function AdminMaintenancePage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center gap-3">
-          <h1 className="text-2xl font-bold text-gray-900 font-outfit">Maintenance Scheduler</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-ink">Maintenance Scheduler</h1>
           {alerts.length > 0 && (
             <span className="inline-flex items-center justify-center min-w-[24px] h-6 px-2 rounded-full bg-red-500 text-white text-xs font-bold">
               {alerts.length}
@@ -481,14 +481,14 @@ export default function AdminMaintenancePage() {
         </div>
         <button
           onClick={openAddRecord}
-          className="inline-flex items-center gap-2 bg-[#FF4D30] text-white px-4 py-2.5 rounded-lg text-sm font-semibold hover:bg-[#E6442B] transition-colors"
+          className="inline-flex items-center gap-2 bg-primary text-white px-4 py-2.5 rounded-lg text-sm font-semibold hover:bg-primary-hover transition-colors"
         >
           <Plus className="w-4 h-4" /> New Record
         </button>
       </div>
 
       {/* Main Tabs */}
-      <div className="flex gap-1 bg-gray-100 p-1 rounded-lg w-fit">
+      <div className="flex gap-1 bg-slate-100 p-1 rounded-lg w-fit">
         {mainTabs.map((tab) => {
           const Icon = tab.icon;
           return (
@@ -498,8 +498,8 @@ export default function AdminMaintenancePage() {
               className={cn(
                 'flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors',
                 activeTab === tab.key
-                  ? 'bg-white text-gray-900 shadow-sm'
-                  : 'text-gray-500 hover:text-gray-700'
+                  ? 'bg-white text-ink shadow-sm'
+                  : 'text-ink-muted hover:text-slate-700'
               )}
             >
               <Icon className="w-4 h-4" />
@@ -517,17 +517,17 @@ export default function AdminMaintenancePage() {
           {alertsLoading ? (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {[...Array(3)].map((_, i) => (
-                <div key={i} className="bg-white rounded-xl border border-gray-100 p-5 animate-pulse">
-                  <div className="h-4 bg-gray-100 rounded w-2/3 mb-3" />
-                  <div className="h-3 bg-gray-100 rounded w-1/2 mb-2" />
-                  <div className="h-3 bg-gray-100 rounded w-1/3" />
+                <div key={i} className="bg-card rounded-xl border border-line shadow-sm p-5 animate-pulse">
+                  <div className="h-4 bg-slate-100 rounded w-2/3 mb-3" />
+                  <div className="h-3 bg-slate-100 rounded w-1/2 mb-2" />
+                  <div className="h-3 bg-slate-100 rounded w-1/3" />
                 </div>
               ))}
             </div>
           ) : alerts.length === 0 ? (
-            <div className="bg-white rounded-xl border border-gray-100 p-12 text-center">
+            <div className="bg-card rounded-xl border border-line shadow-sm p-12 text-center">
               <Check className="w-12 h-12 text-green-400 mx-auto mb-3" />
-              <p className="text-gray-500 text-sm">No upcoming or overdue maintenance alerts.</p>
+              <p className="text-ink-muted text-sm">No upcoming or overdue maintenance alerts.</p>
             </div>
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -541,7 +541,7 @@ export default function AdminMaintenancePage() {
                       'rounded-xl border p-5 transition-shadow hover:shadow-md',
                       isOverdue
                         ? 'bg-red-50 border-red-200'
-                        : 'bg-orange-50 border-orange-200'
+                        : 'bg-amber-50 border-amber-200'
                     )}
                   >
                     <div className="flex items-start justify-between mb-3">
@@ -549,24 +549,24 @@ export default function AdminMaintenancePage() {
                         <AlertTriangle
                           className={cn(
                             'w-5 h-5',
-                            isOverdue ? 'text-red-500' : 'text-orange-500'
+                            isOverdue ? 'text-red-500' : 'text-amber-500'
                           )}
                         />
                         <span
                           className={cn(
                             'text-xs font-bold uppercase tracking-wide',
-                            isOverdue ? 'text-red-600' : 'text-orange-600'
+                            isOverdue ? 'text-red-600' : 'text-amber-600'
                           )}
                         >
                           {isOverdue ? 'Overdue' : 'Upcoming'}
                         </span>
                       </div>
                     </div>
-                    <h3 className="font-semibold text-gray-900 mb-1">{alert.type_name}</h3>
-                    <p className="text-sm text-gray-600 mb-2">
+                    <h3 className="font-semibold text-ink mb-1">{alert.type_name}</h3>
+                    <p className="text-sm text-slate-600 mb-2">
                       {alert.car_brand} {alert.car_model}
                     </p>
-                    <div className="flex items-center gap-1.5 text-sm text-gray-500">
+                    <div className="flex items-center gap-1.5 text-sm text-ink-muted">
                       <Calendar className="w-3.5 h-3.5" />
                       <span>{formatDate(alert.scheduled_date)}</span>
                     </div>
@@ -584,7 +584,7 @@ export default function AdminMaintenancePage() {
       {activeTab === 'records' && (
         <div className="space-y-4">
           {/* Status filter */}
-          <div className="flex gap-1 bg-gray-100 p-1 rounded-lg w-fit">
+          <div className="flex gap-1 bg-slate-100 p-1 rounded-lg w-fit">
             {statusFilterTabs.map((tab) => (
               <button
                 key={tab.value}
@@ -592,8 +592,8 @@ export default function AdminMaintenancePage() {
                 className={cn(
                   'px-4 py-2 rounded-md text-sm font-medium transition-colors',
                   recordStatusFilter === tab.value
-                    ? 'bg-white text-gray-900 shadow-sm'
-                    : 'text-gray-500 hover:text-gray-700'
+                    ? 'bg-white text-ink shadow-sm'
+                    : 'text-ink-muted hover:text-slate-700'
                 )}
               >
                 {tab.label}
@@ -611,21 +611,21 @@ export default function AdminMaintenancePage() {
           {/* Pagination */}
           {totalPages > 1 && (
             <div className="flex items-center justify-between">
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-ink-muted">
                 Showing {(recordPage - 1) * recordLimit + 1}&ndash;{Math.min(recordPage * recordLimit, recordsTotal)} of {recordsTotal}
               </p>
               <div className="flex gap-2">
                 <button
                   onClick={() => setRecordPage((p) => Math.max(1, p - 1))}
                   disabled={recordPage === 1}
-                  className="px-3 py-1.5 text-sm border border-gray-200 rounded-lg disabled:opacity-50 hover:bg-gray-50"
+                  className="px-3 py-1.5 text-sm border border-line rounded-lg disabled:opacity-50 hover:bg-slate-50"
                 >
                   Prev
                 </button>
                 <button
                   onClick={() => setRecordPage((p) => Math.min(totalPages, p + 1))}
                   disabled={recordPage === totalPages}
-                  className="px-3 py-1.5 text-sm border border-gray-200 rounded-lg disabled:opacity-50 hover:bg-gray-50"
+                  className="px-3 py-1.5 text-sm border border-line rounded-lg disabled:opacity-50 hover:bg-slate-50"
                 >
                   Next
                 </button>
@@ -643,43 +643,43 @@ export default function AdminMaintenancePage() {
           <div className="flex justify-end">
             <button
               onClick={openAddType}
-              className="inline-flex items-center gap-2 bg-[#FF4D30] text-white px-4 py-2.5 rounded-lg text-sm font-semibold hover:bg-[#E6442B] transition-colors"
+              className="inline-flex items-center gap-2 bg-primary text-white px-4 py-2.5 rounded-lg text-sm font-semibold hover:bg-primary-hover transition-colors"
             >
               <Plus className="w-4 h-4" /> Add Type
             </button>
           </div>
 
           {typesLoading ? (
-            <div className="bg-white rounded-xl border border-gray-100 p-6 animate-pulse space-y-4">
+            <div className="bg-card rounded-xl border border-line shadow-sm p-6 animate-pulse space-y-4">
               {[...Array(4)].map((_, i) => (
-                <div key={i} className="h-12 bg-gray-100 rounded" />
+                <div key={i} className="h-12 bg-slate-100 rounded" />
               ))}
             </div>
           ) : types.length === 0 ? (
-            <div className="bg-white rounded-xl border border-gray-100 p-12 text-center">
-              <Wrench className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-              <p className="text-gray-500 text-sm">No maintenance types defined yet.</p>
+            <div className="bg-card rounded-xl border border-line shadow-sm p-12 text-center">
+              <Wrench className="w-12 h-12 text-slate-300 mx-auto mb-3" />
+              <p className="text-ink-muted text-sm">No maintenance types defined yet.</p>
             </div>
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {types.map((t) => (
                 <div
                   key={t.id}
-                  className="bg-white rounded-xl border border-gray-100 p-5 hover:shadow-md transition-shadow"
+                  className="bg-card rounded-xl border border-line p-5 hover:shadow-md transition-shadow"
                 >
                   <div className="flex items-start justify-between mb-2">
-                    <h3 className="font-semibold text-gray-900">{t.name}</h3>
+                    <h3 className="font-semibold text-ink">{t.name}</h3>
                     <button
                       onClick={() => openEditType(t)}
-                      className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 transition-colors"
+                      className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400 transition-colors"
                     >
                       <Edit className="w-4 h-4" />
                     </button>
                   </div>
                   {t.description && (
-                    <p className="text-sm text-gray-500 mb-3">{t.description}</p>
+                    <p className="text-sm text-ink-muted mb-3">{t.description}</p>
                   )}
-                  <div className="flex flex-wrap gap-3 text-xs text-gray-500">
+                  <div className="flex flex-wrap gap-3 text-xs text-ink-muted">
                     {t.interval_km != null && (
                       <span className="flex items-center gap-1">
                         <Clock className="w-3.5 h-3.5" />
@@ -693,7 +693,7 @@ export default function AdminMaintenancePage() {
                       </span>
                     )}
                     {t.estimated_cost != null && (
-                      <span className="font-medium text-gray-700">
+                      <span className="font-medium text-slate-700">
                         ~{formatPrice(t.estimated_cost)}
                       </span>
                     )}
@@ -704,7 +704,7 @@ export default function AdminMaintenancePage() {
                         'inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium',
                         t.is_active
                           ? 'bg-green-50 text-green-700'
-                          : 'bg-gray-100 text-gray-500'
+                          : 'bg-slate-100 text-ink-muted'
                       )}
                     >
                       {t.is_active ? 'Active' : 'Inactive'}
@@ -723,22 +723,22 @@ export default function AdminMaintenancePage() {
       {showRecordModal && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={() => setShowRecordModal(false)}>
           <div className="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-xl" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between p-6 border-b border-gray-100">
-              <h2 className="text-lg font-bold text-gray-900">
+            <div className="flex items-center justify-between p-6 border-b border-line">
+              <h2 className="text-base font-semibold text-ink">
                 {editingRecord ? 'Edit Record' : 'New Maintenance Record'}
               </h2>
-              <button onClick={() => setShowRecordModal(false)} className="p-1 hover:bg-gray-100 rounded-lg">
-                <X className="w-5 h-5 text-gray-500" />
+              <button onClick={() => setShowRecordModal(false)} className="p-1 hover:bg-slate-100 rounded-lg">
+                <X className="w-5 h-5 text-ink-muted" />
               </button>
             </div>
             <div className="p-6 space-y-4">
               {/* Car */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Car</label>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Car</label>
                 <select
                   value={recordForm.car_id}
                   onChange={(e) => setRecordForm((f) => ({ ...f, car_id: e.target.value }))}
-                  className="w-full px-3 py-2.5 bg-white border border-gray-200 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#FF4D30]/20 focus:border-[#FF4D30]"
+                  className="w-full px-3 py-2.5 bg-white border border-line rounded-lg text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 >
                   <option value="">Select a car</option>
                   {cars.map((c) => (
@@ -751,11 +751,11 @@ export default function AdminMaintenancePage() {
 
               {/* Type */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Maintenance Type</label>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Maintenance Type</label>
                 <select
                   value={recordForm.maintenance_type_id}
                   onChange={(e) => setRecordForm((f) => ({ ...f, maintenance_type_id: e.target.value }))}
-                  className="w-full px-3 py-2.5 bg-white border border-gray-200 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#FF4D30]/20 focus:border-[#FF4D30]"
+                  className="w-full px-3 py-2.5 bg-white border border-line rounded-lg text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 >
                   <option value="">Select type</option>
                   {types.filter((t) => t.is_active).map((t) => (
@@ -768,48 +768,48 @@ export default function AdminMaintenancePage() {
 
               {/* Date */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Scheduled Date</label>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Scheduled Date</label>
                 <input
                   type="date"
                   value={recordForm.scheduled_date}
                   onChange={(e) => setRecordForm((f) => ({ ...f, scheduled_date: e.target.value }))}
-                  className="w-full px-3 py-2.5 bg-white border border-gray-200 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#FF4D30]/20 focus:border-[#FF4D30]"
+                  className="w-full px-3 py-2.5 bg-white border border-line rounded-lg text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 />
               </div>
 
               {/* Mileage */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Mileage at Service</label>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Mileage at Service</label>
                 <input
                   type="number"
                   value={recordForm.mileage_at_service}
                   onChange={(e) => setRecordForm((f) => ({ ...f, mileage_at_service: e.target.value }))}
                   placeholder="e.g. 45000"
-                  className="w-full px-3 py-2.5 bg-white border border-gray-200 rounded-lg text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FF4D30]/20 focus:border-[#FF4D30]"
+                  className="w-full px-3 py-2.5 bg-white border border-line rounded-lg text-sm text-ink placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 />
               </div>
 
               {/* Vendor */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Vendor</label>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Vendor</label>
                 <input
                   type="text"
                   value={recordForm.vendor}
                   onChange={(e) => setRecordForm((f) => ({ ...f, vendor: e.target.value }))}
                   placeholder="Service provider name"
-                  className="w-full px-3 py-2.5 bg-white border border-gray-200 rounded-lg text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FF4D30]/20 focus:border-[#FF4D30]"
+                  className="w-full px-3 py-2.5 bg-white border border-line rounded-lg text-sm text-ink placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 />
               </div>
 
               {/* Notes */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Notes</label>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Notes</label>
                 <textarea
                   value={recordForm.notes}
                   onChange={(e) => setRecordForm((f) => ({ ...f, notes: e.target.value }))}
                   rows={3}
                   placeholder="Additional notes..."
-                  className="w-full px-3 py-2.5 bg-white border border-gray-200 rounded-lg text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FF4D30]/20 focus:border-[#FF4D30] resize-none"
+                  className="w-full px-3 py-2.5 bg-white border border-line rounded-lg text-sm text-ink placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary resize-none"
                 />
               </div>
 
@@ -817,14 +817,14 @@ export default function AdminMaintenancePage() {
               <div className="flex justify-end gap-3 pt-2">
                 <button
                   onClick={() => setShowRecordModal(false)}
-                  className="px-4 py-2.5 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
+                  className="px-4 py-2.5 text-sm font-medium text-slate-700 bg-slate-100 rounded-lg hover:bg-slate-200 transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={saveRecord}
                   disabled={recordSaving || !recordForm.car_id || !recordForm.maintenance_type_id || !recordForm.scheduled_date}
-                  className="px-4 py-2.5 text-sm font-semibold text-white bg-[#FF4D30] rounded-lg hover:bg-[#E6442B] transition-colors disabled:opacity-50"
+                  className="px-4 py-2.5 text-sm font-semibold text-white bg-primary rounded-lg hover:bg-primary-hover transition-colors disabled:opacity-50"
                 >
                   {recordSaving ? 'Saving...' : editingRecord ? 'Update Record' : 'Create Record'}
                 </button>
@@ -840,44 +840,44 @@ export default function AdminMaintenancePage() {
       {showCompleteModal && completingRecord && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={() => setShowCompleteModal(false)}>
           <div className="bg-white rounded-2xl max-w-md w-full shadow-xl" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between p-6 border-b border-gray-100">
-              <h2 className="text-lg font-bold text-gray-900">Complete Maintenance</h2>
-              <button onClick={() => setShowCompleteModal(false)} className="p-1 hover:bg-gray-100 rounded-lg">
-                <X className="w-5 h-5 text-gray-500" />
+            <div className="flex items-center justify-between p-6 border-b border-line">
+              <h2 className="text-base font-semibold text-ink">Complete Maintenance</h2>
+              <button onClick={() => setShowCompleteModal(false)} className="p-1 hover:bg-slate-100 rounded-lg">
+                <X className="w-5 h-5 text-ink-muted" />
               </button>
             </div>
             <div className="p-6 space-y-4">
-              <div className="bg-gray-50 rounded-lg p-3 text-sm">
-                <p className="font-medium text-gray-900">{completingRecord.type_name}</p>
-                <p className="text-gray-500">{completingRecord.car_brand} {completingRecord.car_model}</p>
+              <div className="bg-slate-50 rounded-lg p-3 text-sm">
+                <p className="font-medium text-ink">{completingRecord.type_name}</p>
+                <p className="text-ink-muted">{completingRecord.car_brand} {completingRecord.car_model}</p>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Final Cost</label>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Final Cost</label>
                 <input
                   type="number"
                   value={completeForm.cost}
                   onChange={(e) => setCompleteForm((f) => ({ ...f, cost: e.target.value }))}
                   placeholder="0.00"
-                  className="w-full px-3 py-2.5 bg-white border border-gray-200 rounded-lg text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FF4D30]/20 focus:border-[#FF4D30]"
+                  className="w-full px-3 py-2.5 bg-white border border-line rounded-lg text-sm text-ink placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Completion Notes</label>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Completion Notes</label>
                 <textarea
                   value={completeForm.notes}
                   onChange={(e) => setCompleteForm((f) => ({ ...f, notes: e.target.value }))}
                   rows={3}
                   placeholder="Work performed, parts replaced..."
-                  className="w-full px-3 py-2.5 bg-white border border-gray-200 rounded-lg text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FF4D30]/20 focus:border-[#FF4D30] resize-none"
+                  className="w-full px-3 py-2.5 bg-white border border-line rounded-lg text-sm text-ink placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary resize-none"
                 />
               </div>
 
               <div className="flex justify-end gap-3 pt-2">
                 <button
                   onClick={() => setShowCompleteModal(false)}
-                  className="px-4 py-2.5 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
+                  className="px-4 py-2.5 text-sm font-medium text-slate-700 bg-slate-100 rounded-lg hover:bg-slate-200 transition-colors"
                 >
                   Cancel
                 </button>
@@ -901,72 +901,72 @@ export default function AdminMaintenancePage() {
       {showTypeModal && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={() => setShowTypeModal(false)}>
           <div className="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-xl" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between p-6 border-b border-gray-100">
-              <h2 className="text-lg font-bold text-gray-900">
+            <div className="flex items-center justify-between p-6 border-b border-line">
+              <h2 className="text-base font-semibold text-ink">
                 {editingType ? 'Edit Maintenance Type' : 'New Maintenance Type'}
               </h2>
-              <button onClick={() => setShowTypeModal(false)} className="p-1 hover:bg-gray-100 rounded-lg">
-                <X className="w-5 h-5 text-gray-500" />
+              <button onClick={() => setShowTypeModal(false)} className="p-1 hover:bg-slate-100 rounded-lg">
+                <X className="w-5 h-5 text-ink-muted" />
               </button>
             </div>
             <div className="p-6 space-y-4">
               {/* Name */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Name</label>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Name</label>
                 <input
                   type="text"
                   value={typeForm.name}
                   onChange={(e) => setTypeForm((f) => ({ ...f, name: e.target.value }))}
                   placeholder="e.g. Oil Change"
-                  className="w-full px-3 py-2.5 bg-white border border-gray-200 rounded-lg text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FF4D30]/20 focus:border-[#FF4D30]"
+                  className="w-full px-3 py-2.5 bg-white border border-line rounded-lg text-sm text-ink placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 />
               </div>
 
               {/* Description */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Description</label>
                 <textarea
                   value={typeForm.description}
                   onChange={(e) => setTypeForm((f) => ({ ...f, description: e.target.value }))}
                   rows={2}
                   placeholder="Brief description of this maintenance type"
-                  className="w-full px-3 py-2.5 bg-white border border-gray-200 rounded-lg text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FF4D30]/20 focus:border-[#FF4D30] resize-none"
+                  className="w-full px-3 py-2.5 bg-white border border-line rounded-lg text-sm text-ink placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary resize-none"
                 />
               </div>
 
               {/* Intervals */}
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Interval (km)</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">Interval (km)</label>
                   <input
                     type="number"
                     value={typeForm.interval_km}
                     onChange={(e) => setTypeForm((f) => ({ ...f, interval_km: e.target.value }))}
                     placeholder="e.g. 10000"
-                    className="w-full px-3 py-2.5 bg-white border border-gray-200 rounded-lg text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FF4D30]/20 focus:border-[#FF4D30]"
+                    className="w-full px-3 py-2.5 bg-white border border-line rounded-lg text-sm text-ink placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Interval (days)</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">Interval (days)</label>
                   <input
                     type="number"
                     value={typeForm.interval_days}
                     onChange={(e) => setTypeForm((f) => ({ ...f, interval_days: e.target.value }))}
                     placeholder="e.g. 180"
-                    className="w-full px-3 py-2.5 bg-white border border-gray-200 rounded-lg text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FF4D30]/20 focus:border-[#FF4D30]"
+                    className="w-full px-3 py-2.5 bg-white border border-line rounded-lg text-sm text-ink placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                   />
                 </div>
               </div>
 
               {/* Estimated cost */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Estimated Cost</label>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Estimated Cost</label>
                 <input
                   type="number"
                   value={typeForm.estimated_cost}
                   onChange={(e) => setTypeForm((f) => ({ ...f, estimated_cost: e.target.value }))}
                   placeholder="0.00"
-                  className="w-full px-3 py-2.5 bg-white border border-gray-200 rounded-lg text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FF4D30]/20 focus:border-[#FF4D30]"
+                  className="w-full px-3 py-2.5 bg-white border border-line rounded-lg text-sm text-ink placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 />
               </div>
 
@@ -977,7 +977,7 @@ export default function AdminMaintenancePage() {
                   onClick={() => setTypeForm((f) => ({ ...f, is_active: !f.is_active }))}
                   className={cn(
                     'relative inline-flex h-6 w-11 items-center rounded-full transition-colors',
-                    typeForm.is_active ? 'bg-[#FF4D30]' : 'bg-gray-300'
+                    typeForm.is_active ? 'bg-primary' : 'bg-slate-300'
                   )}
                 >
                   <span
@@ -987,21 +987,21 @@ export default function AdminMaintenancePage() {
                     )}
                   />
                 </button>
-                <span className="text-sm text-gray-700">{typeForm.is_active ? 'Active' : 'Inactive'}</span>
+                <span className="text-sm text-slate-700">{typeForm.is_active ? 'Active' : 'Inactive'}</span>
               </div>
 
               {/* Actions */}
               <div className="flex justify-end gap-3 pt-2">
                 <button
                   onClick={() => setShowTypeModal(false)}
-                  className="px-4 py-2.5 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
+                  className="px-4 py-2.5 text-sm font-medium text-slate-700 bg-slate-100 rounded-lg hover:bg-slate-200 transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={saveType}
                   disabled={typeSaving || !typeForm.name}
-                  className="px-4 py-2.5 text-sm font-semibold text-white bg-[#FF4D30] rounded-lg hover:bg-[#E6442B] transition-colors disabled:opacity-50"
+                  className="px-4 py-2.5 text-sm font-semibold text-white bg-primary rounded-lg hover:bg-primary-hover transition-colors disabled:opacity-50"
                 >
                   {typeSaving ? 'Saving...' : editingType ? 'Update Type' : 'Create Type'}
                 </button>

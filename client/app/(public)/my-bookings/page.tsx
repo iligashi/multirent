@@ -31,18 +31,18 @@ export default function MyBookingsPage() {
   };
 
   return (
-    <div className="pt-24 pb-16 px-6">
+    <div className="pt-28 pb-16 px-6">
       <div className="max-w-4xl mx-auto">
-        <h1 className="font-outfit font-bold text-3xl text-white mb-8">{t.myBookingsTitle}</h1>
+        <h1 className="font-semibold tracking-tight text-3xl text-text-primary mb-8">{t.myBookingsTitle}</h1>
 
         {loading ? (
           <div className="space-y-4">
             {[1, 2, 3].map(i => (
-              <div key={i} className="bg-bg-secondary border border-border rounded-xl p-6 animate-pulse h-32" />
+              <div key={i} className="bg-white border border-border rounded-2xl shadow-sm p-6 animate-pulse h-32" />
             ))}
           </div>
         ) : reservations.length === 0 ? (
-          <div className="text-center py-20 bg-bg-secondary border border-border rounded-xl">
+          <div className="text-center py-20 bg-white border border-border rounded-2xl shadow-sm">
             <Car className="w-12 h-12 text-text-muted mx-auto mb-4" />
             <p className="text-text-muted text-lg">{t.noReservationsYet}</p>
             <Link href="/cars" className="text-accent text-sm mt-2 inline-block hover:underline">{t.browseOurFleet}</Link>
@@ -50,21 +50,21 @@ export default function MyBookingsPage() {
         ) : (
           <div className="space-y-4">
             {reservations.map(r => (
-              <div key={r.id} className="bg-bg-secondary border border-border rounded-xl p-6">
+              <div key={r.id} className="bg-white border border-border rounded-2xl shadow-sm p-6">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div>
                     <div className="flex items-center gap-3 mb-2">
-                      <span className="font-outfit font-bold text-white">{r.reservation_no}</span>
+                      <span className="font-semibold tracking-tight text-text-primary">{r.reservation_no}</span>
                       <Badge status={r.status} />
                     </div>
-                    <p className="text-white font-medium">{r.brand} {r.model}</p>
+                    <p className="text-text-primary font-medium">{r.brand} {r.model}</p>
                     <div className="flex items-center gap-4 text-text-secondary text-sm mt-1">
                       <span className="flex items-center gap-1"><Calendar className="w-3.5 h-3.5" /> {formatDate(r.pickup_date)} - {formatDate(r.dropoff_date)}</span>
                       <span>{r.total_days} {r.total_days !== 1 ? t.days : t.day}</span>
                     </div>
                   </div>
                   <div className="flex items-center gap-4">
-                    <span className="font-outfit font-bold text-accent text-xl">{formatPrice(Number(r.total_price))}</span>
+                    <span className="font-semibold tracking-tight text-accent text-xl">{formatPrice(Number(r.total_price))}</span>
                     {['pending', 'confirmed'].includes(r.status) && (
                       <Button variant="ghost" size="sm" onClick={() => handleCancel(r.id)}>
                         {t.cancel}

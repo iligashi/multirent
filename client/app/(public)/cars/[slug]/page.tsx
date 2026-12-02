@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import api from '@/lib/api';
 import Button from '@/components/ui/Button';
+import { storefrontBrand } from '@/lib/brand';
 import CarCard from '@/components/cars/CarCard';
 import { formatPrice, formatDate } from '@/lib/utils';
 import { useLanguageStore } from '@/stores/languageStore';
@@ -51,7 +52,7 @@ export default function CarDetailPage() {
 
   if (loading) {
     return (
-      <div className="pt-24 pb-16 px-6 max-w-[1400px] mx-auto">
+      <div className="pt-28 pb-16 px-6 max-w-[1280px] mx-auto">
         <div className="animate-pulse space-y-6">
           <div className="h-8 bg-bg-tertiary rounded w-48" />
           <div className="aspect-[16/9] bg-bg-tertiary rounded-xl" />
@@ -66,7 +67,7 @@ export default function CarDetailPage() {
 
   if (!car) {
     return (
-      <div className="pt-24 pb-16 px-6 text-center">
+      <div className="pt-28 pb-16 px-6 text-center">
         <p className="text-text-muted text-lg">{t.carNotFound}</p>
         <Link href="/cars" className="text-accent mt-4 inline-block">{t.backToFleet}</Link>
       </div>
@@ -93,8 +94,8 @@ export default function CarDetailPage() {
   ];
 
   return (
-    <div className="pt-24 pb-16 px-6">
-      <div className="max-w-[1400px] mx-auto">
+    <div className="pt-28 pb-16 px-6">
+      <div className="max-w-[1280px] mx-auto">
         {/* Back link */}
         <Link href="/cars" className="inline-flex items-center gap-2 text-text-secondary hover:text-accent text-sm mb-6">
           <ArrowLeft className="w-4 h-4" /> {t.backToFleet}
@@ -141,14 +142,14 @@ export default function CarDetailPage() {
             <div>
               <div className="flex items-start justify-between mb-2">
                 <div>
-                  <h1 className="font-outfit font-bold text-3xl text-white">
+                  <h1 className="font-semibold tracking-tight text-3xl text-text-primary">
                     {car.brand} {car.model}
                   </h1>
                   <p className="text-text-muted">{car.year} &middot; {car.category} &middot; {car.color}</p>
                 </div>
                 <div className="flex items-center gap-1">
                   <Star className="w-5 h-5 text-gold fill-gold" />
-                  <span className="text-white font-semibold">{Number(car.avg_rating).toFixed(1)}</span>
+                  <span className="text-text-primary font-semibold">{Number(car.avg_rating).toFixed(1)}</span>
                   <span className="text-text-muted text-sm">({car.review_count} {t.reviews})</span>
                 </div>
               </div>
@@ -161,11 +162,11 @@ export default function CarDetailPage() {
             {/* Specs Table */}
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
               {specs.map(s => (
-                <div key={s.label} className="bg-bg-secondary border border-border rounded-lg p-4 flex items-center gap-3">
+                <div key={s.label} className="bg-white border border-border rounded-xl p-4 flex items-center gap-3">
                   <s.icon className="w-5 h-5 text-accent" />
                   <div>
                     <p className="text-text-muted text-xs">{s.label}</p>
-                    <p className="text-white text-sm font-medium capitalize">{s.value}</p>
+                    <p className="text-text-primary text-sm font-medium capitalize">{s.value}</p>
                   </div>
                 </div>
               ))}
@@ -174,7 +175,7 @@ export default function CarDetailPage() {
             {/* Features */}
             {car.features && car.features.length > 0 && (
               <div>
-                <h3 className="font-outfit font-semibold text-white text-lg mb-4">{t.features}</h3>
+                <h3 className="font-semibold text-text-primary text-lg mb-4">{t.features}</h3>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                   {car.features.map(f => (
                     <div key={f} className="flex items-center gap-2 text-text-secondary text-sm">
@@ -188,14 +189,14 @@ export default function CarDetailPage() {
             {/* Reviews */}
             {car.reviews && car.reviews.length > 0 && (
               <div>
-                <h3 className="font-outfit font-semibold text-white text-lg mb-4">
+                <h3 className="font-semibold text-text-primary text-lg mb-4">
                   {t.customerReviews} ({car.review_count})
                 </h3>
                 <div className="space-y-4">
                   {car.reviews.map(r => (
-                    <div key={r.id} className="bg-bg-secondary border border-border rounded-lg p-5">
+                    <div key={r.id} className="bg-white border border-border rounded-xl p-5">
                       <div className="flex items-center justify-between mb-2">
-                        <p className="text-white font-medium">{r.first_name} {r.last_name}</p>
+                        <p className="text-text-primary font-medium">{r.first_name} {r.last_name}</p>
                         <div className="flex items-center gap-1">
                           {Array.from({ length: 5 }).map((_, i) => (
                             <Star key={i} className={`w-3.5 h-3.5 ${i < r.rating ? 'text-gold fill-gold' : 'text-text-muted'}`} />
@@ -213,10 +214,10 @@ export default function CarDetailPage() {
 
           {/* Right Sidebar: Booking */}
           <div className="lg:col-span-1">
-            <div className="sticky top-28 bg-bg-secondary border border-border rounded-xl p-6 space-y-6">
+            <div className="sticky top-28 bg-white border border-border rounded-2xl shadow-sm p-6 space-y-6">
               <div>
                 <span className="text-text-muted text-sm">{t.pricePerDay}</span>
-                <p className="font-outfit font-bold text-3xl text-accent">
+                <p className="font-semibold tracking-tight text-3xl text-accent">
                   {formatPrice(Number(car.price_per_day))}
                   <span className="text-text-muted text-sm font-normal">{t.dayShort}</span>
                 </p>
@@ -240,7 +241,7 @@ export default function CarDetailPage() {
               </Link>
 
               <a
-                href={`https://wa.me/38344123456?text=${t.interestedInRenting} ${car.brand} ${car.model}`}
+                href={`${storefrontBrand.whatsappHref}?text=${encodeURIComponent(`${t.interestedInRenting} ${car.brand} ${car.model}`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -255,7 +256,7 @@ export default function CarDetailPage() {
         {/* Similar Cars */}
         {similarCars.length > 0 && (
           <div className="mt-20">
-            <h3 className="font-outfit font-semibold text-white text-2xl mb-6">{t.similarCars}</h3>
+            <h3 className="font-semibold text-text-primary text-2xl mb-6">{t.similarCars}</h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {similarCars.map(c => <CarCard key={c.id} car={c} />)}
             </div>

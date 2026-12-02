@@ -49,9 +49,9 @@ export default function EditCarPage() {
   if (fetching) {
     return (
       <div className="space-y-6">
-        <div className="h-8 w-48 bg-gray-100 rounded animate-pulse" />
+        <div className="h-8 w-48 bg-slate-100 rounded animate-pulse" />
         <div className="bg-white rounded-xl p-6 space-y-4 animate-pulse">
-          {[...Array(6)].map((_, i) => <div key={i} className="h-10 bg-gray-100 rounded" />)}
+          {[...Array(6)].map((_, i) => <div key={i} className="h-10 bg-slate-100 rounded" />)}
         </div>
       </div>
     );
@@ -59,7 +59,7 @@ export default function EditCarPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-gray-900 font-outfit">{t.editCarTitle}</h1>
+      <h1 className="text-2xl font-semibold tracking-tight text-ink">{t.editCarTitle}</h1>
       {error && <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">{error}</div>}
       {car && <CarForm car={car} onSubmit={handleSubmit} loading={loading} />}
     </div>

@@ -42,7 +42,7 @@ interface Filters {
 const noFilters: Filters = { tenantId: '', actorId: '', action: '', from: '', to: '', withRequests: false, sessionId: '' };
 
 const selectClass =
-  'rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#FF4D30]/30';
+  'rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary';
 
 const errorMessage = (err: unknown): string => {
   if (axios.isAxiosError<{ error?: string; errors?: { field: string; message: string }[] }>(err)) {
@@ -151,18 +151,18 @@ export default function PlatformAuditPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-outfit text-2xl font-bold text-gray-900">{t.auditLogTitle}</h1>
-        <p className="mt-1 text-sm text-gray-500">{t.auditLogIntro}</p>
+        <h1 className="text-2xl font-semibold tracking-tight text-ink">{t.auditLogTitle}</h1>
+        <p className="mt-1 text-sm text-ink-muted">{t.auditLogIntro}</p>
       </div>
 
       {mfaRequired && (
         <div className="flex flex-wrap items-center gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900" role="alert">
           <span>{t.mfaRequiredNotice}</span>
-          <Link href="/admin/security" className="font-medium text-[#FF4D30] hover:underline">{t.mfaSetUpNow}</Link>
+          <Link href="/admin/security" className="font-medium text-primary hover:underline">{t.mfaSetUpNow}</Link>
         </div>
       )}
 
-      <div className="flex flex-wrap items-end gap-3 rounded-xl border border-gray-200 bg-white p-4">
+      <div className="flex flex-wrap items-end gap-3 rounded-xl border border-line bg-card shadow-sm p-4">
         <select aria-label={t.auditCompany} className={selectClass} value={filters.tenantId} onChange={(e) => update({ tenantId: e.target.value })}>
           <option value="">{t.auditAllCompanies}</option>
           {companies.map((company) => <option key={company.id} value={company.id}>{company.name}</option>)}
@@ -175,22 +175,22 @@ export default function PlatformAuditPage() {
           <option value="">{t.auditAllActions}</option>
           {options.actions.map((action) => <option key={action} value={action}>{actionLabel(action)}</option>)}
         </select>
-        <label className="flex flex-col text-xs text-gray-500">
+        <label className="flex flex-col text-xs text-ink-muted">
           {t.auditFrom}
           <input type="date" className={selectClass} value={filters.from} max={filters.to || undefined} onChange={(e) => update({ from: e.target.value })} />
         </label>
-        <label className="flex flex-col text-xs text-gray-500">
+        <label className="flex flex-col text-xs text-ink-muted">
           {t.auditTo}
           <input type="date" className={selectClass} value={filters.to} min={filters.from || undefined} onChange={(e) => update({ to: e.target.value })} />
         </label>
         {!filters.sessionId && (
-          <label className="flex items-center gap-2 py-2 text-sm text-gray-700">
+          <label className="flex items-center gap-2 py-2 text-sm text-slate-700">
             <input type="checkbox" checked={filters.withRequests} onChange={(e) => update({ withRequests: e.target.checked })} />
             {t.auditShowRequests}
           </label>
         )}
         {filtered && (
-          <button onClick={() => update(noFilters)} className="py-2 text-sm font-medium text-[#FF4D30] hover:underline">{t.auditClearFilters}</button>
+          <button onClick={() => update(noFilters)} className="py-2 text-sm font-medium text-primary hover:underline">{t.auditClearFilters}</button>
         )}
       </div>
 
@@ -205,9 +205,9 @@ export default function PlatformAuditPage() {
 
       {error && <p className="rounded-lg bg-red-50 px-4 py-2 text-sm text-red-700" role="alert">{error}</p>}
 
-      <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white">
+      <div className="overflow-x-auto rounded-xl border border-line bg-card shadow-sm">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-gray-100 bg-gray-50 text-xs uppercase text-gray-500">
+          <thead className="border-b border-line bg-slate-50 text-xs uppercase text-ink-muted">
             <tr>
               <th className="w-8 px-2 py-3" />
               <th className="px-4 py-3 font-medium">{t.auditWhen}</th>
@@ -223,12 +223,12 @@ export default function PlatformAuditPage() {
               const hasChanges = event.change_summary !== null && event.change_summary !== undefined;
               return (
                 <Fragment key={event.id}>
-                  <tr className="border-b border-gray-50 align-top">
+                  <tr className="border-b border-line align-top">
                     <td className="px-2 py-3">
                       {hasChanges && (
                         <button
                           onClick={() => setExpanded(open ? null : event.id)}
-                          className="rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-700"
+                          className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
                           aria-expanded={open}
                           aria-label={t.auditChanges}
                         >
@@ -236,23 +236,23 @@ export default function PlatformAuditPage() {
                         </button>
                       )}
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3 text-gray-700">{formatDateTime(event.created_at)}</td>
+                    <td className="whitespace-nowrap px-4 py-3 text-slate-700">{formatDateTime(event.created_at)}</td>
                     <td className="px-4 py-3">
                       {event.actor ? (
                         <>
-                          <p className="text-gray-900">{event.actor.name ?? event.actor.email}</p>
-                          {event.actor.name && <p className="text-xs text-gray-500">{event.actor.email}</p>}
+                          <p className="text-ink">{event.actor.name ?? event.actor.email}</p>
+                          {event.actor.name && <p className="text-xs text-ink-muted">{event.actor.email}</p>}
                         </>
                       ) : (
-                        <p className="italic text-gray-500">{t.auditSystem}</p>
+                        <p className="italic text-ink-muted">{t.auditSystem}</p>
                       )}
                     </td>
                     <td className="px-4 py-3">
-                      <p className="text-gray-900">{actionLabel(event.action)}</p>
-                      <p className="font-mono text-xs text-gray-400">{event.action}</p>
+                      <p className="text-ink">{actionLabel(event.action)}</p>
+                      <p className="font-mono text-xs text-slate-400">{event.action}</p>
                     </td>
-                    <td className="px-4 py-3 text-gray-700">{event.tenant?.name ?? '—'}</td>
-                    <td className="max-w-md px-4 py-3 text-gray-700">
+                    <td className="px-4 py-3 text-slate-700">{event.tenant?.name ?? '—'}</td>
+                    <td className="max-w-md px-4 py-3 text-slate-700">
                       {event.method && event.path && (
                         <p className="flex flex-wrap items-center gap-2 font-mono text-xs">
                           <span className="font-semibold">{event.method}</span>
@@ -266,7 +266,7 @@ export default function PlatformAuditPage() {
                       {event.support_session_id && !filters.sessionId && (
                         <button
                           onClick={() => update({ sessionId: event.support_session_id ?? '' })}
-                          className="mt-1 text-xs font-medium text-[#FF4D30] hover:underline"
+                          className="mt-1 text-xs font-medium text-primary hover:underline"
                         >
                           {t.auditShowSession}
                         </button>
@@ -274,11 +274,11 @@ export default function PlatformAuditPage() {
                     </td>
                   </tr>
                   {open && (
-                    <tr className="border-b border-gray-50 bg-gray-50">
+                    <tr className="border-b border-line bg-slate-50">
                       <td />
                       <td colSpan={5} className="px-4 py-3">
-                        <p className="mb-1 text-xs font-medium uppercase text-gray-500">{t.auditChanges}</p>
-                        <pre className="overflow-x-auto whitespace-pre-wrap break-all rounded bg-white p-3 font-mono text-xs text-gray-800">
+                        <p className="mb-1 text-xs font-medium uppercase text-ink-muted">{t.auditChanges}</p>
+                        <pre className="overflow-x-auto whitespace-pre-wrap break-all rounded bg-white p-3 font-mono text-xs text-slate-800">
                           {JSON.stringify(event.change_summary, null, 2)}
                         </pre>
                       </td>
@@ -289,7 +289,7 @@ export default function PlatformAuditPage() {
             })}
             {!loading && events.length === 0 && !error && !mfaRequired && (
               <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-gray-500">{t.auditEmpty}</td>
+                <td colSpan={6} className="px-4 py-8 text-center text-ink-muted">{t.auditEmpty}</td>
               </tr>
             )}
           </tbody>
@@ -297,7 +297,7 @@ export default function PlatformAuditPage() {
       </div>
 
       {pagination.pages > 1 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-gray-600">
+        <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-slate-600">
           <span>
             {t.auditPageOf
               .replace('{page}', String(page))
@@ -308,14 +308,14 @@ export default function PlatformAuditPage() {
             <button
               onClick={() => goTo(page - 1)}
               disabled={page <= 1 || loading}
-              className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+              className="rounded-lg border border-line bg-white px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
             >
               {t.auditPrevious}
             </button>
             <button
               onClick={() => goTo(page + 1)}
               disabled={page >= pagination.pages || loading}
-              className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+              className="rounded-lg border border-line bg-white px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
             >
               {t.auditNext}
             </button>

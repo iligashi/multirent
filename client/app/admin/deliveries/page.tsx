@@ -61,7 +61,7 @@ function formatPhoneForWhatsApp(phone: string): string {
 // ── Constants ──────────────────────────────────────────────────────────────────
 
 const statusBadgeStyles: Record<string, string> = {
-  assigned: 'bg-gray-100 text-gray-700',
+  assigned: 'bg-slate-100 text-slate-700',
   en_route: 'bg-blue-100 text-blue-700',
   arrived: 'bg-green-100 text-green-700',
   completed: 'bg-emerald-100 text-emerald-700',
@@ -282,7 +282,7 @@ export default function AdminDeliveriesPage() {
       key: 'reservation_no',
       label: t.reservationNum,
       render: (d: DeliveryAssignment) => (
-        <span className="font-mono text-xs font-medium text-gray-900">{d.reservation_no}</span>
+        <span className="font-mono text-xs font-medium text-ink">{d.reservation_no}</span>
       ),
     },
     {
@@ -290,10 +290,10 @@ export default function AdminDeliveriesPage() {
       label: t.customer,
       render: (d: DeliveryAssignment) => (
         <div>
-          <p className="font-medium text-gray-900">{d.customer_name}</p>
+          <p className="font-medium text-ink">{d.customer_name}</p>
           {d.customer_phone && (
             <div className="flex items-center gap-1.5">
-              <p className="text-xs text-gray-500">{d.customer_phone}</p>
+              <p className="text-xs text-ink-muted">{d.customer_phone}</p>
               <a
                 href={`https://wa.me/${formatPhoneForWhatsApp(d.customer_phone)}`}
                 target="_blank"
@@ -319,10 +319,10 @@ export default function AdminDeliveriesPage() {
       label: t.driver,
       render: (d: DeliveryAssignment) => (
         <div>
-          <p className="font-medium text-gray-900">{d.driver_name}</p>
+          <p className="font-medium text-ink">{d.driver_name}</p>
           {d.driver_phone && (
             <div className="flex items-center gap-1.5">
-              <p className="text-xs text-gray-500">{d.driver_phone}</p>
+              <p className="text-xs text-ink-muted">{d.driver_phone}</p>
               <a
                 href={`https://wa.me/${formatPhoneForWhatsApp(d.driver_phone)}`}
                 target="_blank"
@@ -371,8 +371,8 @@ export default function AdminDeliveriesPage() {
       label: t.destination,
       render: (d: DeliveryAssignment) => (
         <div className="flex items-center gap-1 max-w-[200px]">
-          <MapPin className="w-3.5 h-3.5 text-gray-400 shrink-0" />
-          <span className="text-sm text-gray-700 truncate">{d.destination_address}</span>
+          <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+          <span className="text-sm text-slate-700 truncate">{d.destination_address}</span>
         </div>
       ),
     },
@@ -380,7 +380,7 @@ export default function AdminDeliveriesPage() {
       key: 'created_at',
       label: t.created,
       render: (d: DeliveryAssignment) => (
-        <span className="text-xs text-gray-500">{formatDate(d.created_at)}</span>
+        <span className="text-xs text-ink-muted">{formatDate(d.created_at)}</span>
       ),
     },
     {
@@ -394,17 +394,17 @@ export default function AdminDeliveriesPage() {
               <button
                 onClick={() => setStatusDropdownId(statusDropdownId === d.id ? null : d.id)}
                 disabled={updatingStatus}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium bg-white border border-line rounded-lg hover:bg-slate-50 transition-colors disabled:opacity-50"
               >
                 {t.update} <ChevronDown className="w-3 h-3" />
               </button>
               {statusDropdownId === d.id && (
-                <div className="absolute right-0 mt-1 w-40 bg-white border border-gray-200 rounded-lg shadow-lg z-20 py-1">
+                <div className="absolute right-0 mt-1 w-40 bg-white border border-line rounded-lg shadow-lg z-20 py-1">
                   {getNextStatuses(d.status).map(s => (
                     <button
                       key={s}
                       onClick={() => updateStatus(d.id, s)}
-                      className="w-full text-left px-3 py-2 text-sm hover:bg-gray-50 transition-colors flex items-center gap-2"
+                      className="w-full text-left px-3 py-2 text-sm hover:bg-slate-50 transition-colors flex items-center gap-2"
                     >
                       <span
                         className={cn(
@@ -425,7 +425,7 @@ export default function AdminDeliveriesPage() {
           {/* View details */}
           <button
             onClick={() => openDetail(d)}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#FF4D30] hover:underline"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-primary hover:underline"
           >
             <Eye className="w-3.5 h-3.5" /> {t.view}
           </button>
@@ -443,26 +443,26 @@ export default function AdminDeliveriesPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 bg-[#FF4D30]/10 rounded-xl">
-            <Truck className="w-6 h-6 text-[#FF4D30]" />
+          <div className="p-2.5 bg-primary/10 rounded-xl">
+            <Truck className="w-6 h-6 text-primary" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 font-outfit">{t.deliveryTracking}</h1>
-            <p className="text-sm text-gray-500">
+            <h1 className="text-2xl font-semibold tracking-tight text-ink">{t.deliveryTracking}</h1>
+            <p className="text-sm text-ink-muted">
               {activeCount} {t.activeDeliveries}
             </p>
           </div>
         </div>
         <button
           onClick={() => setShowCreateModal(true)}
-          className="inline-flex items-center gap-2 bg-[#FF4D30] text-white px-4 py-2.5 rounded-lg text-sm font-semibold hover:bg-[#E6442B] transition-colors"
+          className="inline-flex items-center gap-2 bg-primary text-white px-4 py-2.5 rounded-lg text-sm font-semibold hover:bg-primary-hover transition-colors"
         >
           <Plus className="w-4 h-4" /> {t.newDelivery}
         </button>
       </div>
 
       {/* Status tabs */}
-      <div className="flex gap-1 bg-gray-100 p-1 rounded-lg w-fit overflow-x-auto">
+      <div className="flex gap-1 bg-slate-100 p-1 rounded-lg w-fit overflow-x-auto">
         {statusTabs.map(tab => (
           <button
             key={tab.value}
@@ -473,8 +473,8 @@ export default function AdminDeliveriesPage() {
             className={cn(
               'px-4 py-2 rounded-md text-sm font-medium transition-colors whitespace-nowrap',
               statusFilter === tab.value
-                ? 'bg-white text-gray-900 shadow-sm'
-                : 'text-gray-500 hover:text-gray-700',
+                ? 'bg-white text-ink shadow-sm'
+                : 'text-ink-muted hover:text-slate-700',
             )}
           >
             {tab.label}
@@ -494,7 +494,7 @@ export default function AdminDeliveriesPage() {
       {/* Pagination */}
       {totalPages > 1 && (
         <div className="flex items-center justify-between">
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-ink-muted">
             Showing {(page - 1) * PAGE_LIMIT + 1}&ndash;{Math.min(page * PAGE_LIMIT, total)} of{' '}
             {total}
           </p>
@@ -502,14 +502,14 @@ export default function AdminDeliveriesPage() {
             <button
               onClick={() => setPage(p => Math.max(1, p - 1))}
               disabled={page === 1}
-              className="px-3 py-1.5 text-sm border border-gray-200 rounded-lg disabled:opacity-50 hover:bg-gray-50"
+              className="px-3 py-1.5 text-sm border border-line rounded-lg disabled:opacity-50 hover:bg-slate-50"
             >
               {t.prev}
             </button>
             <button
               onClick={() => setPage(p => Math.min(totalPages, p + 1))}
               disabled={page === totalPages}
-              className="px-3 py-1.5 text-sm border border-gray-200 rounded-lg disabled:opacity-50 hover:bg-gray-50"
+              className="px-3 py-1.5 text-sm border border-line rounded-lg disabled:opacity-50 hover:bg-slate-50"
             >
               {t.next}
             </button>
@@ -527,19 +527,19 @@ export default function AdminDeliveriesPage() {
             className="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-xl"
             onClick={e => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between p-6 border-b border-gray-100">
-              <h2 className="text-lg font-bold text-gray-900">{t.createDelivery}</h2>
+            <div className="flex items-center justify-between p-6 border-b border-line">
+              <h2 className="text-base font-semibold text-ink">{t.createDelivery}</h2>
               <button
                 onClick={() => setShowCreateModal(false)}
-                className="p-1 hover:bg-gray-100 rounded-lg"
+                className="p-1 hover:bg-slate-100 rounded-lg"
               >
-                <X className="w-5 h-5 text-gray-500" />
+                <X className="w-5 h-5 text-ink-muted" />
               </button>
             </div>
             <div className="p-6 space-y-4">
               {/* Reservation ID */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-sm font-medium text-slate-700 mb-1">
                   {t.reservationIdLabel}
                 </label>
                 <select
@@ -547,7 +547,7 @@ export default function AdminDeliveriesPage() {
                   onChange={e =>
                     setCreateForm(prev => ({ ...prev, reservation_id: e.target.value }))
                   }
-                  className="w-full px-3 py-2.5 bg-white border border-gray-200 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#FF4D30]/20 focus:border-[#FF4D30]"
+                  className="w-full px-3 py-2.5 bg-white border border-line rounded-lg text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 >
                   <option value="">Select a reservation</option>
                   {reservations.map(r => (
@@ -560,11 +560,11 @@ export default function AdminDeliveriesPage() {
 
               {/* Driver */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">{t.driver}</label>
+                <label className="block text-sm font-medium text-slate-700 mb-1">{t.driver}</label>
                 <select
                   value={createForm.driver_id}
                   onChange={e => setCreateForm(prev => ({ ...prev, driver_id: e.target.value }))}
-                  className="w-full px-3 py-2.5 bg-white border border-gray-200 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#FF4D30]/20 focus:border-[#FF4D30]"
+                  className="w-full px-3 py-2.5 bg-white border border-line rounded-lg text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 >
                   <option value="">{t.selectADriver}</option>
                   {drivers.map(d => (
@@ -577,7 +577,7 @@ export default function AdminDeliveriesPage() {
 
               {/* Type */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">{t.type}</label>
+                <label className="block text-sm font-medium text-slate-700 mb-1">{t.type}</label>
                 <select
                   value={createForm.type}
                   onChange={e =>
@@ -586,7 +586,7 @@ export default function AdminDeliveriesPage() {
                       type: e.target.value as 'delivery' | 'return_pickup',
                     }))
                   }
-                  className="w-full px-3 py-2.5 bg-white border border-gray-200 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#FF4D30]/20 focus:border-[#FF4D30]"
+                  className="w-full px-3 py-2.5 bg-white border border-line rounded-lg text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 >
                   <option value="delivery">{t.delivery}</option>
                   <option value="return_pickup">{t.returnPickup}</option>
@@ -595,7 +595,7 @@ export default function AdminDeliveriesPage() {
 
               {/* Destination address */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-sm font-medium text-slate-700 mb-1">
                   {t.destinationAddress}
                 </label>
                 <input
@@ -605,15 +605,15 @@ export default function AdminDeliveriesPage() {
                     setCreateForm(prev => ({ ...prev, destination_address: e.target.value }))
                   }
                   placeholder={t.fullDeliveryAddress}
-                  className="w-full px-3 py-2.5 bg-white border border-gray-200 rounded-lg text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FF4D30]/20 focus:border-[#FF4D30]"
+                  className="w-full px-3 py-2.5 bg-white border border-line rounded-lg text-sm text-ink placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 />
               </div>
 
               {/* Lat / Lng (optional) */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    {t.latitude} <span className="text-gray-400 font-normal">({t.optional})</span>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">
+                    {t.latitude} <span className="text-slate-400 font-normal">({t.optional})</span>
                   </label>
                   <input
                     type="text"
@@ -622,12 +622,12 @@ export default function AdminDeliveriesPage() {
                       setCreateForm(prev => ({ ...prev, destination_lat: e.target.value }))
                     }
                     placeholder="e.g. 33.8869"
-                    className="w-full px-3 py-2.5 bg-white border border-gray-200 rounded-lg text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FF4D30]/20 focus:border-[#FF4D30]"
+                    className="w-full px-3 py-2.5 bg-white border border-line rounded-lg text-sm text-ink placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    {t.longitude} <span className="text-gray-400 font-normal">({t.optional})</span>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">
+                    {t.longitude} <span className="text-slate-400 font-normal">({t.optional})</span>
                   </label>
                   <input
                     type="text"
@@ -636,22 +636,22 @@ export default function AdminDeliveriesPage() {
                       setCreateForm(prev => ({ ...prev, destination_lng: e.target.value }))
                     }
                     placeholder="e.g. 35.5131"
-                    className="w-full px-3 py-2.5 bg-white border border-gray-200 rounded-lg text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FF4D30]/20 focus:border-[#FF4D30]"
+                    className="w-full px-3 py-2.5 bg-white border border-line rounded-lg text-sm text-ink placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                   />
                 </div>
               </div>
 
               {/* Notes */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  {t.notesLabel} <span className="text-gray-400 font-normal">({t.optional})</span>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  {t.notesLabel} <span className="text-slate-400 font-normal">({t.optional})</span>
                 </label>
                 <textarea
                   value={createForm.notes}
                   onChange={e => setCreateForm(prev => ({ ...prev, notes: e.target.value }))}
                   rows={3}
                   placeholder={t.specialInstructions}
-                  className="w-full px-3 py-2.5 bg-white border border-gray-200 rounded-lg text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FF4D30]/20 focus:border-[#FF4D30] resize-none"
+                  className="w-full px-3 py-2.5 bg-white border border-line rounded-lg text-sm text-ink placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary resize-none"
                 />
               </div>
 
@@ -660,14 +660,14 @@ export default function AdminDeliveriesPage() {
               <div className="flex justify-end gap-3 pt-2">
                 <button
                   onClick={() => setShowCreateModal(false)}
-                  className="px-4 py-2.5 text-sm font-medium text-gray-700 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+                  className="px-4 py-2.5 text-sm font-medium text-slate-700 border border-line rounded-lg hover:bg-slate-50 transition-colors"
                 >
                   {t.cancel}
                 </button>
                 <button
                   onClick={handleCreate}
                   disabled={creating}
-                  className="px-4 py-2.5 text-sm font-semibold text-white bg-[#FF4D30] rounded-lg hover:bg-[#E6442B] transition-colors disabled:opacity-50"
+                  className="px-4 py-2.5 text-sm font-semibold text-white bg-primary rounded-lg hover:bg-primary-hover transition-colors disabled:opacity-50"
                 >
                   {creating ? t.creating : t.createDelivery}
                 </button>
@@ -687,9 +687,9 @@ export default function AdminDeliveriesPage() {
             className="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-xl"
             onClick={e => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between p-6 border-b border-gray-100">
+            <div className="flex items-center justify-between p-6 border-b border-line">
               <div className="flex items-center gap-3">
-                <h2 className="text-lg font-bold text-gray-900">{t.deliveryDetails}</h2>
+                <h2 className="text-base font-semibold text-ink">{t.deliveryDetails}</h2>
                 <span
                   className={cn(
                     'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium',
@@ -701,9 +701,9 @@ export default function AdminDeliveriesPage() {
               </div>
               <button
                 onClick={() => setSelectedDelivery(null)}
-                className="p-1 hover:bg-gray-100 rounded-lg"
+                className="p-1 hover:bg-slate-100 rounded-lg"
               >
-                <X className="w-5 h-5 text-gray-500" />
+                <X className="w-5 h-5 text-ink-muted" />
               </button>
             </div>
 
@@ -718,7 +718,7 @@ export default function AdminDeliveriesPage() {
                 >
                   {typeLabels[selectedDelivery.type]}
                 </span>
-                <span className="font-mono text-xs text-gray-500">
+                <span className="font-mono text-xs text-ink-muted">
                   {selectedDelivery.reservation_no}
                 </span>
               </div>
@@ -726,13 +726,13 @@ export default function AdminDeliveriesPage() {
               {/* Info grid */}
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
-                  <p className="text-gray-500 flex items-center gap-1">
+                  <p className="text-ink-muted flex items-center gap-1">
                     <Phone className="w-3.5 h-3.5" /> {t.customer}
                   </p>
-                  <p className="font-medium text-gray-900">{selectedDelivery.customer_name}</p>
+                  <p className="font-medium text-ink">{selectedDelivery.customer_name}</p>
                   {selectedDelivery.customer_phone && (
                     <div className="flex items-center gap-2 mt-0.5">
-                      <p className="text-gray-500">{selectedDelivery.customer_phone}</p>
+                      <p className="text-ink-muted">{selectedDelivery.customer_phone}</p>
                       <a
                         href={`https://wa.me/${formatPhoneForWhatsApp(selectedDelivery.customer_phone)}`}
                         target="_blank"
@@ -747,13 +747,13 @@ export default function AdminDeliveriesPage() {
                   )}
                 </div>
                 <div>
-                  <p className="text-gray-500 flex items-center gap-1">
+                  <p className="text-ink-muted flex items-center gap-1">
                     <Navigation className="w-3.5 h-3.5" /> {t.driver}
                   </p>
-                  <p className="font-medium text-gray-900">{selectedDelivery.driver_name}</p>
+                  <p className="font-medium text-ink">{selectedDelivery.driver_name}</p>
                   {selectedDelivery.driver_phone && (
                     <div className="flex items-center gap-2 mt-0.5">
-                      <p className="text-gray-500">{selectedDelivery.driver_phone}</p>
+                      <p className="text-ink-muted">{selectedDelivery.driver_phone}</p>
                       <a
                         href={`https://wa.me/${formatPhoneForWhatsApp(selectedDelivery.driver_phone)}`}
                         target="_blank"
@@ -768,37 +768,37 @@ export default function AdminDeliveriesPage() {
                   )}
                 </div>
                 <div>
-                  <p className="text-gray-500">{t.car}</p>
-                  <p className="font-medium text-gray-900">{selectedDelivery.car_name}</p>
+                  <p className="text-ink-muted">{t.car}</p>
+                  <p className="font-medium text-ink">{selectedDelivery.car_name}</p>
                 </div>
                 <div>
-                  <p className="text-gray-500 flex items-center gap-1">
+                  <p className="text-ink-muted flex items-center gap-1">
                     <MapPin className="w-3.5 h-3.5" /> {t.destination}
                   </p>
-                  <p className="font-medium text-gray-900">{selectedDelivery.destination_address}</p>
+                  <p className="font-medium text-ink">{selectedDelivery.destination_address}</p>
                 </div>
                 <div>
-                  <p className="text-gray-500 flex items-center gap-1">
+                  <p className="text-ink-muted flex items-center gap-1">
                     <Clock className="w-3.5 h-3.5" /> {t.created}
                   </p>
-                  <p className="font-medium text-gray-900">
+                  <p className="font-medium text-ink">
                     {formatDateTime(selectedDelivery.created_at)}
                   </p>
                 </div>
                 {selectedDelivery.started_at && (
                   <div>
-                    <p className="text-gray-500">{t.started}</p>
-                    <p className="font-medium text-gray-900">
+                    <p className="text-ink-muted">{t.started}</p>
+                    <p className="font-medium text-ink">
                       {formatDateTime(selectedDelivery.started_at)}
                     </p>
                   </div>
                 )}
                 {selectedDelivery.completed_at && (
                   <div>
-                    <p className="text-gray-500 flex items-center gap-1">
+                    <p className="text-ink-muted flex items-center gap-1">
                       <Check className="w-3.5 h-3.5" /> {t.completed}
                     </p>
-                    <p className="font-medium text-gray-900">
+                    <p className="font-medium text-ink">
                       {formatDateTime(selectedDelivery.completed_at)}
                     </p>
                   </div>
@@ -808,39 +808,39 @@ export default function AdminDeliveriesPage() {
               {/* Notes */}
               {selectedDelivery.notes && (
                 <div>
-                  <p className="text-sm text-gray-500 mb-1">{t.notesLabel}</p>
-                  <p className="text-sm text-gray-700 bg-gray-50 p-3 rounded-lg">
+                  <p className="text-sm text-ink-muted mb-1">{t.notesLabel}</p>
+                  <p className="text-sm text-slate-700 bg-slate-50 p-3 rounded-lg">
                     {selectedDelivery.notes}
                   </p>
                 </div>
               )}
 
               {/* Location history */}
-              <div className="border-t border-gray-100 pt-4">
-                <p className="text-sm font-medium text-gray-700 mb-3 flex items-center gap-2">
+              <div className="border-t border-line pt-4">
+                <p className="text-sm font-medium text-slate-700 mb-3 flex items-center gap-2">
                   <Navigation className="w-4 h-4" /> {t.locationHistory}
                 </p>
                 {loadingLocations ? (
-                  <div className="text-sm text-gray-400">{t.loadingLocationsText}</div>
+                  <div className="text-sm text-slate-400">{t.loadingLocationsText}</div>
                 ) : locationHistory.length === 0 ? (
-                  <div className="text-sm text-gray-400">{t.noLocationData}</div>
+                  <div className="text-sm text-slate-400">{t.noLocationData}</div>
                 ) : (
                   <div className="space-y-2 max-h-48 overflow-y-auto">
                     {locationHistory.map((loc, i) => (
                       <div
                         key={i}
-                        className="flex items-center justify-between bg-gray-50 rounded-lg px-3 py-2 text-xs"
+                        className="flex items-center justify-between bg-slate-50 rounded-lg px-3 py-2 text-xs"
                       >
                         <div className="flex items-center gap-2">
-                          <MapPin className="w-3.5 h-3.5 text-gray-400" />
-                          <span className="text-gray-700">
+                          <MapPin className="w-3.5 h-3.5 text-slate-400" />
+                          <span className="text-slate-700">
                             {loc.lat.toFixed(5)}, {loc.lng.toFixed(5)}
                           </span>
                           {loc.speed != null && (
-                            <span className="text-gray-400">{loc.speed.toFixed(0)} km/h</span>
+                            <span className="text-slate-400">{loc.speed.toFixed(0)} km/h</span>
                           )}
                         </div>
-                        <span className="text-gray-400">{formatDateTime(loc.created_at)}</span>
+                        <span className="text-slate-400">{formatDateTime(loc.created_at)}</span>
                       </div>
                     ))}
                   </div>
@@ -849,8 +849,8 @@ export default function AdminDeliveriesPage() {
 
               {/* Status actions */}
               {getNextStatuses(selectedDelivery.status).length > 0 && (
-                <div className="border-t border-gray-100 pt-4">
-                  <p className="text-sm font-medium text-gray-700 mb-3">{t.updateStatus}</p>
+                <div className="border-t border-line pt-4">
+                  <p className="text-sm font-medium text-slate-700 mb-3">{t.updateStatus}</p>
                   <div className="flex flex-wrap gap-2">
                     {getNextStatuses(selectedDelivery.status).map(s => (
                       <button

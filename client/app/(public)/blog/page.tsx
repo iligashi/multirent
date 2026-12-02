@@ -19,17 +19,17 @@ export default function BlogPage() {
   }, []);
 
   return (
-    <div className="pt-24 pb-16 px-6">
-      <div className="max-w-[1400px] mx-auto">
+    <div className="pt-28 pb-16 px-6">
+      <div className="max-w-[1280px] mx-auto">
         <div className="text-center mb-12">
-          <p className="text-accent text-sm tracking-[3px] uppercase font-semibold mb-3">{t.ourBlog}</p>
-          <h1 className="font-outfit font-bold text-4xl text-white">{t.latestNewsTips}</h1>
+          <p className="text-accent text-sm font-semibold mb-3">{t.ourBlog}</p>
+          <h1 className="font-semibold tracking-tight text-4xl text-text-primary">{t.latestNewsTips}</h1>
         </div>
 
         {loading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {[1, 2, 3].map(i => (
-              <div key={i} className="bg-bg-secondary border border-border rounded-xl overflow-hidden animate-pulse">
+              <div key={i} className="bg-white border border-border rounded-2xl shadow-sm overflow-hidden animate-pulse">
                 <div className="aspect-[16/10] bg-bg-tertiary" />
                 <div className="p-5 space-y-3">
                   <div className="h-5 bg-bg-tertiary rounded w-3/4" />
@@ -54,7 +54,7 @@ export default function BlogPage() {
                 key={post.id}
                 variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0 } }}
               >
-                <Link href={`/blog/${post.slug}`} className="group block bg-bg-secondary border border-border rounded-xl overflow-hidden hover:shadow-xl transition-shadow">
+                <Link href={`/blog/${post.slug}`} className="group block bg-white border border-border rounded-2xl shadow-sm overflow-hidden hover:shadow-xl transition-shadow">
                   <div className="relative aspect-[16/10] bg-bg-tertiary overflow-hidden">
                     {post.cover_image && (
                       <img src={post.cover_image} alt={post.title} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
@@ -65,7 +65,7 @@ export default function BlogPage() {
                       <span className="flex items-center gap-1"><Calendar className="w-3 h-3" /> {formatDate(post.published_at)}</span>
                       <span className="flex items-center gap-1"><User className="w-3 h-3" /> {post.author_name}</span>
                     </div>
-                    <h3 className="font-outfit font-semibold text-white group-hover:text-accent transition-colors mb-2">{post.title}</h3>
+                    <h3 className="font-semibold text-text-primary group-hover:text-accent transition-colors mb-2">{post.title}</h3>
                     {post.excerpt && <p className="text-text-secondary text-sm line-clamp-2">{post.excerpt}</p>}
                   </div>
                 </Link>

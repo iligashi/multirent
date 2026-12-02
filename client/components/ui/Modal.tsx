@@ -38,11 +38,11 @@ export default function Modal({ isOpen, onClose, title, children, maxWidth = 'ma
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
             transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-            className={`relative ${maxWidth} w-full bg-bg-secondary border border-border rounded-2xl shadow-2xl max-h-[90vh] overflow-y-auto`}
+            className={`relative ${maxWidth} w-full bg-white border border-border rounded-2xl shadow-2xl max-h-[90vh] overflow-y-auto`}
           >
             {title && (
               <div className="flex items-center justify-between p-6 border-b border-border">
-                <h2 className="text-lg font-outfit font-bold">{title}</h2>
+                <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
                 <button onClick={onClose} className="p-1 hover:bg-bg-tertiary rounded-lg transition-colors">
                   <X className="w-5 h-5 text-text-secondary" />
                 </button>

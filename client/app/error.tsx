@@ -4,8 +4,8 @@ export default function Error({ error, reset }: { error: Error; reset: () => voi
   return (
     <div className="min-h-screen bg-bg-primary flex items-center justify-center px-4">
       <div className="text-center">
-        <h1 className="text-6xl font-outfit font-bold text-accent mb-4">Oops</h1>
-        <h2 className="text-xl font-outfit font-bold text-white mb-3">Something went wrong</h2>
+        <h1 className="text-6xl font-semibold tracking-tight text-accent mb-4">Oops</h1>
+        <h2 className="text-xl font-semibold tracking-tight text-text-primary mb-3">Something went wrong</h2>
         <p className="text-text-secondary mb-8 max-w-md">
           An unexpected error occurred. Please try again.
         </p>

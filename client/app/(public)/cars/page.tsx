@@ -84,7 +84,7 @@ function CarsContent() {
   const renderFilterSidebar = () => (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h3 className="font-outfit font-semibold text-white">{t.filters}</h3>
+        <h3 className="font-semibold text-text-primary">{t.filters}</h3>
         <button onClick={clearFilters} className="text-accent text-xs hover:underline">{t.clearAll}</button>
       </div>
 
@@ -96,7 +96,7 @@ function CarsContent() {
           value={filters.search}
           onChange={(e) => updateFilter('search', e.target.value)}
           placeholder={t.brandOrModel}
-          className="w-full bg-surface border border-border rounded px-3 py-2 text-white text-sm focus:outline-none focus:border-accent/50"
+          className="w-full bg-white border border-border rounded-lg px-3 py-2 text-text-primary text-sm focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
         />
       </div>
 
@@ -166,14 +166,14 @@ function CarsContent() {
             value={filters.price_min}
             onChange={(e) => updateFilter('price_min', e.target.value)}
             placeholder={t.min}
-            className="w-1/2 bg-surface border border-border rounded px-3 py-2 text-white text-sm focus:outline-none focus:border-accent/50"
+            className="w-1/2 bg-white border border-border rounded-lg px-3 py-2 text-text-primary text-sm focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
           />
           <input
             type="number"
             value={filters.price_max}
             onChange={(e) => updateFilter('price_max', e.target.value)}
             placeholder={t.max}
-            className="w-1/2 bg-surface border border-border rounded px-3 py-2 text-white text-sm focus:outline-none focus:border-accent/50"
+            className="w-1/2 bg-white border border-border rounded-lg px-3 py-2 text-text-primary text-sm focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
           />
         </div>
       </div>
@@ -181,12 +181,12 @@ function CarsContent() {
   );
 
   return (
-    <div className="pt-24 pb-16 px-6">
-      <div className="max-w-[1400px] mx-auto">
+    <div className="pt-28 pb-16 px-6">
+      <div className="max-w-[1280px] mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <p className="text-accent text-sm font-semibold tracking-[3px] uppercase mb-2">{t.ourFleet}</p>
-          <h1 className="font-outfit font-bold text-3xl md:text-4xl text-white">
+          <p className="text-accent text-sm font-semibold mb-2">{t.ourFleet}</p>
+          <h1 className="font-semibold tracking-tight text-3xl md:text-4xl text-text-primary">
             {t.browseOurCars}
           </h1>
           <p className="text-text-secondary mt-2">{total} {t.vehicles.toLowerCase()}</p>
@@ -195,7 +195,7 @@ function CarsContent() {
         <div className="flex gap-8">
           {/* Desktop Sidebar */}
           <aside className="hidden lg:block w-64 shrink-0">
-            <div className="sticky top-28 bg-bg-secondary border border-border rounded-xl p-6">
+            <div className="sticky top-28 bg-white border border-border rounded-2xl shadow-sm p-6">
               {renderFilterSidebar()}
             </div>
           </aside>
@@ -214,7 +214,7 @@ function CarsContent() {
                 <select
                   value={filters.sort}
                   onChange={(e) => updateFilter('sort', e.target.value)}
-                  className="bg-surface border border-border rounded px-3 py-2 text-white text-sm focus:outline-none"
+                  className="bg-white border border-border rounded-lg px-3 py-2 text-text-primary text-sm focus:outline-none"
                 >
                   {sortOptions.map(o => (
                     <option key={o.value} value={o.value}>{o.label}</option>
@@ -227,7 +227,7 @@ function CarsContent() {
             {loading ? (
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                 {Array.from({ length: 6 }).map((_, i) => (
-                  <div key={i} className="bg-bg-secondary border border-border rounded-xl overflow-hidden animate-pulse">
+                  <div key={i} className="bg-white border border-border rounded-2xl shadow-sm overflow-hidden animate-pulse">
                     <div className="aspect-[4/3] bg-bg-tertiary" />
                     <div className="p-5 space-y-3">
                       <div className="h-5 bg-bg-tertiary rounded w-3/4" />
@@ -287,7 +287,7 @@ function CarsContent() {
             <div className="absolute inset-0 bg-black/60" onClick={() => setShowFilters(false)} />
             <div className="absolute right-0 top-0 bottom-0 w-80 bg-bg-primary p-6 overflow-y-auto">
               <div className="flex items-center justify-between mb-6">
-                <h3 className="font-outfit font-semibold text-white text-lg">{t.filters}</h3>
+                <h3 className="font-semibold text-text-primary text-lg">{t.filters}</h3>
                 <button onClick={() => setShowFilters(false)}><X className="w-5 h-5 text-text-muted" /></button>
               </div>
               {renderFilterSidebar()}

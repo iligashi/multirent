@@ -104,7 +104,7 @@ export default function AdminReservationsPage() {
   const columns = [
     {
       key: 'reservation_no', label: '#',
-      render: (r: Reservation) => <span className="font-mono text-xs font-medium text-gray-900">{r.reservation_no}</span>,
+      render: (r: Reservation) => <span className="font-mono text-xs font-medium text-ink">{r.reservation_no}</span>,
     },
     {
       key: 'customer', label: t.customer,
@@ -112,10 +112,10 @@ export default function AdminReservationsPage() {
         const phone = r.customer_phone || r.guest_phone || '';
         return (
           <div>
-            <p className="font-medium text-gray-900">{r.customer_name || r.guest_name || 'N/A'}</p>
+            <p className="font-medium text-ink">{r.customer_name || r.guest_name || 'N/A'}</p>
             {phone && (
               <div className="flex items-center gap-1.5">
-                <p className="text-xs text-gray-500">{phone}</p>
+                <p className="text-xs text-ink-muted">{phone}</p>
                 <a
                   href={`https://wa.me/${formatPhoneForWhatsApp(phone)}`}
                   target="_blank"
@@ -141,7 +141,7 @@ export default function AdminReservationsPage() {
       render: (r: Reservation) => (
         <div className="text-xs">
           <p>{formatDate(r.pickup_date)}</p>
-          <p className="text-gray-400">{t.to} {formatDate(r.dropoff_date)}</p>
+          <p className="text-slate-400">{t.to} {formatDate(r.dropoff_date)}</p>
         </div>
       ),
     },
@@ -151,12 +151,12 @@ export default function AdminReservationsPage() {
     },
     {
       key: 'total_price', label: t.amount,
-      render: (r: Reservation) => <span className="font-semibold text-gray-900">{formatPrice(r.total_price)}</span>,
+      render: (r: Reservation) => <span className="font-semibold text-ink">{formatPrice(r.total_price)}</span>,
     },
     {
       key: 'actions', label: '',
       render: (r: Reservation) => (
-        <button onClick={(e) => { e.stopPropagation(); setSelectedRes(r); }} className="text-[#FF4D30] hover:underline text-sm font-medium">
+        <button onClick={(e) => { e.stopPropagation(); setSelectedRes(r); }} className="text-primary hover:underline text-sm font-medium">
           {t.view}
         </button>
       ),
@@ -168,24 +168,24 @@ export default function AdminReservationsPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <h1 className="text-2xl font-bold text-gray-900 font-outfit">{t.adminReservationsLabel}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-ink">{t.adminReservationsLabel}</h1>
         <div className="flex gap-3">
-          <Link href="/admin/reservations/new" className="inline-flex items-center gap-2 bg-[#FF4D30] text-white px-4 py-2.5 rounded-lg text-sm font-semibold hover:bg-[#E6442B] transition-colors">
+          <Link href="/admin/reservations/new" className="inline-flex items-center gap-2 bg-primary text-white px-4 py-2.5 rounded-lg text-sm font-semibold hover:bg-primary-hover transition-colors">
             <Plus className="w-4 h-4" /> {t.newReservation}
           </Link>
-          <Link href="/admin/reservations/calendar" className="inline-flex items-center gap-2 bg-white border border-gray-200 text-gray-700 px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors">
+          <Link href="/admin/reservations/calendar" className="inline-flex items-center gap-2 bg-white border border-line text-slate-700 px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-50 transition-colors">
             <Calendar className="w-4 h-4" /> {t.calendarView}
           </Link>
         </div>
       </div>
 
       {/* Status tabs */}
-      <div className="flex gap-1 bg-gray-100 p-1 rounded-lg w-fit">
+      <div className="flex gap-1 bg-slate-100 p-1 rounded-lg w-fit">
         {statusTabs.map(tab => (
           <button
             key={tab.value}
             onClick={() => { setStatusFilter(tab.value); setPage(1); }}
-            className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${statusFilter === tab.value ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
+            className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${statusFilter === tab.value ? 'bg-white text-ink shadow-sm' : 'text-ink-muted hover:text-slate-700'}`}
           >
             {tab.label}
           </button>
@@ -194,13 +194,13 @@ export default function AdminReservationsPage() {
 
       {/* Search */}
       <div className="relative max-w-md">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
         <input
           type="text"
           placeholder={t.searchReservationsPlaceholder}
           value={search}
           onChange={e => { setSearch(e.target.value); setPage(1); }}
-          className="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-200 rounded-lg text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FF4D30]/20 focus:border-[#FF4D30]"
+          className="w-full pl-10 pr-4 py-2.5 bg-white border border-line rounded-lg text-sm text-ink placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
         />
       </div>
 
@@ -215,10 +215,10 @@ export default function AdminReservationsPage() {
       {/* Pagination */}
       {totalPages > 1 && (
         <div className="flex items-center justify-between">
-          <p className="text-sm text-gray-500">Showing {(page - 1) * 20 + 1}–{Math.min(page * 20, total)} of {total}</p>
+          <p className="text-sm text-ink-muted">Showing {(page - 1) * 20 + 1}–{Math.min(page * 20, total)} of {total}</p>
           <div className="flex gap-2">
-            <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1} className="px-3 py-1.5 text-sm border border-gray-200 rounded-lg disabled:opacity-50 hover:bg-gray-50">{t.prev}</button>
-            <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages} className="px-3 py-1.5 text-sm border border-gray-200 rounded-lg disabled:opacity-50 hover:bg-gray-50">{t.next}</button>
+            <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1} className="px-3 py-1.5 text-sm border border-line rounded-lg disabled:opacity-50 hover:bg-slate-50">{t.prev}</button>
+            <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages} className="px-3 py-1.5 text-sm border border-line rounded-lg disabled:opacity-50 hover:bg-slate-50">{t.next}</button>
           </div>
         </div>
       )}
@@ -227,23 +227,23 @@ export default function AdminReservationsPage() {
       {selectedRes && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={() => setSelectedRes(null)}>
           <div className="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-xl" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between p-6 border-b border-gray-100">
-              <h2 className="text-lg font-bold text-gray-900">{t.reservation} {selectedRes.reservation_no}</h2>
-              <button onClick={() => setSelectedRes(null)} className="p-1 hover:bg-gray-100 rounded-lg"><X className="w-5 h-5 text-gray-500" /></button>
+            <div className="flex items-center justify-between p-6 border-b border-line">
+              <h2 className="text-base font-semibold text-ink">{t.reservation} {selectedRes.reservation_no}</h2>
+              <button onClick={() => setSelectedRes(null)} className="p-1 hover:bg-slate-100 rounded-lg"><X className="w-5 h-5 text-ink-muted" /></button>
             </div>
             <div className="p-6 space-y-4">
               <div className="flex items-center justify-between">
-                <span className="text-sm text-gray-500">{t.status}</span>
+                <span className="text-sm text-ink-muted">{t.status}</span>
                 <AdminBadge status={selectedRes.status} />
               </div>
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
-                  <p className="text-gray-500">{t.customer}</p>
-                  <p className="font-medium text-gray-900">{selectedRes.customer_name || selectedRes.guest_name}</p>
-                  <p className="text-gray-500">{selectedRes.customer_email || selectedRes.guest_email}</p>
+                  <p className="text-ink-muted">{t.customer}</p>
+                  <p className="font-medium text-ink">{selectedRes.customer_name || selectedRes.guest_name}</p>
+                  <p className="text-ink-muted">{selectedRes.customer_email || selectedRes.guest_email}</p>
                   {(selectedRes.customer_phone || selectedRes.guest_phone) && (
                     <div className="flex items-center gap-2 mt-0.5">
-                      <p className="text-gray-500">{selectedRes.customer_phone || selectedRes.guest_phone}</p>
+                      <p className="text-ink-muted">{selectedRes.customer_phone || selectedRes.guest_phone}</p>
                       <a
                         href={`https://wa.me/${formatPhoneForWhatsApp(selectedRes.customer_phone || selectedRes.guest_phone || '')}`}
                         target="_blank"
@@ -258,34 +258,34 @@ export default function AdminReservationsPage() {
                   )}
                 </div>
                 <div>
-                  <p className="text-gray-500">{t.car}</p>
-                  <p className="font-medium text-gray-900">{selectedRes.brand} {selectedRes.model}</p>
+                  <p className="text-ink-muted">{t.car}</p>
+                  <p className="font-medium text-ink">{selectedRes.brand} {selectedRes.model}</p>
                 </div>
                 <div>
-                  <p className="text-gray-500">{t.pickup}</p>
-                  <p className="font-medium text-gray-900">{formatDate(selectedRes.pickup_date)}</p>
+                  <p className="text-ink-muted">{t.pickup}</p>
+                  <p className="font-medium text-ink">{formatDate(selectedRes.pickup_date)}</p>
                 </div>
                 <div>
-                  <p className="text-gray-500">{t.dropoffLocation}</p>
-                  <p className="font-medium text-gray-900">{formatDate(selectedRes.dropoff_date)}</p>
+                  <p className="text-ink-muted">{t.dropoffLocation}</p>
+                  <p className="font-medium text-ink">{formatDate(selectedRes.dropoff_date)}</p>
                 </div>
                 <div>
-                  <p className="text-gray-500">{t.duration}</p>
-                  <p className="font-medium text-gray-900">{selectedRes.total_days} {t.days}</p>
+                  <p className="text-ink-muted">{t.duration}</p>
+                  <p className="font-medium text-ink">{selectedRes.total_days} {t.days}</p>
                 </div>
                 <div>
-                  <p className="text-gray-500">{t.dailyRate}</p>
-                  <p className="font-medium text-gray-900">{formatPrice(selectedRes.daily_rate)}</p>
+                  <p className="text-ink-muted">{t.dailyRate}</p>
+                  <p className="font-medium text-ink">{formatPrice(selectedRes.daily_rate)}</p>
                 </div>
               </div>
-              <div className="border-t border-gray-100 pt-4">
+              <div className="border-t border-line pt-4">
                 <div className="flex justify-between text-sm">
-                  <span className="text-gray-500">{t.subtotal} ({selectedRes.total_days} {t.days})</span>
+                  <span className="text-ink-muted">{t.subtotal} ({selectedRes.total_days} {t.days})</span>
                   <span>{formatPrice(selectedRes.daily_rate * selectedRes.total_days)}</span>
                 </div>
                 {selectedRes.extras_total > 0 && (
                   <div className="flex justify-between text-sm mt-1">
-                    <span className="text-gray-500">{t.extras}</span>
+                    <span className="text-ink-muted">{t.extras}</span>
                     <span>{formatPrice(selectedRes.extras_total)}</span>
                   </div>
                 )}
@@ -295,19 +295,19 @@ export default function AdminReservationsPage() {
                     <span>-{formatPrice(selectedRes.discount)}</span>
                   </div>
                 )}
-                <div className="flex justify-between text-base font-bold mt-3 pt-3 border-t border-gray-100">
+                <div className="flex justify-between text-base font-bold mt-3 pt-3 border-t border-line">
                   <span>{t.total}</span>
-                  <span className="text-[#FF4D30]">{formatPrice(selectedRes.total_price)}</span>
+                  <span className="text-primary">{formatPrice(selectedRes.total_price)}</span>
                 </div>
               </div>
               {selectedRes.notes && (
                 <div>
-                  <p className="text-sm text-gray-500 mb-1">{t.customerNotes}</p>
-                  <p className="text-sm text-gray-700 bg-gray-50 p-3 rounded-lg">{selectedRes.notes}</p>
+                  <p className="text-sm text-ink-muted mb-1">{t.customerNotes}</p>
+                  <p className="text-sm text-slate-700 bg-slate-50 p-3 rounded-lg">{selectedRes.notes}</p>
                 </div>
               )}
               {/* Invoice download */}
-              <div className="border-t border-gray-100 pt-4">
+              <div className="border-t border-line pt-4">
                 <button
                   onClick={async () => {
                     try {
@@ -317,7 +317,7 @@ export default function AdminReservationsPage() {
                       window.open(url, '_blank');
                     } catch { alert('Failed to generate invoice'); }
                   }}
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition-colors"
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-slate-900 text-white text-sm font-medium rounded-lg hover:bg-slate-800 transition-colors"
                 >
                   <FileText className="w-4 h-4" /> {t.downloadInvoice}
                 </button>
@@ -325,8 +325,8 @@ export default function AdminReservationsPage() {
 
               {/* Extend reservation */}
               {!['completed', 'cancelled', 'rejected'].includes(selectedRes.status) && (
-                <div className="border-t border-gray-100 pt-4">
-                  <p className="text-sm font-medium text-gray-700 mb-3 flex items-center gap-2">
+                <div className="border-t border-line pt-4">
+                  <p className="text-sm font-medium text-slate-700 mb-3 flex items-center gap-2">
                     <CalendarPlus className="w-4 h-4" /> {t.extendReservation}
                   </p>
                   <div className="flex items-center gap-2">
@@ -346,19 +346,19 @@ export default function AdminReservationsPage() {
                         if (['e', 'E', '+', '-', '.', ','].includes(e.key)) e.preventDefault();
                       }}
                       placeholder={t.daysToAdd}
-                      className="w-32 px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#FF4D30]/20 focus:border-[#FF4D30] [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                      className="w-32 px-3 py-2 bg-white border border-line rounded-lg text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                     />
                     <button
                       onClick={handleExtend}
                       disabled={extending || !extendDays}
-                      className="px-4 py-2 bg-[#FF4D30] text-white text-sm font-medium rounded-lg hover:bg-[#E6442B] transition-colors disabled:opacity-50"
+                      className="px-4 py-2 bg-primary text-white text-sm font-medium rounded-lg hover:bg-primary-hover transition-colors disabled:opacity-50"
                     >
                       {extending ? t.extending : t.addDays}
                     </button>
                   </div>
                   {extendError && <p className="text-red-500 text-xs mt-1">{extendError}</p>}
                   {extendDays && parseInt(extendDays) > 0 && (
-                    <p className="text-xs text-gray-500 mt-1">
+                    <p className="text-xs text-ink-muted mt-1">
                       {t.newTotal} {selectedRes.total_days + parseInt(extendDays)} {t.days} (+{formatPrice(parseFloat(String(selectedRes.daily_rate)) * parseInt(extendDays))})
                     </p>
                   )}
@@ -366,8 +366,8 @@ export default function AdminReservationsPage() {
               )}
 
               {/* Status actions */}
-              <div className="border-t border-gray-100 pt-4">
-                <p className="text-sm font-medium text-gray-700 mb-3">{t.updateStatus}</p>
+              <div className="border-t border-line pt-4">
+                <p className="text-sm font-medium text-slate-700 mb-3">{t.updateStatus}</p>
                 <div className="flex flex-wrap gap-2">
                   {selectedRes.status === 'pending' && (
                     <>
@@ -382,7 +382,7 @@ export default function AdminReservationsPage() {
                     </>
                   )}
                   {selectedRes.status === 'active' && (
-                    <button onClick={() => updateStatus(selectedRes.id, 'completed')} disabled={updatingStatus} className="px-4 py-2 bg-gray-700 text-white text-sm rounded-lg hover:bg-gray-800 disabled:opacity-50">{t.markCompleted}</button>
+                    <button onClick={() => updateStatus(selectedRes.id, 'completed')} disabled={updatingStatus} className="px-4 py-2 bg-slate-700 text-white text-sm rounded-lg hover:bg-slate-800 disabled:opacity-50">{t.markCompleted}</button>
                   )}
                 </div>
               </div>

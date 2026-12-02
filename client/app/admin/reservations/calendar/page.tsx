@@ -25,7 +25,7 @@ const statusColors: Record<string, string> = {
   pending: 'bg-amber-400',
   confirmed: 'bg-blue-400',
   active: 'bg-green-400',
-  completed: 'bg-gray-400',
+  completed: 'bg-slate-400',
 };
 
 export default function ReservationCalendarPage() {
@@ -104,7 +104,7 @@ export default function ReservationCalendarPage() {
   if (loading) {
     return (
       <div className="space-y-6">
-        <div className="h-8 w-48 bg-gray-100 rounded animate-pulse" />
+        <div className="h-8 w-48 bg-slate-100 rounded animate-pulse" />
         <div className="bg-white rounded-xl p-6 animate-pulse h-96" />
       </div>
     );
@@ -114,22 +114,22 @@ export default function ReservationCalendarPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center gap-4">
-          <Link href="/admin/reservations" className="p-2 hover:bg-gray-100 rounded-lg">
-            <ArrowLeft className="w-5 h-5 text-gray-500" />
+          <Link href="/admin/reservations" className="p-2 hover:bg-slate-100 rounded-lg">
+            <ArrowLeft className="w-5 h-5 text-ink-muted" />
           </Link>
-          <h1 className="text-2xl font-bold text-gray-900 font-outfit">{t.reservationCalendar}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-ink">{t.reservationCalendar}</h1>
         </div>
         <div className="flex items-center gap-3">
-          <div className="flex gap-1 bg-gray-100 p-1 rounded-lg">
-            <button onClick={() => setView('week')} className={`px-3 py-1.5 text-sm rounded-md font-medium ${view === 'week' ? 'bg-white shadow-sm text-gray-900' : 'text-gray-500'}`}>{t.week}</button>
-            <button onClick={() => setView('month')} className={`px-3 py-1.5 text-sm rounded-md font-medium ${view === 'month' ? 'bg-white shadow-sm text-gray-900' : 'text-gray-500'}`}>{t.month}</button>
+          <div className="flex gap-1 bg-slate-100 p-1 rounded-lg">
+            <button onClick={() => setView('week')} className={`px-3 py-1.5 text-sm rounded-md font-medium ${view === 'week' ? 'bg-white shadow-sm text-ink' : 'text-ink-muted'}`}>{t.week}</button>
+            <button onClick={() => setView('month')} className={`px-3 py-1.5 text-sm rounded-md font-medium ${view === 'month' ? 'bg-white shadow-sm text-ink' : 'text-ink-muted'}`}>{t.month}</button>
           </div>
           <div className="flex items-center gap-2">
-            <button onClick={() => navigate(-1)} className="p-2 hover:bg-gray-100 rounded-lg"><ChevronLeft className="w-4 h-4 text-gray-600" /></button>
-            <span className="text-sm font-medium text-gray-900 min-w-[140px] text-center">
+            <button onClick={() => navigate(-1)} className="p-2 hover:bg-slate-100 rounded-lg"><ChevronLeft className="w-4 h-4 text-slate-600" /></button>
+            <span className="text-sm font-medium text-ink min-w-[140px] text-center">
               {currentDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
             </span>
-            <button onClick={() => navigate(1)} className="p-2 hover:bg-gray-100 rounded-lg"><ChevronRight className="w-4 h-4 text-gray-600" /></button>
+            <button onClick={() => navigate(1)} className="p-2 hover:bg-slate-100 rounded-lg"><ChevronRight className="w-4 h-4 text-slate-600" /></button>
           </div>
         </div>
       </div>
@@ -139,23 +139,23 @@ export default function ReservationCalendarPage() {
         {Object.entries(statusColors).map(([status, color]) => (
           <div key={status} className="flex items-center gap-1.5">
             <div className={cn('w-3 h-3 rounded', color)} />
-            <span className="capitalize text-gray-600">{statusTranslations[status] || status}</span>
+            <span className="capitalize text-slate-600">{statusTranslations[status] || status}</span>
           </div>
         ))}
       </div>
 
       {/* Calendar grid */}
-      <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-x-auto">
+      <div className="bg-card rounded-xl border border-line shadow-sm overflow-x-auto">
         <table className="w-full min-w-[800px]">
           <thead>
-            <tr className="border-b border-gray-100">
-              <th className="sticky left-0 bg-white z-10 px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase w-[180px] border-r border-gray-100">
+            <tr className="border-b border-line">
+              <th className="sticky left-0 bg-white z-10 px-4 py-3 text-left text-xs font-semibold text-ink-muted uppercase w-[180px] border-r border-line">
                 {t.car}
               </th>
               {days.map(day => (
                 <th key={day.toISOString()} className={cn(
                   'px-1 py-3 text-center text-xs font-medium min-w-[40px]',
-                  day.toDateString() === today.toDateString() ? 'bg-[#FF4D30]/5 text-[#FF4D30]' : 'text-gray-500'
+                  day.toDateString() === today.toDateString() ? 'bg-primary/5 text-primary' : 'text-ink-muted'
                 )}>
                   <div>{day.toLocaleDateString('en-US', { weekday: 'short' }).charAt(0)}</div>
                   <div className="font-semibold">{day.getDate()}</div>
@@ -165,21 +165,21 @@ export default function ReservationCalendarPage() {
           </thead>
           <tbody>
             {calendar.filter(c => c.reservations?.some(r => r.id)).map(car => (
-              <tr key={car.car_id} className="border-b border-gray-50">
-                <td className="sticky left-0 bg-white z-10 px-4 py-3 text-sm font-medium text-gray-900 border-r border-gray-100 whitespace-nowrap">
+              <tr key={car.car_id} className="border-b border-line">
+                <td className="sticky left-0 bg-white z-10 px-4 py-3 text-sm font-medium text-ink border-r border-line whitespace-nowrap">
                   {car.car_name}
                 </td>
                 {days.map(day => {
                   const activeRes = car.reservations?.filter(r => r.id && isReservationOnDay(r, day)) || [];
                   return (
-                    <td key={day.toISOString()} className={cn('px-0.5 py-2 relative', day.toDateString() === today.toDateString() && 'bg-[#FF4D30]/5')}>
+                    <td key={day.toISOString()} className={cn('px-0.5 py-2 relative', day.toDateString() === today.toDateString() && 'bg-primary/5')}>
                       {activeRes.map(res => (
                         <div
                           key={res.id}
                           title={`${res.customer} (${res.status})`}
                           className={cn(
                             'h-6 rounded text-[10px] text-white font-medium flex items-center overflow-hidden',
-                            statusColors[res.status] || 'bg-gray-300',
+                            statusColors[res.status] || 'bg-slate-300',
                             isStartDay(res, day) ? 'pl-1 rounded-l-md' : 'rounded-l-none'
                           )}
                         >
@@ -193,7 +193,7 @@ export default function ReservationCalendarPage() {
             ))}
             {calendar.filter(c => c.reservations?.some(r => r.id)).length === 0 && (
               <tr>
-                <td colSpan={days.length + 1} className="px-6 py-12 text-center text-sm text-gray-400">
+                <td colSpan={days.length + 1} className="px-6 py-12 text-center text-sm text-slate-400">
                   {t.noReservationsDisplay}
                 </td>
               </tr>

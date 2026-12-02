@@ -10,11 +10,11 @@ import { useLanguageStore } from '@/stores/languageStore';
 import type { StaffMfaStatus, User } from '@/types';
 
 const inputClass =
-  'w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#FF4D30]/30';
+  'w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary';
 const primaryButton =
-  'rounded-lg bg-[#FF4D30] px-4 py-2 text-sm font-medium text-white hover:bg-[#E6442B] disabled:opacity-50';
+  'rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover disabled:opacity-50';
 const secondaryButton =
-  'rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50';
+  'rounded-lg border border-line bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50';
 
 const errorMessage = (err: unknown): string => {
   if (axios.isAxiosError<{ error?: string; errors?: { field: string; message: string }[] }>(err)) {
@@ -38,7 +38,7 @@ function RecoveryCodeList({ codes, onDone }: { codes: string[]; onDone: () => vo
     <div className="space-y-3 rounded-lg border border-amber-200 bg-amber-50 p-4">
       <h3 className="font-semibold text-amber-900">{t.mfaRecoveryTitle}</h3>
       <p className="text-sm text-amber-900">{t.mfaRecoveryIntro}</p>
-      <ul className="grid grid-cols-2 gap-2 font-mono text-sm text-gray-900">
+      <ul className="grid grid-cols-2 gap-2 font-mono text-sm text-ink">
         {codes.map((code) => <li key={code} className="rounded bg-white px-2 py-1">{code}</li>)}
       </ul>
       <div className="flex gap-2">
@@ -138,8 +138,8 @@ export default function SecurityPage() {
   return (
     <div className="max-w-2xl space-y-6">
       <div>
-        <h1 className="font-outfit text-2xl font-bold text-gray-900">{t.mfaTitle}</h1>
-        <p className="mt-1 text-sm text-gray-500">{t.mfaIntro}</p>
+        <h1 className="text-2xl font-semibold tracking-tight text-ink">{t.mfaTitle}</h1>
+        <p className="mt-1 text-sm text-ink-muted">{t.mfaIntro}</p>
       </div>
 
       {error && <p className="rounded-lg bg-red-50 px-4 py-2 text-sm text-red-700" role="alert">{error}</p>}
@@ -147,11 +147,11 @@ export default function SecurityPage() {
       {recoveryCodes && <RecoveryCodeList codes={recoveryCodes} onDone={() => setRecoveryCodes(null)} />}
 
       {status && (
-        <div className="space-y-4 rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
+        <div className="space-y-4 rounded-xl border border-line bg-card shadow-sm p-5 shadow-sm">
           <div className="flex items-center gap-3">
-            <ShieldCheck className={`h-6 w-6 ${status.enabled ? 'text-green-600' : 'text-gray-400'}`} aria-hidden />
-            <span className="font-medium text-gray-900">{t.mfaTitle}</span>
-            <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${status.enabled ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}>
+            <ShieldCheck className={`h-6 w-6 ${status.enabled ? 'text-green-600' : 'text-slate-400'}`} aria-hidden />
+            <span className="font-medium text-ink">{t.mfaTitle}</span>
+            <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${status.enabled ? 'bg-green-100 text-green-700' : 'bg-slate-100 text-slate-600'}`}>
               {status.enabled ? t.mfaStatusOn : t.mfaStatusOff}
             </span>
           </div>
@@ -166,15 +166,15 @@ export default function SecurityPage() {
 
           {setup && (
             <div className="space-y-4">
-              <p className="text-sm text-gray-700">{t.mfaScanQr}</p>
+              <p className="text-sm text-slate-700">{t.mfaScanQr}</p>
               {/* eslint-disable-next-line @next/next/no-img-element -- a data URL made in the browser */}
-              <img src={setup.qr} alt="QR code" width={200} height={200} className="rounded border border-gray-100" />
+              <img src={setup.qr} alt="QR code" width={200} height={200} className="rounded border border-line" />
               <div>
-                <p className="text-xs font-medium uppercase text-gray-500">{t.mfaSecretLabel}</p>
-                <code className="break-all font-mono text-sm text-gray-900">{setup.secret.match(/.{1,4}/g)?.join(' ')}</code>
+                <p className="text-xs font-medium uppercase text-ink-muted">{t.mfaSecretLabel}</p>
+                <code className="break-all font-mono text-sm text-ink">{setup.secret.match(/.{1,4}/g)?.join(' ')}</code>
               </div>
               <label className="block space-y-1">
-                <span className="text-sm font-medium text-gray-700">{t.mfaCodeLabel}</span>
+                <span className="text-sm font-medium text-slate-700">{t.mfaCodeLabel}</span>
                 <input className={inputClass} value={code} onChange={(e) => setCode(e.target.value)} inputMode="numeric" autoComplete="one-time-code" placeholder="123456" />
               </label>
               <button onClick={enable} disabled={busy || !code.trim()} className={primaryButton}>{t.mfaEnable}</button>
@@ -183,15 +183,15 @@ export default function SecurityPage() {
 
           {status.enabled && (
             <div className="space-y-4">
-              <p className="text-sm text-gray-600">{t.mfaRecoveryLeft.replace('{count}', String(status.recovery_codes_left))}</p>
+              <p className="text-sm text-slate-600">{t.mfaRecoveryLeft.replace('{count}', String(status.recovery_codes_left))}</p>
               <div className="flex flex-wrap gap-2">
                 <button onClick={() => openAction('codes')} className={secondaryButton}>{t.mfaNewRecoveryCodes}</button>
                 <button onClick={() => openAction('disable')} className={secondaryButton}>{t.mfaDisable}</button>
               </div>
 
               {action && (
-                <div className="space-y-3 rounded-lg border border-gray-100 bg-gray-50 p-4">
-                  <p className="text-sm text-gray-700">{action === 'codes' ? t.mfaNewRecoveryHint : t.mfaDisableHint}</p>
+                <div className="space-y-3 rounded-lg border border-line bg-slate-50 p-4">
+                  <p className="text-sm text-slate-700">{action === 'codes' ? t.mfaNewRecoveryHint : t.mfaDisableHint}</p>
                   {action === 'disable' && (
                     <input className={inputClass} type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={t.password} autoComplete="current-password" />
                   )}

@@ -62,8 +62,8 @@ export function ToastContainer() {
               className={cn('flex items-center gap-3 px-4 py-3 rounded-lg border backdrop-blur-sm min-w-[300px]', colors[t.type])}
             >
               <Icon className="w-5 h-5 shrink-0" />
-              <span className="text-sm text-white flex-1">{t.message}</span>
-              <button onClick={() => remove(t.id)} className="text-text-muted hover:text-white">
+              <span className="text-sm text-text-primary flex-1">{t.message}</span>
+              <button onClick={() => remove(t.id)} className="text-text-muted hover:text-text-primary">
                 <X className="w-4 h-4" />
               </button>
             </motion.div>

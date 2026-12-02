@@ -123,21 +123,21 @@ export default function AdminNewReservationPage() {
     }
   };
 
-  const inputClass = 'w-full px-4 py-2.5 bg-white border border-gray-200 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#FF4D30]/20 focus:border-[#FF4D30]';
-  const labelClass = 'block text-sm font-medium text-gray-700 mb-1.5';
+  const inputClass = 'w-full px-4 py-2.5 bg-white border border-line rounded-lg text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary';
+  const labelClass = 'block text-sm font-medium text-slate-700 mb-1.5';
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-900 font-outfit">{t.newReservationTitle}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-ink">{t.newReservationTitle}</h1>
       </div>
 
       {error && <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">{error}</div>}
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Customer Details */}
-        <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">{t.customerDetails}</h2>
+        <div className="bg-card rounded-xl border border-line shadow-sm p-6">
+          <h2 className="text-base font-semibold text-ink mb-4">{t.customerDetails}</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
               <label className={labelClass}>{t.fullName} *</label>
@@ -175,8 +175,8 @@ export default function AdminNewReservationPage() {
         </div>
 
         {/* Car Selection */}
-        <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">{t.vehicleLabel} *</h2>
+        <div className="bg-card rounded-xl border border-line shadow-sm p-6">
+          <h2 className="text-base font-semibold text-ink mb-4">{t.vehicleLabel} *</h2>
           <select className={inputClass} value={form.car_id} onChange={e => update('car_id', e.target.value)} required>
             <option value="">{t.selectCarLabel}</option>
             {cars.map(car => (
@@ -188,8 +188,8 @@ export default function AdminNewReservationPage() {
         </div>
 
         {/* Dates & Locations */}
-        <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">{t.datesLocations}</h2>
+        <div className="bg-card rounded-xl border border-line shadow-sm p-6">
+          <h2 className="text-base font-semibold text-ink mb-4">{t.datesLocations}</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className={labelClass}>{t.pickupLocation} *</label>
@@ -225,8 +225,8 @@ export default function AdminNewReservationPage() {
         </div>
 
         {/* Extras */}
-        <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">{t.extras}</h2>
+        <div className="bg-card rounded-xl border border-line shadow-sm p-6">
+          <h2 className="text-base font-semibold text-ink mb-4">{t.extras}</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {extras.map(ext => {
               const isSelected = selectedExtras.some(e => e.extra_id === ext.id);
@@ -236,16 +236,16 @@ export default function AdminNewReservationPage() {
                   type="button"
                   onClick={() => toggleExtra(ext.id)}
                   className={`p-4 rounded-lg border-2 text-left transition-all ${
-                    isSelected ? 'border-[#FF4D30] bg-[#FF4D30]/5' : 'border-gray-200 hover:border-gray-300'
+                    isSelected ? 'border-primary bg-primary/5' : 'border-line hover:border-slate-300'
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-medium text-gray-900">{ext.name}</span>
-                    <span className="text-[#FF4D30] font-bold text-sm">{formatPrice(Number(ext.price_per_day))}/day</span>
+                    <span className="font-medium text-ink">{ext.name}</span>
+                    <span className="text-primary font-bold text-sm">{formatPrice(Number(ext.price_per_day))}/day</span>
                   </div>
-                  <p className="text-gray-500 text-xs mt-1">{ext.description}</p>
+                  <p className="text-ink-muted text-xs mt-1">{ext.description}</p>
                   {isSelected && totalDays > 0 && (
-                    <p className="text-[#FF4D30] text-xs mt-1 font-medium">
+                    <p className="text-primary text-xs mt-1 font-medium">
                       Total: {formatPrice(Number(ext.price_per_day) * totalDays)}
                     </p>
                   )}
@@ -256,8 +256,8 @@ export default function AdminNewReservationPage() {
         </div>
 
         {/* Notes & Status */}
-        <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">{t.notesStatus}</h2>
+        <div className="bg-card rounded-xl border border-line shadow-sm p-6">
+          <h2 className="text-base font-semibold text-ink mb-4">{t.notesStatus}</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className={labelClass}>{t.customerNotes}</label>
@@ -280,22 +280,22 @@ export default function AdminNewReservationPage() {
 
         {/* Price Summary */}
         {selectedCar && totalDays > 0 && (
-          <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
-            <h2 className="text-lg font-semibold text-gray-900 mb-4">{t.priceSummary}</h2>
+          <div className="bg-card rounded-xl border border-line shadow-sm p-6">
+            <h2 className="text-base font-semibold text-ink mb-4">{t.priceSummary}</h2>
             <div className="space-y-2 max-w-sm">
               <div className="flex justify-between text-sm">
-                <span className="text-gray-500">{selectedCar.brand} {selectedCar.model} x {totalDays} day{totalDays > 1 ? 's' : ''}</span>
-                <span className="text-gray-900">{formatPrice(basePrice)}</span>
+                <span className="text-ink-muted">{selectedCar.brand} {selectedCar.model} x {totalDays} day{totalDays > 1 ? 's' : ''}</span>
+                <span className="text-ink">{formatPrice(basePrice)}</span>
               </div>
               {selectedExtras.length > 0 && (
                 <div className="flex justify-between text-sm">
-                  <span className="text-gray-500">{t.extras}</span>
-                  <span className="text-gray-900">{formatPrice(extrasPrice)}</span>
+                  <span className="text-ink-muted">{t.extras}</span>
+                  <span className="text-ink">{formatPrice(extrasPrice)}</span>
                 </div>
               )}
-              <div className="border-t border-gray-100 pt-2 mt-2 flex justify-between text-lg font-bold">
-                <span className="text-gray-900">{t.total}</span>
-                <span className="text-[#FF4D30]">{formatPrice(totalPrice)}</span>
+              <div className="border-t border-line pt-2 mt-2 flex justify-between text-lg font-bold">
+                <span className="text-ink">{t.total}</span>
+                <span className="text-primary">{formatPrice(totalPrice)}</span>
               </div>
             </div>
           </div>
@@ -303,11 +303,11 @@ export default function AdminNewReservationPage() {
 
         {/* Actions */}
         <div className="flex items-center justify-end gap-3">
-          <a href="/admin/reservations" className="px-5 py-2.5 text-sm font-medium text-gray-600 hover:text-gray-800 transition-colors">{t.cancel}</a>
+          <a href="/admin/reservations" className="px-5 py-2.5 text-sm font-medium text-slate-600 hover:text-slate-800 transition-colors">{t.cancel}</a>
           <button
             type="submit"
             disabled={loading}
-            className="px-6 py-2.5 bg-[#FF4D30] text-white text-sm font-semibold rounded-lg hover:bg-[#E6442B] transition-colors disabled:opacity-50"
+            className="px-6 py-2.5 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-primary-hover transition-colors disabled:opacity-50"
           >
             {loading ? t.creating : t.createReservationInvoice}
           </button>

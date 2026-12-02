@@ -116,20 +116,20 @@ export default function CarForm({ car, onSubmit, loading }: CarFormProps) {
     onSubmit(form);
   };
 
-  const inputClass = 'w-full px-4 py-2.5 bg-white border border-gray-200 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#FF4D30]/20 focus:border-[#FF4D30]';
-  const labelClass = 'block text-sm font-medium text-gray-700 mb-1.5';
+  const inputClass = 'w-full px-4 py-2.5 bg-white border border-line rounded-lg text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary';
+  const labelClass = 'block text-sm font-medium text-slate-700 mb-1.5';
 
   return (
-    <form onSubmit={handleSubmit} className="bg-white rounded-xl border border-gray-100 shadow-sm">
+    <form onSubmit={handleSubmit} className="bg-card rounded-xl border border-line shadow-sm">
       {/* Tabs */}
-      <div className="border-b border-gray-100 px-6">
+      <div className="border-b border-line px-6">
         <div className="flex gap-6">
           {tabs.map((tab, i) => (
             <button
               key={tab}
               type="button"
               onClick={() => setActiveTab(i)}
-              className={`py-4 text-sm font-medium border-b-2 transition-colors ${activeTab === i ? 'border-[#FF4D30] text-[#FF4D30]' : 'border-transparent text-gray-500 hover:text-gray-700'}`}
+              className={`py-4 text-sm font-medium border-b-2 transition-colors ${activeTab === i ? 'border-primary text-primary' : 'border-transparent text-ink-muted hover:text-slate-700'}`}
             >
               {tab}
             </button>
@@ -222,8 +222,8 @@ export default function CarForm({ car, onSubmit, loading }: CarFormProps) {
               <input type="number" step="0.01" className={inputClass} value={form.deposit} onChange={e => update('deposit', Number(e.target.value))} />
             </div>
             <div className="flex items-center gap-3 pt-6">
-              <input type="checkbox" id="featured" checked={form.is_featured} onChange={e => update('is_featured', e.target.checked)} className="w-4 h-4 text-[#FF4D30] rounded" />
-              <label htmlFor="featured" className="text-sm font-medium text-gray-700">{t.featuredCar}</label>
+              <input type="checkbox" id="featured" checked={form.is_featured} onChange={e => update('is_featured', e.target.checked)} className="w-4 h-4 text-primary rounded" />
+              <label htmlFor="featured" className="text-sm font-medium text-slate-700">{t.featuredCar}</label>
             </div>
           </div>
         )}
@@ -232,8 +232,8 @@ export default function CarForm({ car, onSubmit, loading }: CarFormProps) {
         {activeTab === 2 && (
           <div>
             {!car?.id ? (
-              <div className="text-center py-12 text-gray-400">
-                <ImageIcon className="w-12 h-12 mx-auto mb-3 text-gray-300" />
+              <div className="text-center py-12 text-slate-400">
+                <ImageIcon className="w-12 h-12 mx-auto mb-3 text-slate-300" />
                 <p className="text-sm">{t.saveCarFirst}</p>
               </div>
             ) : (
@@ -252,20 +252,20 @@ export default function CarForm({ car, onSubmit, loading }: CarFormProps) {
                       type="button"
                       onClick={addImageUrl}
                       disabled={!newImageUrl || addingImage}
-                      className="px-5 py-2.5 bg-[#FF4D30] text-white text-sm font-semibold rounded-lg hover:bg-[#E6442B] transition-colors disabled:opacity-50 whitespace-nowrap flex items-center gap-2"
+                      className="px-5 py-2.5 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-primary-hover transition-colors disabled:opacity-50 whitespace-nowrap flex items-center gap-2"
                     >
                       <Plus className="w-4 h-4" /> {addingImage ? t.adding : t.addImage}
                     </button>
                   </div>
-                  <p className="text-xs text-gray-400 mt-1.5">{t.pasteImageUrl}</p>
+                  <p className="text-xs text-slate-400 mt-1.5">{t.pasteImageUrl}</p>
                 </div>
 
                 {/* Image grid */}
                 {images.length > 0 ? (
                   <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                     {images.map(img => (
-                      <div key={img.id} className="relative group rounded-lg overflow-hidden border border-gray-200">
-                        <div className="aspect-[4/3] bg-gray-100">
+                      <div key={img.id} className="relative group rounded-lg overflow-hidden border border-line">
+                        <div className="aspect-[4/3] bg-slate-100">
                           <img
                             src={img.url.startsWith('http') ? img.url : `${process.env.NEXT_PUBLIC_API_URL?.replace('/api/v1', '') || ''}${img.url}`}
                             alt={img.alt_text || ''}
@@ -273,7 +273,7 @@ export default function CarForm({ car, onSubmit, loading }: CarFormProps) {
                           />
                         </div>
                         {img.is_primary && (
-                          <div className="absolute top-2 left-2 bg-[#FF4D30] text-white text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
+                          <div className="absolute top-2 left-2 bg-primary text-white text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
                             <Star className="w-3 h-3" /> {t.primaryImage}
                           </div>
                         )}
@@ -282,7 +282,7 @@ export default function CarForm({ car, onSubmit, loading }: CarFormProps) {
                             <button
                               type="button"
                               onClick={() => setPrimary(img.id)}
-                              className="p-2 bg-white rounded-lg text-gray-700 hover:bg-gray-100 text-xs font-medium"
+                              className="p-2 bg-white rounded-lg text-slate-700 hover:bg-slate-100 text-xs font-medium"
                               title={t.setAsPrimary}
                             >
                               <Star className="w-4 h-4" />
@@ -301,8 +301,8 @@ export default function CarForm({ car, onSubmit, loading }: CarFormProps) {
                     ))}
                   </div>
                 ) : (
-                  <div className="text-center py-8 text-gray-400 border-2 border-dashed border-gray-200 rounded-lg">
-                    <ImageIcon className="w-10 h-10 mx-auto mb-2 text-gray-300" />
+                  <div className="text-center py-8 text-slate-400 border-2 border-dashed border-line rounded-lg">
+                    <ImageIcon className="w-10 h-10 mx-auto mb-2 text-slate-300" />
                     <p className="text-sm">{t.noImagesYet}</p>
                   </div>
                 )}
@@ -314,10 +314,10 @@ export default function CarForm({ car, onSubmit, loading }: CarFormProps) {
         {/* Features tab */}
         {activeTab === 3 && (
           <div>
-            <p className="text-sm text-gray-500 mb-4">{t.selectFeatures}</p>
+            <p className="text-sm text-ink-muted mb-4">{t.selectFeatures}</p>
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
               {commonFeatures.map(feature => (
-                <label key={feature} className={`flex items-center gap-3 px-4 py-3 rounded-lg border cursor-pointer transition-colors ${form.features.includes(feature) ? 'bg-[#FF4D30]/5 border-[#FF4D30] text-[#FF4D30]' : 'bg-white border-gray-200 text-gray-700 hover:border-gray-300'}`}>
+                <label key={feature} className={`flex items-center gap-3 px-4 py-3 rounded-lg border cursor-pointer transition-colors ${form.features.includes(feature) ? 'bg-primary/5 border-primary text-primary' : 'bg-white border-line text-slate-700 hover:border-slate-300'}`}>
                   <input
                     type="checkbox"
                     checked={form.features.includes(feature)}
@@ -333,12 +333,12 @@ export default function CarForm({ car, onSubmit, loading }: CarFormProps) {
       </div>
 
       {/* Submit */}
-      <div className="px-6 py-4 border-t border-gray-100 flex justify-end gap-3">
-        <a href="/admin/cars" className="px-5 py-2.5 text-sm font-medium text-gray-600 hover:text-gray-800 transition-colors">{t.cancel}</a>
+      <div className="px-6 py-4 border-t border-line flex justify-end gap-3">
+        <a href="/admin/cars" className="px-5 py-2.5 text-sm font-medium text-slate-600 hover:text-slate-800 transition-colors">{t.cancel}</a>
         <button
           type="submit"
           disabled={loading}
-          className="px-6 py-2.5 bg-[#FF4D30] text-white text-sm font-semibold rounded-lg hover:bg-[#E6442B] transition-colors disabled:opacity-50"
+          className="px-6 py-2.5 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-primary-hover transition-colors disabled:opacity-50"
         >
           {loading ? t.saving : car ? t.updateCar : t.createCar}
         </button>

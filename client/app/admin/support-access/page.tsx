@@ -44,15 +44,15 @@ export default function SupportAccessPage() {
   return (
     <div className="space-y-6">
       <div className="space-y-1">
-        <h1 className="font-outfit text-2xl font-bold text-gray-900">{t.supportAccessTitle}</h1>
-        <p className="max-w-3xl text-sm text-gray-600">{t.supportAccessIntro}</p>
+        <h1 className="text-2xl font-semibold tracking-tight text-ink">{t.supportAccessTitle}</h1>
+        <p className="max-w-3xl text-sm text-slate-600">{t.supportAccessIntro}</p>
       </div>
 
       {error && <p className="rounded-lg bg-red-50 px-4 py-2 text-sm text-red-700">{error}</p>}
 
-      <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white">
+      <div className="overflow-x-auto rounded-xl border border-line bg-card shadow-sm">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-gray-100 bg-gray-50 text-xs uppercase text-gray-500">
+          <thead className="border-b border-line bg-slate-50 text-xs uppercase text-ink-muted">
             <tr>
               <th className="px-4 py-3 font-medium">{t.supportWho}</th>
               <th className="px-4 py-3 font-medium">{t.reasonLabel}</th>
@@ -61,31 +61,31 @@ export default function SupportAccessPage() {
               <th className="px-4 py-3 font-medium text-right">{t.supportRequests}</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100">
+          <tbody className="divide-y divide-line">
             {loading && (
-              <tr><td colSpan={5} className="px-4 py-6 text-center text-gray-500">{t.loading}</td></tr>
+              <tr><td colSpan={5} className="px-4 py-6 text-center text-ink-muted">{t.loading}</td></tr>
             )}
             {!loading && !error && sessions.length === 0 && (
-              <tr><td colSpan={5} className="px-4 py-6 text-center text-gray-500">{t.supportAccessEmpty}</td></tr>
+              <tr><td colSpan={5} className="px-4 py-6 text-center text-ink-muted">{t.supportAccessEmpty}</td></tr>
             )}
             {sessions.map((session) => (
               <tr key={session.id} className="align-top">
                 <td className="px-4 py-3">
-                  <p className="font-medium text-gray-900">{session.actor_name ?? '—'}</p>
-                  <p className="text-xs text-gray-500">{session.actor_email ?? '—'}</p>
+                  <p className="font-medium text-ink">{session.actor_name ?? '—'}</p>
+                  <p className="text-xs text-ink-muted">{session.actor_email ?? '—'}</p>
                 </td>
-                <td className="px-4 py-3 text-gray-700">
+                <td className="px-4 py-3 text-slate-700">
                   <p>{session.reason}</p>
-                  {session.ticket_ref && <p className="text-xs text-gray-500">{session.ticket_ref}</p>}
+                  {session.ticket_ref && <p className="text-xs text-ink-muted">{session.ticket_ref}</p>}
                 </td>
-                <td className="px-4 py-3 text-gray-700">{session.mode === 'write' ? t.supportModeWrite : t.supportModeRead}</td>
-                <td className="px-4 py-3 text-gray-700">
+                <td className="px-4 py-3 text-slate-700">{session.mode === 'write' ? t.supportModeWrite : t.supportModeRead}</td>
+                <td className="px-4 py-3 text-slate-700">
                   <p>{formatDateTime(session.started_at)}</p>
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-ink-muted">
                     {isOpen(session) ? t.supportOpen : `${t.supportEnded} ${formatDateTime(session.ended_at ?? session.expires_at)}`}
                   </p>
                 </td>
-                <td className="px-4 py-3 text-right tabular-nums text-gray-700">{session.request_count}</td>
+                <td className="px-4 py-3 text-right tabular-nums text-slate-700">{session.request_count}</td>
               </tr>
             ))}
           </tbody>
@@ -96,7 +96,7 @@ export default function SupportAccessPage() {
         <div className="flex justify-center">
           <button
             onClick={() => { setLoading(true); setPage((p) => p + 1); }}
-            className="rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+            className="rounded-lg border border-line bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
           >
             {t.loadMore}
           </button>

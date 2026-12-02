@@ -26,8 +26,8 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
           <input
             ref={ref}
             className={cn(
-              'w-full bg-surface border border-border rounded px-4 py-2.5 text-white text-sm placeholder:text-text-muted',
-              'focus:outline-none focus:border-accent/50 focus:ring-1 focus:ring-accent/20 transition-all',
+              'w-full bg-white border border-border rounded-xl px-4 py-2.5 text-text-primary text-sm placeholder:text-text-muted',
+              'focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-all',
               Icon && 'pl-10',
               error && 'border-error',
               className

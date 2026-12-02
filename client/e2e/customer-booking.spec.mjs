@@ -19,6 +19,8 @@ test('customer can register, book a car, and cancel the reservation', async ({ p
   await expect(page).toHaveURL('/');
 
   await page.getByRole('navigation').getByRole('link', { name: /reserve now/i }).click();
+  // The home page has a select of its own: wait for the reservation form before choosing.
+  await expect(page).toHaveURL(/\/reserve/);
   await page.locator('select').first().selectOption({ index: 1 });
   await page.locator('select').nth(1).selectOption({ index: 1 });
   await page.locator('input[type="date"]').nth(0).fill(dateOffset(40));
@@ -45,8 +47,8 @@ test('customer can register, book a car, and cancel the reservation', async ({ p
 test('admin can sign in and open reservation management', async ({ page }) => {
   // Staff have their own sign-in; the store's is for its customers.
   await page.goto('/staff/login');
-  await page.getByPlaceholder('your@email.com').fill(process.env.E2E_ADMIN_EMAIL || 'e2e-admin@nexorarent.test');
-  await page.getByPlaceholder(/password/i).fill(process.env.E2E_ADMIN_PASSWORD || 'TestAdminPassword!2026');
+  await page.getByLabel('Email').fill(process.env.E2E_ADMIN_EMAIL || 'e2e-admin@nexorarent.test');
+  await page.getByLabel('Password').fill(process.env.E2E_ADMIN_PASSWORD || 'TestAdminPassword!2026');
   await page.getByRole('button', { name: /sign in/i }).click();
   await expect(page).toHaveURL('/admin');
 
