@@ -6,8 +6,10 @@
   --color-bg-secondary: #12121A;
   --color-bg-tertiary: #1C1C28;
   --color-surface: #242432;
-  --color-accent: #FF4D30;
-  --color-accent-hover: #E6442B;
+  /* A storefront is a company's brand: its accent comes from the company's branding
+     (lib/branding.ts), and these defaults apply until it sets one. */
+  --color-accent: var(--brand-accent);
+  --color-accent-hover: var(--brand-accent-hover);
   --color-gold: #D4A853;
   --color-text-primary: #FFFFFF;
   --color-text-secondary: #A0A0B8;
@@ -19,6 +21,26 @@
   --color-glass: rgba(255, 255, 255, 0.05);
   --font-outfit: 'Outfit', sans-serif;
   --font-dm: 'DM Sans', sans-serif;
+
+  /* MultiRent: the platform's own surfaces (admin, platform administration, staff sign-in).
+     Never used on a storefront, which carries its company's brand instead. */
+  --color-primary: #2563EB;
+  --color-primary-hover: #1D4ED8;
+  --color-primary-soft: #EFF6FF;
+  --color-canvas: #F8FAFC;
+  --color-card: #FFFFFF;
+  --color-ink: #0F172A;
+  --color-ink-muted: #64748B;
+  --color-line: #E2E8F0;
+  --color-ok: #16A34A;
+  --color-caution: #D97706;
+  --color-danger: #DC2626;
+  --font-app: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+  --brand-accent: #FF4D30;
+  --brand-accent-hover: #E6442B;
 }
 
 * {
@@ -69,3 +91,14 @@ body {
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
+
+/* MultiRent surfaces scroll with a neutral bar instead of a storefront's accent. */
+html:has(.app-surface),
+.app-surface,
+.app-surface * {
+  scrollbar-color: #CBD5E1 transparent;
+}
+html:has(.app-surface)::-webkit-scrollbar-thumb,
+.app-surface ::-webkit-scrollbar-thumb { background: #CBD5E1; }
+html:has(.app-surface)::-webkit-scrollbar-track,
+.app-surface ::-webkit-scrollbar-track { background: transparent; }

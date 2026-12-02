@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import axios from 'axios';
-import { Plus, X, Copy, Check, LifeBuoy } from 'lucide-react';
+import { Plus, X, Copy, Check, LifeBuoy, Search } from 'lucide-react';
+import { Button, Card, Notice, PageHeader, controlClass } from '@/components/app';
 import api from '@/lib/api';
 import { formatDate } from '@/lib/utils';
 import AdminBadge from '@/components/admin/AdminBadge';
@@ -44,8 +45,9 @@ const suggestSlug = (name: string) =>
     .slice(0, 63)
     .replace(/-+$/, '');
 
-const inputClass =
-  'w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#FF4D30]/30';
+const inputClass = controlClass;
+
+const companyStatuses: PlatformCompany['status'][] = ['provisioning', 'trial', 'active', 'suspended', 'closed'];
 
 function Dialog({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
   useEffect(() => {
@@ -58,9 +60,9 @@ function Dialog({ title, onClose, children }: { title: string; onClose: () => vo
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={title}>
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
       <div className="relative w-full max-w-lg rounded-xl bg-white shadow-xl">
-        <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
-          <h2 className="font-outfit text-lg font-semibold text-gray-900">{title}</h2>
-          <button onClick={onClose} className="rounded-lg p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-700" aria-label="Close">
+        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+          <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
+          <button onClick={onClose} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Close">
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -111,6 +113,22 @@ export default function PlatformCompaniesPage() {
     fetchCompanies();
   }, [version]);
 
+  // Searched and filtered here: the list is every company, already loaded.
+  const [query, setQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+  const shown = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    return companies.filter((c) =>
+      (!statusFilter || c.status === statusFilter)
+      && (!needle || c.name.toLowerCase().includes(needle) || c.slug.includes(needle) || c.domains.some((d) => d.includes(needle))));
+  }, [companies, query, statusFilter]);
+  const overview = [
+    { label: t.overviewCompanies, value: companies.length },
+    { label: t.overviewActive, value: companies.filter((c) => c.status === 'active').length },
+    { label: t.overviewTrial, value: companies.filter((c) => c.status === 'trial').length },
+    { label: t.overviewSuspended, value: companies.filter((c) => c.status === 'suspended').length },
+  ];
+
   const transitionLabel: Record<Transition, string> = {
     activate: t.activateCompany,
     suspend: t.suspendCompany,
@@ -120,106 +138,138 @@ export default function PlatformCompaniesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-outfit text-2xl font-bold text-gray-900">{t.platformCompaniesTitle}</h1>
-        {can('platform.tenants.create') && (
-          <button
-            onClick={() => setCreating(true)}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#FF4D30] px-4 py-2 text-sm font-medium text-white hover:bg-[#e8432a]"
-          >
-            <Plus className="h-4 w-4" />
+      <PageHeader
+        eyebrow={t.platformAdminLabel}
+        title={t.platformCompaniesTitle}
+        description={t.platformCompaniesSubtitle}
+        actions={can('platform.tenants.create') && (
+          <Button onClick={() => setCreating(true)}>
+            <Plus className="h-4 w-4" aria-hidden />
             {t.newCompany}
-          </button>
+          </Button>
         )}
-      </div>
+      />
 
-      {loadError && <p className="rounded-lg bg-red-50 px-4 py-2 text-sm text-red-700">{loadError}</p>}
+      {loadError && <Notice tone="danger">{loadError}</Notice>}
       {mfaRequired && (
-        <div className="flex flex-wrap items-center gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900" role="alert">
-          <span>{t.mfaRequiredNotice}</span>
-          <Link href="/admin/security" className="font-medium text-[#FF4D30] hover:underline">{t.mfaSetUpNow}</Link>
-        </div>
+        <Notice tone="warning">
+          {t.mfaRequiredNotice}{' '}
+          <Link href="/admin/security" className="font-medium text-primary hover:underline">{t.mfaSetUpNow}</Link>
+        </Notice>
       )}
 
-      <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-gray-100 bg-gray-50 text-xs uppercase text-gray-500">
-            <tr>
-              <th className="px-4 py-3 font-medium">{t.companyLabel}</th>
-              <th className="px-4 py-3 font-medium">{t.status}</th>
-              <th className="px-4 py-3 font-medium">{t.domainsLabel}</th>
-              <th className="px-4 py-3 font-medium">{t.ownersLabel}</th>
-              <th className="px-4 py-3 font-medium text-right">{t.actions}</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-100">
-            {loading && (
-              <tr>
-                <td colSpan={5} className="px-4 py-6 text-center text-gray-500">{t.loading}</td>
-              </tr>
-            )}
-            {!loading && companies.length === 0 && !loadError && !mfaRequired && (
-              <tr>
-                <td colSpan={5} className="px-4 py-6 text-center text-gray-500">{t.noCompanies}</td>
-              </tr>
-            )}
-            {companies.map((company) => (
-              <tr key={company.id} className="align-top">
-                <td className="px-4 py-3">
-                  <p className="font-medium text-gray-900">{company.name}</p>
-                  <p className="text-xs text-gray-500">{company.slug} · {formatDate(company.created_at)}</p>
-                </td>
-                <td className="px-4 py-3"><AdminBadge status={company.status} /></td>
-                <td className="px-4 py-3 text-gray-700">
-                  {company.domains.length > 0 ? company.domains.map((domain) => <p key={domain}>{domain}</p>) : '—'}
-                </td>
-                <td className="px-4 py-3 text-gray-700">
-                  {company.owners.map((owner) => <p key={owner}>{owner}</p>)}
-                  {company.owners.length === 0 && !company.pending_owner_invitation && <p className="text-gray-400">{t.noOwnerYet}</p>}
-                  {company.pending_owner_invitation && (
-                    <p className="text-xs text-amber-700">
-                      {company.pending_owner_invitation.email} · {t.invitationPending} {formatDate(company.pending_owner_invitation.expires_at)}
-                    </p>
-                  )}
-                </td>
-                <td className="px-4 py-3">
-                  <div className="flex flex-wrap justify-end gap-2">
-                    {can('platform.support.read') && (company.status === 'trial' || company.status === 'active') && (
-                      <button
-                        onClick={() => setSupporting(company)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-amber-200 px-3 py-1.5 text-xs font-medium text-amber-800 hover:bg-amber-50"
-                      >
-                        <LifeBuoy className="h-3.5 w-3.5" aria-hidden />
-                        {t.supportAccess}
-                      </button>
-                    )}
-                    {can('platform.tenants.invite_owner') && company.status !== 'closed' && (
-                      <button onClick={() => setInviting(company)} className="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50">
-                        {t.inviteOwner}
-                      </button>
-                    )}
-                    {(Object.keys(transitions) as Transition[])
-                      .filter((name) => transitions[name].from.includes(company.status) && can(transitions[name].permission))
-                      .map((name) => (
-                        <button
-                          key={name}
-                          onClick={() => setChanging({ company, transition: name })}
-                          className={
-                            name === 'close' || name === 'suspend'
-                              ? 'rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50'
-                              : 'rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50'
-                          }
-                        >
-                          {transitionLabel[name]}
-                        </button>
-                      ))}
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      {!loading && !mfaRequired && !loadError && (
+        <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {overview.map((item) => (
+            <Card key={item.label} className="px-5 py-4">
+              <dt className="text-sm text-ink-muted">{item.label}</dt>
+              <dd className="mt-1 text-2xl font-semibold tabular-nums text-ink">{item.value}</dd>
+            </Card>
+          ))}
+        </dl>
+      )}
+
+      {!loadError && !mfaRequired && (
+        <>
+          <div className="flex flex-wrap items-center gap-3">
+            <label className="relative w-full max-w-xs">
+              <span className="sr-only">{t.search}</span>
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={t.searchCompanies}
+                className={`${controlClass} pl-9`}
+              />
+            </label>
+            <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className={`${controlClass} w-auto`} aria-label={t.status}>
+              <option value="">{t.allStatuses}</option>
+              {companyStatuses.map((status) => <option key={status} value={status}>{status}</option>)}
+            </select>
+          </div>
+
+          <div className="overflow-x-auto rounded-xl border border-line bg-white">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-slate-100 bg-slate-50 text-xs uppercase text-slate-500">
+                <tr>
+                  <th className="px-4 py-3 font-medium">{t.companyLabel}</th>
+                  <th className="px-4 py-3 font-medium">{t.status}</th>
+                  <th className="px-4 py-3 font-medium">{t.domainsLabel}</th>
+                  <th className="px-4 py-3 font-medium">{t.ownersLabel}</th>
+                  <th className="px-4 py-3 font-medium text-right">{t.actions}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {loading && (
+                  <tr>
+                    <td colSpan={5} className="px-4 py-6 text-center text-slate-500">{t.loading}</td>
+                  </tr>
+                )}
+                {!loading && shown.length === 0 && !loadError && !mfaRequired && (
+                  <tr>
+                    <td colSpan={5} className="px-4 py-6 text-center text-slate-500">{t.noCompanies}</td>
+                  </tr>
+                )}
+                {shown.map((company) => (
+                  <tr key={company.id} className="align-top">
+                    <td className="px-4 py-3">
+                      <p className="font-medium text-slate-900">{company.name}</p>
+                      <p className="text-xs text-slate-500">{company.slug} · {formatDate(company.created_at)}</p>
+                    </td>
+                    <td className="px-4 py-3"><AdminBadge status={company.status} /></td>
+                    <td className="px-4 py-3 text-slate-700">
+                      {company.domains.length > 0 ? company.domains.map((domain) => <p key={domain}>{domain}</p>) : '—'}
+                    </td>
+                    <td className="px-4 py-3 text-slate-700">
+                      {company.owners.map((owner) => <p key={owner}>{owner}</p>)}
+                      {company.owners.length === 0 && !company.pending_owner_invitation && <p className="text-slate-400">{t.noOwnerYet}</p>}
+                      {company.pending_owner_invitation && (
+                        <p className="text-xs text-amber-700">
+                          {company.pending_owner_invitation.email} · {t.invitationPending} {formatDate(company.pending_owner_invitation.expires_at)}
+                        </p>
+                      )}
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex flex-wrap justify-end gap-2">
+                        {can('platform.support.read') && (company.status === 'trial' || company.status === 'active') && (
+                          <button
+                            onClick={() => setSupporting(company)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-amber-200 px-3 py-1.5 text-xs font-medium text-amber-800 hover:bg-amber-50"
+                          >
+                            <LifeBuoy className="h-3.5 w-3.5" aria-hidden />
+                            {t.supportAccess}
+                          </button>
+                        )}
+                        {can('platform.tenants.invite_owner') && company.status !== 'closed' && (
+                          <button onClick={() => setInviting(company)} className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
+                            {t.inviteOwner}
+                          </button>
+                        )}
+                        {(Object.keys(transitions) as Transition[])
+                          .filter((name) => transitions[name].from.includes(company.status) && can(transitions[name].permission))
+                          .map((name) => (
+                            <button
+                              key={name}
+                              onClick={() => setChanging({ company, transition: name })}
+                              className={
+                                name === 'close' || name === 'suspend'
+                                  ? 'rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50'
+                                  : 'rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50'
+                              }
+                            >
+                              {transitionLabel[name]}
+                            </button>
+                          ))}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
 
       {creating && (
         <CreateCompanyDialog
@@ -293,7 +343,7 @@ function CreateCompanyDialog({ onClose, onCreated }: { onClose: () => void; onCr
       <form onSubmit={submit} className="space-y-4">
         {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
         <label className="block space-y-1 text-sm">
-          <span className="font-medium text-gray-700">{t.companyName}</span>
+          <span className="font-medium text-slate-700">{t.companyName}</span>
           <input
             className={inputClass}
             value={name}
@@ -306,7 +356,7 @@ function CreateCompanyDialog({ onClose, onCreated }: { onClose: () => void; onCr
           />
         </label>
         <label className="block space-y-1 text-sm">
-          <span className="font-medium text-gray-700">{t.companySlug}</span>
+          <span className="font-medium text-slate-700">{t.companySlug}</span>
           <input
             className={inputClass}
             value={slug}
@@ -318,15 +368,15 @@ function CreateCompanyDialog({ onClose, onCreated }: { onClose: () => void; onCr
               setSlugEdited(true);
             }}
           />
-          <span className="block text-xs text-gray-500">{t.companySlugHint.replace('{slug}', slug || 'slug')}</span>
+          <span className="block text-xs text-slate-500">{t.companySlugHint.replace('{slug}', slug || 'slug')}</span>
         </label>
         <label className="block space-y-1 text-sm">
-          <span className="font-medium text-gray-700">{t.ownerEmail}</span>
+          <span className="font-medium text-slate-700">{t.ownerEmail}</span>
           <input className={inputClass} type="email" value={ownerEmail} required maxLength={255} onChange={(e) => setOwnerEmail(e.target.value)} />
         </label>
         <div className="flex justify-end gap-2 pt-2">
-          <button type="button" onClick={onClose} className="rounded-lg px-4 py-2 text-sm text-gray-600 hover:bg-gray-100">{t.cancel}</button>
-          <button type="submit" disabled={saving} className="rounded-lg bg-[#FF4D30] px-4 py-2 text-sm font-medium text-white hover:bg-[#e8432a] disabled:opacity-60">
+          <button type="button" onClick={onClose} className="rounded-lg px-4 py-2 text-sm text-slate-600 hover:bg-slate-100">{t.cancel}</button>
+          <button type="submit" disabled={saving} className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover disabled:opacity-60">
             {saving ? t.saving : t.createCompany}
           </button>
         </div>
@@ -359,12 +409,12 @@ function InviteOwnerDialog({ company, onClose, onInvited }: { company: PlatformC
       <form onSubmit={submit} className="space-y-4">
         {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
         <label className="block space-y-1 text-sm">
-          <span className="font-medium text-gray-700">{t.ownerEmail}</span>
+          <span className="font-medium text-slate-700">{t.ownerEmail}</span>
           <input className={inputClass} type="email" value={email} required maxLength={255} onChange={(e) => setEmail(e.target.value)} />
         </label>
         <div className="flex justify-end gap-2 pt-2">
-          <button type="button" onClick={onClose} className="rounded-lg px-4 py-2 text-sm text-gray-600 hover:bg-gray-100">{t.cancel}</button>
-          <button type="submit" disabled={saving} className="rounded-lg bg-[#FF4D30] px-4 py-2 text-sm font-medium text-white hover:bg-[#e8432a] disabled:opacity-60">
+          <button type="button" onClick={onClose} className="rounded-lg px-4 py-2 text-sm text-slate-600 hover:bg-slate-100">{t.cancel}</button>
+          <button type="submit" disabled={saving} className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover disabled:opacity-60">
             {saving ? t.saving : t.inviteOwner}
           </button>
         </div>
@@ -401,9 +451,9 @@ function StatusDialog({
       <form onSubmit={submit} className="space-y-4">
         {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
         <label className="block space-y-1 text-sm">
-          <span className="font-medium text-gray-700">{t.reasonLabel}</span>
+          <span className="font-medium text-slate-700">{t.reasonLabel}</span>
           <textarea className={inputClass} rows={3} value={reason} required minLength={3} maxLength={500} onChange={(e) => setReason(e.target.value)} />
-          <span className="block text-xs text-gray-500">{t.reasonHint}</span>
+          <span className="block text-xs text-slate-500">{t.reasonHint}</span>
         </label>
         {closing && (
           <label className="block space-y-1 text-sm">
@@ -412,11 +462,11 @@ function StatusDialog({
           </label>
         )}
         <div className="flex justify-end gap-2 pt-2">
-          <button type="button" onClick={onClose} className="rounded-lg px-4 py-2 text-sm text-gray-600 hover:bg-gray-100">{t.cancel}</button>
+          <button type="button" onClick={onClose} className="rounded-lg px-4 py-2 text-sm text-slate-600 hover:bg-slate-100">{t.cancel}</button>
           <button
             type="submit"
             disabled={saving || (closing && confirmSlug !== company.slug)}
-            className="rounded-lg bg-[#FF4D30] px-4 py-2 text-sm font-medium text-white hover:bg-[#e8432a] disabled:opacity-60"
+            className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover disabled:opacity-60"
           >
             {saving ? t.saving : label}
           </button>
@@ -443,17 +493,17 @@ function InvitationLinkDialog({ invitation, onClose }: { invitation: OwnerInvita
 
   return (
     <Dialog title={t.invitationLink} onClose={onClose}>
-      <p className="text-sm text-gray-600">{invitation.email}</p>
+      <p className="text-sm text-slate-600">{invitation.email}</p>
       <div className="flex gap-2">
         <input className={inputClass} readOnly value={link} onFocus={(e) => e.target.select()} aria-label={t.invitationLink} />
-        <button onClick={copy} className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-gray-200 px-3 text-sm text-gray-700 hover:bg-gray-50">
+        <button onClick={copy} className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-200 px-3 text-sm text-slate-700 hover:bg-slate-50">
           {copied ? <Check className="h-4 w-4 text-green-600" /> : <Copy className="h-4 w-4" />}
           {copied ? t.copied : t.copy}
         </button>
       </div>
       <p className="text-xs text-amber-700">{t.invitationLinkHint}</p>
       <div className="flex justify-end">
-        <button onClick={onClose} className="rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800">{t.close}</button>
+        <button onClick={onClose} className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800">{t.close}</button>
       </div>
     </Dialog>
   );
@@ -498,24 +548,24 @@ function SupportSessionDialog({ company, canWrite, onClose }: { company: Platfor
       <form onSubmit={submit} className="space-y-4">
         {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
         <label className="block space-y-1 text-sm">
-          <span className="font-medium text-gray-700">{t.reasonLabel}</span>
+          <span className="font-medium text-slate-700">{t.reasonLabel}</span>
           <textarea className={inputClass} rows={3} value={reason} required minLength={3} maxLength={500} onChange={(e) => setReason(e.target.value)} />
-          <span className="block text-xs text-gray-500">{t.supportReasonHint}</span>
+          <span className="block text-xs text-slate-500">{t.supportReasonHint}</span>
         </label>
         <label className="block space-y-1 text-sm">
-          <span className="font-medium text-gray-700">{t.ticketRefLabel}</span>
+          <span className="font-medium text-slate-700">{t.ticketRefLabel}</span>
           <input className={inputClass} value={ticketRef} maxLength={100} onChange={(e) => setTicketRef(e.target.value)} />
         </label>
         <div className="grid grid-cols-2 gap-4">
           <label className="block space-y-1 text-sm">
-            <span className="font-medium text-gray-700">{t.supportModeLabel}</span>
+            <span className="font-medium text-slate-700">{t.supportModeLabel}</span>
             <select className={inputClass} value={mode} onChange={(e) => setMode(e.target.value as 'read' | 'write')}>
               <option value="read">{t.supportModeRead}</option>
               {canWrite && <option value="write">{t.supportModeWrite}</option>}
             </select>
           </label>
           <label className="block space-y-1 text-sm">
-            <span className="font-medium text-gray-700">{t.supportMinutesLabel}</span>
+            <span className="font-medium text-slate-700">{t.supportMinutesLabel}</span>
             <input
               className={inputClass}
               type="number"
@@ -528,11 +578,11 @@ function SupportSessionDialog({ company, canWrite, onClose }: { company: Platfor
           </label>
         </div>
         <div className="flex justify-end gap-2 pt-2">
-          <button type="button" onClick={onClose} className="rounded-lg px-4 py-2 text-sm text-gray-600 hover:bg-gray-100">{t.cancel}</button>
+          <button type="button" onClick={onClose} className="rounded-lg px-4 py-2 text-sm text-slate-600 hover:bg-slate-100">{t.cancel}</button>
           <button
             type="submit"
             disabled={saving}
-            className="rounded-lg bg-[#FF4D30] px-4 py-2 text-sm font-medium text-white hover:bg-[#e8432a] disabled:opacity-60"
+            className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover disabled:opacity-60"
           >
             {saving ? t.saving : t.startSupport}
           </button>

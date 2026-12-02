@@ -72,7 +72,7 @@ const categoryColors: Record<ExpenseCategory, string> = {
   insurance: 'bg-blue-100 text-blue-700',
   repair: 'bg-orange-100 text-orange-700',
   fuel: 'bg-amber-100 text-amber-700',
-  tire: 'bg-gray-100 text-gray-700',
+  tire: 'bg-slate-100 text-slate-700',
   wash: 'bg-cyan-100 text-cyan-700',
   parking: 'bg-purple-100 text-purple-700',
   tax: 'bg-red-100 text-red-700',
@@ -85,7 +85,7 @@ function CategoryBadge({ category }: { category: ExpenseCategory }) {
     <span
       className={cn(
         'inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold capitalize',
-        categoryColors[category] ?? 'bg-gray-100 text-gray-700',
+        categoryColors[category] ?? 'bg-slate-100 text-slate-700',
       )}
     >
       {category}
@@ -277,7 +277,7 @@ export default function AdminExpensesPage() {
       key: 'car',
       label: t.car,
       render: (row: Expense) => (
-        <span className="font-medium text-gray-900">
+        <span className="font-medium text-slate-900">
           {row.car_brand} {row.car_model}
         </span>
       ),
@@ -291,7 +291,7 @@ export default function AdminExpensesPage() {
       key: 'amount',
       label: t.amount,
       render: (row: Expense) => (
-        <span className="font-semibold text-gray-900">
+        <span className="font-semibold text-slate-900">
           {formatPrice(Number(row.amount))}
         </span>
       ),
@@ -300,7 +300,7 @@ export default function AdminExpensesPage() {
       key: 'description',
       label: t.description,
       render: (row: Expense) => (
-        <span className="text-gray-600 truncate max-w-[200px] block">
+        <span className="text-slate-600 truncate max-w-[200px] block">
           {row.description || '—'}
         </span>
       ),
@@ -309,14 +309,14 @@ export default function AdminExpensesPage() {
       key: 'vendor',
       label: t.vendor,
       render: (row: Expense) => (
-        <span className="text-gray-600">{row.vendor || '—'}</span>
+        <span className="text-slate-600">{row.vendor || '—'}</span>
       ),
     },
     {
       key: 'expense_date',
       label: t.date,
       render: (row: Expense) => (
-        <span className="text-sm text-gray-500">
+        <span className="text-sm text-slate-500">
           {row.expense_date ? formatDate(row.expense_date) : '—'}
         </span>
       ),
@@ -332,7 +332,7 @@ export default function AdminExpensesPage() {
               e.stopPropagation();
               openEdit(row);
             }}
-            className="p-1.5 hover:bg-gray-100 rounded-lg text-gray-500 hover:text-[#FF4D30] transition-colors"
+            className="p-1.5 hover:bg-slate-100 rounded-lg text-slate-500 hover:text-primary transition-colors"
             title="Edit"
           >
             <Edit className="w-4 h-4" />
@@ -342,7 +342,7 @@ export default function AdminExpensesPage() {
               e.stopPropagation();
               setDeleteTarget(row);
             }}
-            className="p-1.5 hover:bg-red-50 rounded-lg text-gray-500 hover:text-red-600 transition-colors"
+            className="p-1.5 hover:bg-red-50 rounded-lg text-slate-500 hover:text-red-600 transition-colors"
             title="Delete"
           >
             <Trash2 className="w-4 h-4" />
@@ -361,13 +361,13 @@ export default function AdminExpensesPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 font-outfit">
+          <h1 className="text-2xl font-semibold tracking-tight text-ink">
             {t.expenseTracking}
           </h1>
           {!loading && tab === 'expenses' && (
-            <p className="text-sm text-gray-500 mt-1">
+            <p className="text-sm text-slate-500 mt-1">
               {t.totalExpenses}{' '}
-              <span className="font-semibold text-gray-900">
+              <span className="font-semibold text-slate-900">
                 {formatPrice(totalExpensesAmount)}
               </span>
             </p>
@@ -375,7 +375,7 @@ export default function AdminExpensesPage() {
         </div>
         <button
           onClick={openAdd}
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#FF4D30] text-white text-sm font-medium rounded-lg hover:bg-[#e5432a] transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-2.5 bg-primary text-white text-sm font-medium rounded-lg hover:bg-primary-hover transition-colors"
         >
           <Plus className="w-4 h-4" />
           {t.addExpense}
@@ -383,14 +383,14 @@ export default function AdminExpensesPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-1 bg-gray-100 p-1 rounded-lg w-fit">
+      <div className="flex gap-1 bg-slate-100 p-1 rounded-lg w-fit">
         <button
           onClick={() => setTab('expenses')}
           className={cn(
             'px-4 py-2 rounded-md text-sm font-medium transition-colors',
             tab === 'expenses'
-              ? 'bg-white text-gray-900 shadow-sm'
-              : 'text-gray-500 hover:text-gray-700',
+              ? 'bg-white text-slate-900 shadow-sm'
+              : 'text-slate-500 hover:text-slate-700',
           )}
         >
           {t.allExpenses}
@@ -400,8 +400,8 @@ export default function AdminExpensesPage() {
           className={cn(
             'px-4 py-2 rounded-md text-sm font-medium transition-colors',
             tab === 'profitability'
-              ? 'bg-white text-gray-900 shadow-sm'
-              : 'text-gray-500 hover:text-gray-700',
+              ? 'bg-white text-slate-900 shadow-sm'
+              : 'text-slate-500 hover:text-slate-700',
           )}
         >
           {t.profitabilitySummary}
@@ -421,7 +421,7 @@ export default function AdminExpensesPage() {
                 setFilterCategory(e.target.value);
                 setPage(1);
               }}
-              className="px-3 py-2.5 bg-white border border-gray-200 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#FF4D30]/20 focus:border-[#FF4D30]"
+              className="px-3 py-2.5 bg-white border border-slate-200 rounded-lg text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
             >
               <option value="">{t.allCategories}</option>
               {CATEGORIES.map((c) => (
@@ -445,17 +445,17 @@ export default function AdminExpensesPage() {
               <button
                 disabled={page <= 1}
                 onClick={() => setPage((p) => p - 1)}
-                className="px-3 py-1.5 text-sm font-medium rounded-lg border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                className="px-3 py-1.5 text-sm font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
               >
                 {t.previous}
               </button>
-              <span className="text-sm text-gray-500">
+              <span className="text-sm text-slate-500">
                 Page {page} of {totalPages}
               </span>
               <button
                 disabled={page >= totalPages}
                 onClick={() => setPage((p) => p + 1)}
-                className="px-3 py-1.5 text-sm font-medium rounded-lg border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                className="px-3 py-1.5 text-sm font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
               >
                 {t.next}
               </button>
@@ -470,7 +470,7 @@ export default function AdminExpensesPage() {
       {tab === 'profitability' && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {summary.length === 0 && !loading && (
-            <p className="col-span-full text-center text-sm text-gray-400 py-12">
+            <p className="col-span-full text-center text-sm text-slate-400 py-12">
               {t.profitabilityNoData}
             </p>
           )}
@@ -479,32 +479,32 @@ export default function AdminExpensesPage() {
             return (
               <div
                 key={s.car_id}
-                className="bg-white rounded-xl border border-gray-100 p-5 shadow-sm space-y-4"
+                className="bg-white rounded-xl border border-line p-5 shadow-sm space-y-4"
               >
                 <div className="flex items-center justify-between">
-                  <h3 className="font-semibold text-gray-900">
+                  <h3 className="font-semibold text-slate-900">
                     {s.car_brand} {s.car_model}
                   </h3>
-                  <span className="text-xs text-gray-400">
+                  <span className="text-xs text-slate-400">
                     {s.expense_count} expense{s.expense_count !== 1 ? 's' : ''}
                   </span>
                 </div>
 
                 <div className="grid grid-cols-3 gap-3 text-center">
                   <div>
-                    <p className="text-xs text-gray-500 mb-1">{t.revenue}</p>
-                    <p className="text-sm font-semibold text-gray-900">
+                    <p className="text-xs text-slate-500 mb-1">{t.revenue}</p>
+                    <p className="text-sm font-semibold text-slate-900">
                       {formatPrice(s.total_revenue)}
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs text-gray-500 mb-1">{t.expenses}</p>
-                    <p className="text-sm font-semibold text-gray-900">
+                    <p className="text-xs text-slate-500 mb-1">{t.expenses}</p>
+                    <p className="text-sm font-semibold text-slate-900">
                       {formatPrice(s.total_expenses)}
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs text-gray-500 mb-1">{t.profit}</p>
+                    <p className="text-xs text-slate-500 mb-1">{t.profit}</p>
                     <p
                       className={cn(
                         'text-sm font-bold',
@@ -550,15 +550,15 @@ export default function AdminExpensesPage() {
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal header */}
-            <div className="flex items-center justify-between p-6 border-b border-gray-100">
-              <h2 className="text-lg font-bold text-gray-900">
+            <div className="flex items-center justify-between p-6 border-b border-slate-100">
+              <h2 className="text-lg font-bold text-slate-900">
                 {editingId ? t.editExpense : t.addExpense}
               </h2>
               <button
                 onClick={() => setModalOpen(false)}
-                className="p-1 hover:bg-gray-100 rounded-lg"
+                className="p-1 hover:bg-slate-100 rounded-lg"
               >
-                <X className="w-5 h-5 text-gray-500" />
+                <X className="w-5 h-5 text-slate-500" />
               </button>
             </div>
 
@@ -566,7 +566,7 @@ export default function AdminExpensesPage() {
             <div className="p-6 space-y-4">
               {/* Car */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-sm font-medium text-slate-700 mb-1">
                   {t.car}
                 </label>
                 <select
@@ -574,7 +574,7 @@ export default function AdminExpensesPage() {
                   onChange={(e) =>
                     setForm((f) => ({ ...f, car_id: e.target.value }))
                   }
-                  className="w-full px-3 py-2.5 bg-white border border-gray-200 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#FF4D30]/20 focus:border-[#FF4D30]"
+                  className="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-lg text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 >
                   <option value="">{t.selectCar}</option>
                   {cars.map((c) => (
@@ -587,7 +587,7 @@ export default function AdminExpensesPage() {
 
               {/* Category */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-sm font-medium text-slate-700 mb-1">
                   {t.category}
                 </label>
                 <select
@@ -598,7 +598,7 @@ export default function AdminExpensesPage() {
                       category: e.target.value as ExpenseCategory,
                     }))
                   }
-                  className="w-full px-3 py-2.5 bg-white border border-gray-200 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#FF4D30]/20 focus:border-[#FF4D30]"
+                  className="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-lg text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 >
                   {CATEGORIES.map((c) => (
                     <option key={c} value={c}>
@@ -610,11 +610,11 @@ export default function AdminExpensesPage() {
 
               {/* Amount */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-sm font-medium text-slate-700 mb-1">
                   {t.amount}
                 </label>
                 <div className="relative">
-                  <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                  <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                   <input
                     type="number"
                     min="0"
@@ -624,14 +624,14 @@ export default function AdminExpensesPage() {
                     onChange={(e) =>
                       setForm((f) => ({ ...f, amount: e.target.value }))
                     }
-                    className="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-200 rounded-lg text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FF4D30]/20 focus:border-[#FF4D30]"
+                    className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-lg text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                   />
                 </div>
               </div>
 
               {/* Description */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-sm font-medium text-slate-700 mb-1">
                   {t.description}
                 </label>
                 <textarea
@@ -641,13 +641,13 @@ export default function AdminExpensesPage() {
                   onChange={(e) =>
                     setForm((f) => ({ ...f, description: e.target.value }))
                   }
-                  className="w-full px-3 py-2.5 bg-white border border-gray-200 rounded-lg text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FF4D30]/20 focus:border-[#FF4D30] resize-none"
+                  className="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-lg text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary resize-none"
                 />
               </div>
 
               {/* Date */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-sm font-medium text-slate-700 mb-1">
                   {t.expenseDate}
                 </label>
                 <input
@@ -656,13 +656,13 @@ export default function AdminExpensesPage() {
                   onChange={(e) =>
                     setForm((f) => ({ ...f, expense_date: e.target.value }))
                   }
-                  className="w-full px-3 py-2.5 bg-white border border-gray-200 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#FF4D30]/20 focus:border-[#FF4D30]"
+                  className="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-lg text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 />
               </div>
 
               {/* Vendor */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-sm font-medium text-slate-700 mb-1">
                   {t.vendor}
                 </label>
                 <input
@@ -672,13 +672,13 @@ export default function AdminExpensesPage() {
                   onChange={(e) =>
                     setForm((f) => ({ ...f, vendor: e.target.value }))
                   }
-                  className="w-full px-3 py-2.5 bg-white border border-gray-200 rounded-lg text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FF4D30]/20 focus:border-[#FF4D30]"
+                  className="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-lg text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 />
               </div>
 
               {/* Receipt URL */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-sm font-medium text-slate-700 mb-1">
                   {t.receiptUrl}
                 </label>
                 <input
@@ -688,7 +688,7 @@ export default function AdminExpensesPage() {
                   onChange={(e) =>
                     setForm((f) => ({ ...f, receipt_url: e.target.value }))
                   }
-                  className="w-full px-3 py-2.5 bg-white border border-gray-200 rounded-lg text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FF4D30]/20 focus:border-[#FF4D30]"
+                  className="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-lg text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 />
               </div>
 
@@ -696,7 +696,7 @@ export default function AdminExpensesPage() {
               <button
                 disabled={saving || !form.car_id || !form.amount}
                 onClick={handleSave}
-                className="w-full py-2.5 bg-[#FF4D30] text-white text-sm font-medium rounded-lg hover:bg-[#e5432a] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="w-full py-2.5 bg-primary text-white text-sm font-medium rounded-lg hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
                 {saving
                   ? t.saving
@@ -725,16 +725,16 @@ export default function AdminExpensesPage() {
               <div className="mx-auto w-12 h-12 rounded-full bg-red-50 flex items-center justify-center">
                 <Trash2 className="w-6 h-6 text-red-600" />
               </div>
-              <h3 className="text-lg font-bold text-gray-900">
+              <h3 className="text-lg font-bold text-slate-900">
                 {t.deleteExpense}
               </h3>
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-slate-500">
                 {t.deleteExpenseConfirm}
               </p>
               <div className="flex gap-3">
                 <button
                   onClick={() => setDeleteTarget(null)}
-                  className="flex-1 py-2.5 bg-gray-100 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-200 transition-colors"
+                  className="flex-1 py-2.5 bg-slate-100 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-200 transition-colors"
                 >
                   {t.cancel}
                 </button>

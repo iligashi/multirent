@@ -22,13 +22,13 @@ export default function DataTable<T>({
 }: DataTableProps<T>) {
   if (loading) {
     return (
-      <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
+      <div className="bg-white rounded-xl border border-line overflow-hidden">
         <div className="animate-pulse">
-          <div className="h-12 bg-gray-50 border-b border-gray-100" />
+          <div className="h-12 bg-slate-50 border-b border-slate-100" />
           {[...Array(5)].map((_, i) => (
-            <div key={i} className="h-14 border-b border-gray-50 flex items-center px-6 gap-4">
+            <div key={i} className="h-14 border-b border-slate-50 flex items-center px-6 gap-4">
               {columns.map((_, j) => (
-                <div key={j} className="h-4 bg-gray-100 rounded flex-1" />
+                <div key={j} className="h-4 bg-slate-100 rounded flex-1" />
               ))}
             </div>
           ))}
@@ -38,22 +38,22 @@ export default function DataTable<T>({
   }
 
   return (
-    <div className="bg-white rounded-xl border border-gray-100 overflow-hidden shadow-sm">
+    <div className="bg-white rounded-xl border border-line overflow-hidden shadow-sm">
       <div className="overflow-x-auto">
         <table className="w-full">
           <thead>
-            <tr className="bg-gray-50 border-b border-gray-100">
+            <tr className="bg-slate-50 border-b border-slate-100">
               {columns.map(col => (
-                <th key={col.key} className={cn('px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider', col.className)}>
+                <th key={col.key} className={cn('px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider', col.className)}>
                   {col.label}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-50">
+          <tbody className="divide-y divide-slate-50">
             {data.length === 0 ? (
               <tr>
-                <td colSpan={columns.length} className="px-6 py-12 text-center text-sm text-gray-400">
+                <td colSpan={columns.length} className="px-6 py-12 text-center text-sm text-slate-400">
                   {emptyMessage}
                 </td>
               </tr>
@@ -62,10 +62,10 @@ export default function DataTable<T>({
                 <tr
                   key={i}
                   onClick={() => onRowClick?.(row)}
-                  className={cn('hover:bg-gray-50 transition-colors', onRowClick && 'cursor-pointer')}
+                  className={cn('hover:bg-slate-50 transition-colors', onRowClick && 'cursor-pointer')}
                 >
                   {columns.map(col => (
-                    <td key={col.key} className={cn('px-6 py-4 text-sm text-gray-700', col.className)}>
+                    <td key={col.key} className={cn('px-6 py-4 text-sm text-slate-700', col.className)}>
                       {col.render ? col.render(row) : String((row as Record<string, unknown>)[col.key] ?? '')}
                     </td>
                   ))}

@@ -95,7 +95,7 @@ export default function AdminBlogPage() {
             {p.cover_image && (
               <img src={p.cover_image} alt="" className="w-10 h-10 rounded-lg object-cover flex-shrink-0" />
             )}
-            <span className="font-medium text-gray-900">{p.title}</span>
+            <span className="font-medium text-slate-900">{p.title}</span>
           </div>
         ),
       },
@@ -105,12 +105,12 @@ export default function AdminBlogPage() {
       },
       {
         key: 'created_at', label: t.created,
-        render: (p: BlogPost) => <span className="text-sm text-gray-500">{formatDate(p.created_at)}</span>,
+        render: (p: BlogPost) => <span className="text-sm text-slate-500">{formatDate(p.created_at)}</span>,
       },
       {
         key: 'actions', label: '',
         render: (p: BlogPost) => (
-          <button onClick={(e) => { e.stopPropagation(); openEditor(p); }} className="text-[#FF4D30] hover:underline text-sm font-medium">
+          <button onClick={(e) => { e.stopPropagation(); openEditor(p); }} className="text-primary hover:underline text-sm font-medium">
             {t.edit}
           </button>
         ),
@@ -120,8 +120,8 @@ export default function AdminBlogPage() {
     return (
       <div className="space-y-6">
         <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold text-gray-900 font-outfit">{t.blogPosts}</h1>
-          <button onClick={() => openEditor()} className="inline-flex items-center gap-2 bg-[#FF4D30] text-white px-4 py-2.5 rounded-lg text-sm font-semibold hover:bg-[#E6442B] transition-colors">
+          <h1 className="text-2xl font-semibold tracking-tight text-ink">{t.blogPosts}</h1>
+          <button onClick={() => openEditor()} className="inline-flex items-center gap-2 bg-primary text-white px-4 py-2.5 rounded-lg text-sm font-semibold hover:bg-primary-hover transition-colors">
             <Plus className="w-4 h-4" /> {t.newPost}
           </button>
         </div>
@@ -138,7 +138,7 @@ export default function AdminBlogPage() {
       <div className="space-y-6">
         {/* Top bar */}
         <div className="flex items-center justify-between">
-          <button onClick={goBack} className="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 text-sm font-medium transition-colors">
+          <button onClick={goBack} className="inline-flex items-center gap-2 text-slate-600 hover:text-slate-900 text-sm font-medium transition-colors">
             <ArrowLeft className="w-4 h-4" /> {t.blogPosts}
           </button>
           <div className="flex items-center gap-3">
@@ -147,20 +147,20 @@ export default function AdminBlogPage() {
                 <Trash2 className="w-4 h-4" /> {t.delete}
               </button>
             )}
-            <button onClick={() => setView('preview')} className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+            <button onClick={() => setView('preview')} className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-slate-600 border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors">
               <Eye className="w-4 h-4" /> Preview
             </button>
             <button
               onClick={() => savePost(false)}
               disabled={saving || !canSave}
-              className="px-4 py-2 text-sm font-medium text-gray-700 border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-50 transition-colors"
+              className="px-4 py-2 text-sm font-medium text-slate-700 border border-slate-200 rounded-lg hover:bg-slate-50 disabled:opacity-50 transition-colors"
             >
               Save Draft
             </button>
             <button
               onClick={() => savePost(true)}
               disabled={saving || !canSave}
-              className="px-5 py-2 bg-[#FF4D30] text-white text-sm font-semibold rounded-lg hover:bg-[#E6442B] disabled:opacity-50 transition-colors"
+              className="px-5 py-2 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-primary-hover disabled:opacity-50 transition-colors"
             >
               {saving ? t.saving : (editingPost?.is_published ? t.update : 'Publish')}
             </button>
@@ -175,11 +175,11 @@ export default function AdminBlogPage() {
               <input
                 type="text"
                 placeholder="Post title..."
-                className="w-full px-0 py-3 text-2xl font-bold text-gray-900 font-outfit placeholder:text-gray-300 border-none focus:outline-none focus:ring-0 bg-transparent"
+                className="w-full px-0 py-3 text-2xl font-bold text-slate-900 placeholder:text-slate-300 border-none focus:outline-none focus:ring-0 bg-transparent"
                 value={form.title}
                 onChange={e => setForm(f => ({ ...f, title: e.target.value }))}
               />
-              <div className="h-px bg-gray-100" />
+              <div className="h-px bg-slate-100" />
             </div>
 
             {/* Rich text editor */}
@@ -193,14 +193,14 @@ export default function AdminBlogPage() {
           {/* Sidebar */}
           <div className="space-y-5">
             {/* Cover image */}
-            <div className="bg-white border border-gray-200 rounded-xl p-5">
-              <h3 className="text-sm font-semibold text-gray-900 mb-3">Cover Image</h3>
+            <div className="bg-white border border-slate-200 rounded-xl p-5">
+              <h3 className="text-sm font-semibold text-slate-900 mb-3">Cover Image</h3>
               <div className="flex items-center gap-2 mb-3">
-                <LinkIcon className="w-4 h-4 text-gray-400 flex-shrink-0" />
+                <LinkIcon className="w-4 h-4 text-slate-400 flex-shrink-0" />
                 <input
                   type="url"
                   placeholder="Paste image URL..."
-                  className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#FF4D30]/20 focus:border-[#FF4D30]"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                   value={form.cover_image}
                   onChange={e => setForm(f => ({ ...f, cover_image: e.target.value }))}
                 />
@@ -219,30 +219,30 @@ export default function AdminBlogPage() {
             </div>
 
             {/* Excerpt */}
-            <div className="bg-white border border-gray-200 rounded-xl p-5">
-              <h3 className="text-sm font-semibold text-gray-900 mb-3">{t.excerpt}</h3>
+            <div className="bg-white border border-slate-200 rounded-xl p-5">
+              <h3 className="text-sm font-semibold text-slate-900 mb-3">{t.excerpt}</h3>
               <textarea
                 rows={3}
                 placeholder="Brief summary of the post..."
-                className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-900 resize-none focus:outline-none focus:ring-2 focus:ring-[#FF4D30]/20 focus:border-[#FF4D30]"
+                className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-900 resize-none focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 value={form.excerpt}
                 onChange={e => setForm(f => ({ ...f, excerpt: e.target.value }))}
               />
             </div>
 
             {/* Status */}
-            <div className="bg-white border border-gray-200 rounded-xl p-5">
-              <h3 className="text-sm font-semibold text-gray-900 mb-3">{t.status}</h3>
+            <div className="bg-white border border-slate-200 rounded-xl p-5">
+              <h3 className="text-sm font-semibold text-slate-900 mb-3">{t.status}</h3>
               <div className="flex items-center gap-3">
                 <button
                   onClick={() => setForm(f => ({ ...f, is_published: false }))}
-                  className={`flex-1 py-2 text-sm font-medium rounded-lg border transition-colors ${!form.is_published ? 'bg-gray-900 text-white border-gray-900' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50'}`}
+                  className={`flex-1 py-2 text-sm font-medium rounded-lg border transition-colors ${!form.is_published ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}`}
                 >
                   Draft
                 </button>
                 <button
                   onClick={() => setForm(f => ({ ...f, is_published: true }))}
-                  className={`flex-1 py-2 text-sm font-medium rounded-lg border transition-colors ${form.is_published ? 'bg-[#FF4D30] text-white border-[#FF4D30]' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50'}`}
+                  className={`flex-1 py-2 text-sm font-medium rounded-lg border transition-colors ${form.is_published ? 'bg-primary text-white border-primary' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}`}
                 >
                   Published
                 </button>
@@ -258,22 +258,22 @@ export default function AdminBlogPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <button onClick={() => setView('editor')} className="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 text-sm font-medium transition-colors">
+        <button onClick={() => setView('editor')} className="inline-flex items-center gap-2 text-slate-600 hover:text-slate-900 text-sm font-medium transition-colors">
           <ArrowLeft className="w-4 h-4" /> Back to Editor
         </button>
-        <span className="text-xs font-medium text-gray-400 uppercase tracking-wider">Preview</span>
+        <span className="text-xs font-medium text-slate-400 uppercase tracking-wider">Preview</span>
       </div>
 
-      <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden">
+      <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
         {form.cover_image && (
           <img src={form.cover_image} alt="" className="w-full aspect-[3/1] object-cover" />
         )}
         <div className="max-w-3xl mx-auto px-8 py-10">
-          <h1 className="text-3xl font-bold text-gray-900 font-outfit mb-4">{form.title || 'Untitled'}</h1>
-          {form.excerpt && <p className="text-gray-500 text-lg mb-8">{form.excerpt}</p>}
-          <div className="h-px bg-gray-100 mb-8" />
+          <h1 className="text-3xl font-bold text-slate-900 mb-4">{form.title || 'Untitled'}</h1>
+          {form.excerpt && <p className="text-slate-500 text-lg mb-8">{form.excerpt}</p>}
+          <div className="h-px bg-slate-100 mb-8" />
           <div
-            className="prose prose-lg max-w-none prose-headings:font-outfit prose-headings:text-gray-900 prose-p:text-gray-600 prose-a:text-[#FF4D30] prose-strong:text-gray-900 prose-img:rounded-xl"
+            className="prose prose-lg max-w-none prose-headings:prose-headings:text-slate-900 prose-p:text-slate-600 prose-a:text-primary prose-strong:text-slate-900 prose-img:rounded-xl"
             dangerouslySetInnerHTML={{ __html: form.content }}
           />
         </div>

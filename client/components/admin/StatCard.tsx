@@ -12,13 +12,13 @@ interface StatCardProps {
   color?: string;
 }
 
-export default function StatCard({ label, value, icon: Icon, trend, color = '#FF4D30' }: StatCardProps) {
+export default function StatCard({ label, value, icon: Icon, trend, color = '#2563EB' }: StatCardProps) {
   return (
-    <div className="bg-white rounded-xl border border-gray-100 p-6 shadow-sm">
+    <div className="bg-white rounded-xl border border-line p-6 shadow-sm">
       <div className="flex items-start justify-between">
         <div>
-          <p className="text-sm text-gray-500 font-medium">{label}</p>
-          <p className="text-2xl font-bold text-gray-900 mt-1 font-outfit">{value}</p>
+          <p className="text-sm text-slate-500 font-medium">{label}</p>
+          <p className="text-2xl font-bold text-slate-900 mt-1 ">{value}</p>
           {trend !== undefined && (
             <div className={cn('flex items-center gap-1 mt-2 text-xs font-medium', trend >= 0 ? 'text-green-600' : 'text-red-500')}>
               {trend >= 0 ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}

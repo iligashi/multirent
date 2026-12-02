@@ -1,10 +1,15 @@
 import type { Metadata } from "next";
+import { Inter } from "next/font/google";
 import "./globals.css";
 
+// The MultiRent interface font (admin, staff sign-in), self-hosted by next/font. Storefronts
+// keep their own fonts.
+const inter = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-inter", display: "swap" });
+
+// The platform's name is the default. The storefront layout sets its company's metadata.
 export const metadata: Metadata = {
-  title: "Nexora Rent a Car | Premium Car Rental in Kosovo",
-  description: "Premium car rental service in Drenas, Kosovo. Browse luxury, SUV, and economy vehicles. Book online with instant confirmation.",
-  keywords: "rent a car, Drenas, Kosovo, car rental, luxury cars, SUV rental, Nexora",
+  title: { default: "MultiRent", template: "%s | MultiRent" },
+  description: "MultiRent: rental management for car rental companies.",
 };
 
 export default function RootLayout({
@@ -13,7 +18,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="h-full antialiased">
+    <html lang="en" className={`${inter.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col font-dm">{children}</body>
     </html>
   );

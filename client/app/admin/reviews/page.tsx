@@ -60,7 +60,7 @@ function StarRating({ rating }: { rating: number }) {
           key={i}
           className={cn(
             'w-4 h-4',
-            i <= rating ? 'fill-amber-400 text-amber-400' : 'fill-gray-200 text-gray-200'
+            i <= rating ? 'fill-amber-400 text-amber-400' : 'fill-slate-200 text-slate-200'
           )}
         />
       ))}
@@ -207,14 +207,14 @@ export default function AdminReviewsPage() {
       key: 'customer',
       label: t.customer,
       render: (r: Review) => (
-        <p className="font-medium text-gray-900">{r.first_name} {r.last_name}</p>
+        <p className="font-medium text-slate-900">{r.first_name} {r.last_name}</p>
       ),
     },
     {
       key: 'car',
       label: t.car,
       render: (r: Review) => (
-        <span className="text-sm text-gray-700">{r.brand} {r.model}</span>
+        <span className="text-sm text-slate-700">{r.brand} {r.model}</span>
       ),
     },
     {
@@ -226,7 +226,7 @@ export default function AdminReviewsPage() {
       key: 'comment',
       label: t.comment,
       render: (r: Review) => (
-        <p className="text-sm text-gray-600 max-w-xs truncate" title={r.comment ?? undefined}>
+        <p className="text-sm text-slate-600 max-w-xs truncate" title={r.comment ?? undefined}>
           {r.comment}
         </p>
       ),
@@ -240,7 +240,7 @@ export default function AdminReviewsPage() {
       key: 'created_at',
       label: t.date,
       render: (r: Review) => (
-        <span className="text-sm text-gray-500">{formatDate(r.created_at)}</span>
+        <span className="text-sm text-slate-500">{formatDate(r.created_at)}</span>
       ),
     },
     {
@@ -251,7 +251,7 @@ export default function AdminReviewsPage() {
           <button
             onClick={() => setDetailModal(r)}
             title="View details"
-            className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
           >
             <Eye className="w-4 h-4" />
           </button>
@@ -294,7 +294,7 @@ export default function AdminReviewsPage() {
   const totalPages = Math.ceil(total / limit);
 
   const statCards = [
-    { label: t.totalReviews, value: stats.total, color: 'bg-gray-50 text-gray-700' },
+    { label: t.totalReviews, value: stats.total, color: 'bg-slate-50 text-slate-700' },
     { label: t.pending, value: stats.pending, color: 'bg-amber-50 text-amber-700' },
     { label: t.approved, value: stats.approved, color: 'bg-green-50 text-green-700' },
   ];
@@ -308,13 +308,13 @@ export default function AdminReviewsPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <h1 className="text-2xl font-bold text-gray-900 font-outfit">{t.reviewsTitle}</h1>
+      <h1 className="text-2xl font-semibold tracking-tight text-ink">{t.reviewsTitle}</h1>
 
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {statCards.map(card => (
-          <div key={card.label} className="bg-white rounded-xl border border-gray-100 p-4">
-            <p className="text-sm text-gray-500">{card.label}</p>
+          <div key={card.label} className="bg-white rounded-xl border border-line p-4">
+            <p className="text-sm text-slate-500">{card.label}</p>
             <p className={cn('text-2xl font-bold mt-1', card.color.split(' ')[1])}>
               {card.value}
             </p>
@@ -323,7 +323,7 @@ export default function AdminReviewsPage() {
       </div>
 
       {/* Status tabs */}
-      <div className="flex gap-1 bg-gray-100 p-1 rounded-lg w-fit">
+      <div className="flex gap-1 bg-slate-100 p-1 rounded-lg w-fit">
         {statusTabs.map(tab => (
           <button
             key={tab.value}
@@ -331,8 +331,8 @@ export default function AdminReviewsPage() {
             className={cn(
               'px-4 py-2 rounded-md text-sm font-medium transition-colors',
               statusFilter === tab.value
-                ? 'bg-white text-gray-900 shadow-sm'
-                : 'text-gray-500 hover:text-gray-700'
+                ? 'bg-white text-slate-900 shadow-sm'
+                : 'text-slate-500 hover:text-slate-700'
             )}
           >
             {tab.label}
@@ -351,21 +351,21 @@ export default function AdminReviewsPage() {
       {/* Pagination */}
       {totalPages > 1 && (
         <div className="flex items-center justify-between">
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-slate-500">
             Showing {(page - 1) * limit + 1}–{Math.min(page * limit, total)} of {total}
           </p>
           <div className="flex gap-2">
             <button
               onClick={() => setPage(p => Math.max(1, p - 1))}
               disabled={page === 1}
-              className="px-3 py-1.5 text-sm border border-gray-200 rounded-lg disabled:opacity-50 hover:bg-gray-50"
+              className="px-3 py-1.5 text-sm border border-slate-200 rounded-lg disabled:opacity-50 hover:bg-slate-50"
             >
               {t.prev}
             </button>
             <button
               onClick={() => setPage(p => Math.min(totalPages, p + 1))}
               disabled={page === totalPages}
-              className="px-3 py-1.5 text-sm border border-gray-200 rounded-lg disabled:opacity-50 hover:bg-gray-50"
+              className="px-3 py-1.5 text-sm border border-slate-200 rounded-lg disabled:opacity-50 hover:bg-slate-50"
             >
               {t.next}
             </button>
@@ -377,50 +377,50 @@ export default function AdminReviewsPage() {
       {detailModal && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={() => setDetailModal(null)}>
           <div className="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-xl" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between p-6 border-b border-gray-100">
-              <h2 className="text-lg font-bold text-gray-900">{t.reviewDetails}</h2>
-              <button onClick={() => setDetailModal(null)} className="p-1 hover:bg-gray-100 rounded-lg">
-                <X className="w-5 h-5 text-gray-500" />
+            <div className="flex items-center justify-between p-6 border-b border-slate-100">
+              <h2 className="text-lg font-bold text-slate-900">{t.reviewDetails}</h2>
+              <button onClick={() => setDetailModal(null)} className="p-1 hover:bg-slate-100 rounded-lg">
+                <X className="w-5 h-5 text-slate-500" />
               </button>
             </div>
             <div className="p-6 space-y-4">
               <div className="flex items-center justify-between">
-                <span className="text-sm text-gray-500">Status</span>
+                <span className="text-sm text-slate-500">Status</span>
                 <AdminBadge status={detailModal.status} />
               </div>
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
-                  <p className="text-gray-500">{t.customer}</p>
-                  <p className="font-medium text-gray-900">{detailModal.first_name} {detailModal.last_name}</p>
+                  <p className="text-slate-500">{t.customer}</p>
+                  <p className="font-medium text-slate-900">{detailModal.first_name} {detailModal.last_name}</p>
                 </div>
                 <div>
-                  <p className="text-gray-500">{t.car}</p>
-                  <p className="font-medium text-gray-900">{detailModal.brand} {detailModal.model}</p>
+                  <p className="text-slate-500">{t.car}</p>
+                  <p className="font-medium text-slate-900">{detailModal.brand} {detailModal.model}</p>
                 </div>
                 <div>
-                  <p className="text-gray-500">{t.rating}</p>
+                  <p className="text-slate-500">{t.rating}</p>
                   <StarRating rating={detailModal.rating} />
                 </div>
                 <div>
-                  <p className="text-gray-500">{t.date}</p>
-                  <p className="font-medium text-gray-900">{formatDate(detailModal.created_at)}</p>
+                  <p className="text-slate-500">{t.date}</p>
+                  <p className="font-medium text-slate-900">{formatDate(detailModal.created_at)}</p>
                 </div>
               </div>
               <div>
-                <p className="text-sm text-gray-500 mb-1">{t.comment}</p>
-                <p className="text-sm text-gray-700 bg-gray-50 p-3 rounded-lg">{detailModal.comment}</p>
+                <p className="text-sm text-slate-500 mb-1">{t.comment}</p>
+                <p className="text-sm text-slate-700 bg-slate-50 p-3 rounded-lg">{detailModal.comment}</p>
               </div>
               {detailModal.admin_reply && (
                 <div>
-                  <p className="text-sm text-gray-500 mb-1">{t.adminReply}</p>
-                  <p className="text-sm text-gray-700 bg-blue-50 p-3 rounded-lg">{detailModal.admin_reply}</p>
+                  <p className="text-sm text-slate-500 mb-1">{t.adminReply}</p>
+                  <p className="text-sm text-slate-700 bg-blue-50 p-3 rounded-lg">{detailModal.admin_reply}</p>
                   {detailModal.replied_at && (
-                    <p className="text-xs text-gray-400 mt-1">{t.repliedOn} {formatDate(detailModal.replied_at)}</p>
+                    <p className="text-xs text-slate-400 mt-1">{t.repliedOn} {formatDate(detailModal.replied_at)}</p>
                   )}
                 </div>
               )}
               {/* Actions */}
-              <div className="border-t border-gray-100 pt-4 flex flex-wrap gap-2">
+              <div className="border-t border-slate-100 pt-4 flex flex-wrap gap-2">
                 {detailModal.status === 'pending' ? (
                   <button
                     onClick={() => { handleApprove(detailModal.id); setDetailModal(prev => prev ? { ...prev, status: 'approved' } : null); }}
@@ -458,42 +458,42 @@ export default function AdminReviewsPage() {
       {replyModal && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={() => { setReplyModal(null); setReplyText(''); }}>
           <div className="bg-white rounded-2xl max-w-md w-full shadow-xl" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between p-6 border-b border-gray-100">
-              <h2 className="text-lg font-bold text-gray-900">{t.replyToReview}</h2>
-              <button onClick={() => { setReplyModal(null); setReplyText(''); }} className="p-1 hover:bg-gray-100 rounded-lg">
-                <X className="w-5 h-5 text-gray-500" />
+            <div className="flex items-center justify-between p-6 border-b border-slate-100">
+              <h2 className="text-lg font-bold text-slate-900">{t.replyToReview}</h2>
+              <button onClick={() => { setReplyModal(null); setReplyText(''); }} className="p-1 hover:bg-slate-100 rounded-lg">
+                <X className="w-5 h-5 text-slate-500" />
               </button>
             </div>
             <div className="p-6 space-y-4">
-              <div className="bg-gray-50 p-3 rounded-lg">
+              <div className="bg-slate-50 p-3 rounded-lg">
                 <div className="flex items-center justify-between mb-1">
-                  <p className="text-sm font-medium text-gray-900">{replyModal.first_name} {replyModal.last_name}</p>
+                  <p className="text-sm font-medium text-slate-900">{replyModal.first_name} {replyModal.last_name}</p>
                   <StarRating rating={replyModal.rating} />
                 </div>
-                <p className="text-sm text-gray-600">{replyModal.comment}</p>
+                <p className="text-sm text-slate-600">{replyModal.comment}</p>
               </div>
               <div>
-                <label htmlFor="reply-text" className="block text-sm font-medium text-gray-700 mb-1">{t.yourReply}</label>
+                <label htmlFor="reply-text" className="block text-sm font-medium text-slate-700 mb-1">{t.yourReply}</label>
                 <textarea
                   id="reply-text"
                   rows={4}
                   value={replyText}
                   onChange={e => setReplyText(e.target.value)}
                   placeholder={t.writeReply}
-                  className="w-full px-3 py-2.5 bg-white border border-gray-200 rounded-lg text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FF4D30]/20 focus:border-[#FF4D30] resize-none"
+                  className="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-lg text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary resize-none"
                 />
               </div>
               <div className="flex justify-end gap-3">
                 <button
                   onClick={() => { setReplyModal(null); setReplyText(''); }}
-                  className="px-4 py-2 text-sm font-medium text-gray-700 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+                  className="px-4 py-2 text-sm font-medium text-slate-700 border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors"
                 >
                   {t.cancel}
                 </button>
                 <button
                   onClick={handleReply}
                   disabled={replying || !replyText.trim()}
-                  className="px-4 py-2 bg-[#FF4D30] text-white text-sm font-medium rounded-lg hover:bg-[#E6442B] transition-colors disabled:opacity-50"
+                  className="px-4 py-2 bg-primary text-white text-sm font-medium rounded-lg hover:bg-primary-hover transition-colors disabled:opacity-50"
                 >
                   {replying ? t.sending : t.sendReply}
                 </button>
@@ -512,15 +512,15 @@ export default function AdminReviewsPage() {
                 <Trash2 className="w-6 h-6 text-red-500" />
               </div>
               <div className="text-center">
-                <h3 className="text-lg font-bold text-gray-900">{t.deleteReview}</h3>
-                <p className="text-sm text-gray-500 mt-1">
+                <h3 className="text-lg font-bold text-slate-900">{t.deleteReview}</h3>
+                <p className="text-sm text-slate-500 mt-1">
                   {t.deleteReviewConfirm}
                 </p>
               </div>
               <div className="flex justify-center gap-3">
                 <button
                   onClick={() => setDeleteModal(null)}
-                  className="px-4 py-2 text-sm font-medium text-gray-700 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+                  className="px-4 py-2 text-sm font-medium text-slate-700 border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors"
                 >
                   {t.cancel}
                 </button>

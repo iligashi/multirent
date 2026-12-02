@@ -71,25 +71,25 @@ export default function RichTextEditor({ value, onChange, placeholder }: RichTex
         }
         .rich-editor .ql-snow button:hover,
         .rich-editor .ql-snow .ql-picker-label:hover {
-          color: #FF4D30;
+          color: #2563EB;
         }
         .rich-editor .ql-snow button.ql-active,
         .rich-editor .ql-snow .ql-picker-label.ql-active {
-          color: #FF4D30;
+          color: #2563EB;
         }
         .rich-editor .ql-snow .ql-stroke {
           stroke: #4b5563;
         }
         .rich-editor .ql-snow button:hover .ql-stroke,
         .rich-editor .ql-snow button.ql-active .ql-stroke {
-          stroke: #FF4D30;
+          stroke: #2563EB;
         }
         .rich-editor .ql-snow .ql-fill {
           fill: #4b5563;
         }
         .rich-editor .ql-snow button:hover .ql-fill,
         .rich-editor .ql-snow button.ql-active .ql-fill {
-          fill: #FF4D30;
+          fill: #2563EB;
         }
       `}</style>
     </div>

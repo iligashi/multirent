@@ -80,8 +80,8 @@ export default function AdminCustomersPage() {
       key: 'name', label: t.name,
       render: (c: Customer) => (
         <div>
-          <p className="font-medium text-gray-900">{c.first_name} {c.last_name}</p>
-          <p className="text-xs text-gray-500">{c.email}</p>
+          <p className="font-medium text-slate-900">{c.first_name} {c.last_name}</p>
+          <p className="text-xs text-slate-500">{c.email}</p>
         </div>
       ),
     },
@@ -101,15 +101,15 @@ export default function AdminCustomersPage() {
       </div>
     ) : <span className="text-sm">—</span> },
     { key: 'total_bookings', label: t.bookings, render: (c: Customer) => <span className="font-semibold">{c.total_bookings}</span> },
-    { key: 'total_spent', label: t.totalSpent, render: (c: Customer) => <span className="font-semibold text-gray-900">{formatPrice(Number(c.total_spent))}</span> },
+    { key: 'total_spent', label: t.totalSpent, render: (c: Customer) => <span className="font-semibold text-slate-900">{formatPrice(Number(c.total_spent))}</span> },
     {
       key: 'last_booking', label: t.lastBooking,
-      render: (c: Customer) => <span className="text-sm text-gray-500">{c.last_booking ? formatDate(c.last_booking) : '—'}</span>,
+      render: (c: Customer) => <span className="text-sm text-slate-500">{c.last_booking ? formatDate(c.last_booking) : '—'}</span>,
     },
     {
       key: 'actions', label: '',
       render: (c: Customer) => (
-        <button onClick={(e) => { e.stopPropagation(); viewCustomer(c.id); }} className="text-[#FF4D30] hover:underline text-sm font-medium">
+        <button onClick={(e) => { e.stopPropagation(); viewCustomer(c.id); }} className="text-primary hover:underline text-sm font-medium">
           {t.view}
         </button>
       ),
@@ -118,16 +118,16 @@ export default function AdminCustomersPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-gray-900 font-outfit">{t.customersTitle}</h1>
+      <h1 className="text-2xl font-semibold tracking-tight text-ink">{t.customersTitle}</h1>
 
       <div className="relative max-w-md">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
         <input
           type="text"
           placeholder={t.searchCustomersPlaceholder}
           value={search}
           onChange={e => setSearch(e.target.value)}
-          className="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-200 rounded-lg text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FF4D30]/20 focus:border-[#FF4D30]"
+          className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-lg text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
         />
       </div>
 
@@ -142,15 +142,15 @@ export default function AdminCustomersPage() {
       {selected && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={() => setSelected(null)}>
           <div className="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-xl" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between p-6 border-b border-gray-100">
-              <h2 className="text-lg font-bold text-gray-900">{selected.first_name} {selected.last_name}</h2>
-              <button onClick={() => setSelected(null)} className="p-1 hover:bg-gray-100 rounded-lg"><X className="w-5 h-5 text-gray-500" /></button>
+            <div className="flex items-center justify-between p-6 border-b border-slate-100">
+              <h2 className="text-lg font-bold text-slate-900">{selected.first_name} {selected.last_name}</h2>
+              <button onClick={() => setSelected(null)} className="p-1 hover:bg-slate-100 rounded-lg"><X className="w-5 h-5 text-slate-500" /></button>
             </div>
             <div className="p-6 space-y-4">
               <div className="grid grid-cols-2 gap-4 text-sm">
-                <div><p className="text-gray-500">{t.email}</p><p className="font-medium">{selected.email}</p></div>
+                <div><p className="text-slate-500">{t.email}</p><p className="font-medium">{selected.email}</p></div>
                 <div>
-                  <p className="text-gray-500">{t.phone}</p>
+                  <p className="text-slate-500">{t.phone}</p>
                   {selected.phone ? (
                     <div className="flex items-center gap-2">
                       <p className="font-medium">{selected.phone}</p>
@@ -169,18 +169,18 @@ export default function AdminCustomersPage() {
                     <p className="font-medium">—</p>
                   )}
                 </div>
-                <div><p className="text-gray-500">{t.memberSince}</p><p className="font-medium">{formatDate(selected.created_at)}</p></div>
-                <div><p className="text-gray-500">{t.totalSpent}</p><p className="font-medium text-[#FF4D30]">{formatPrice(Number(selected.total_spent))}</p></div>
+                <div><p className="text-slate-500">{t.memberSince}</p><p className="font-medium">{formatDate(selected.created_at)}</p></div>
+                <div><p className="text-slate-500">{t.totalSpent}</p><p className="font-medium text-primary">{formatPrice(Number(selected.total_spent))}</p></div>
               </div>
-              <div className="border-t border-gray-100 pt-4">
-                <h3 className="font-semibold text-gray-900 mb-3">{t.rentalHistory}</h3>
+              <div className="border-t border-slate-100 pt-4">
+                <h3 className="font-semibold text-slate-900 mb-3">{t.rentalHistory}</h3>
                 {selected.reservations?.length > 0 ? (
                   <div className="space-y-2">
                     {selected.reservations.map(r => (
-                      <div key={r.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg text-sm">
+                      <div key={r.id} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg text-sm">
                         <div>
                           <p className="font-medium">{r.brand} {r.model}</p>
-                          <p className="text-xs text-gray-500">{formatDate(r.pickup_date)} — {formatDate(r.dropoff_date)}</p>
+                          <p className="text-xs text-slate-500">{formatDate(r.pickup_date)} — {formatDate(r.dropoff_date)}</p>
                         </div>
                         <div className="text-right">
                           <p className="font-semibold">{formatPrice(r.total_price)}</p>
@@ -190,7 +190,7 @@ export default function AdminCustomersPage() {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-sm text-gray-400">{t.noRentalsYet}</p>
+                  <p className="text-sm text-slate-400">{t.noRentalsYet}</p>
                 )}
               </div>
             </div>

@@ -28,7 +28,7 @@ export default function NewCarPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-gray-900 font-outfit">{t.addNewCarTitle}</h1>
+      <h1 className="text-2xl font-semibold tracking-tight text-ink">{t.addNewCarTitle}</h1>
       {error && <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">{error}</div>}
       <CarForm onSubmit={handleSubmit} loading={loading} />
     </div>

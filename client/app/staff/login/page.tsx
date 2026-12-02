@@ -3,10 +3,9 @@
 import { useState } from 'react';
 import axios from 'axios';
 import { useRouter } from 'next/navigation';
-import { Mail, Lock, KeyRound } from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
-import Button from '@/components/ui/Button';
-import Input from '@/components/ui/Input';
+import { Button, Field, Notice, controlClass } from '@/components/app';
+import AuthFrame from '@/components/app/AuthFrame';
 import { useLanguageStore } from '@/stores/languageStore';
 
 const apiError = (err: unknown, fallback: string) =>
@@ -72,43 +71,48 @@ export default function StaffLoginPage() {
   };
 
   return (
-    <div className="px-6 min-h-screen bg-bg-primary flex items-center justify-center">
-      <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <h1 className="font-outfit font-bold text-3xl text-white mb-2">{mfaToken ? t.mfaCodeStepTitle : t.staffSignInTitle}</h1>
-          <p className="text-text-secondary">{mfaToken ? t.mfaCodeStepSubtitle : t.staffSignInSubtitle}</p>
-        </div>
-
-        {mfaToken ? (
-          <form onSubmit={handleCode} className="bg-bg-secondary border border-border rounded-xl p-6 space-y-5">
-            {error && <p className="text-error text-sm bg-error/10 px-4 py-2 rounded">{error}</p>}
-            <Input
-              label={useRecovery ? t.mfaRecoveryCodeLabel : t.mfaCodeLabel}
-              icon={KeyRound}
-              value={code}
-              onChange={e => setCode(e.target.value)}
-              placeholder={useRecovery ? 'xxxxx-xxxxx' : '123456'}
-              inputMode={useRecovery ? 'text' : 'numeric'}
-              autoComplete="one-time-code"
-              autoFocus
-            />
-            <Button type="submit" size="lg" className="w-full" loading={loading} disabled={!code.trim()}>{t.mfaVerify}</Button>
-            <div className="flex items-center justify-between text-sm">
-              <button type="button" onClick={back} className="text-text-secondary hover:text-white">{t.mfaBack}</button>
-              <button type="button" onClick={() => { setUseRecovery(!useRecovery); setCode(''); setError(''); }} className="text-accent hover:underline">
-                {useRecovery ? t.mfaUseApp : t.mfaUseRecovery}
-              </button>
-            </div>
-          </form>
-        ) : (
-          <form onSubmit={handleSubmit} className="bg-bg-secondary border border-border rounded-xl p-6 space-y-5">
-            {error && <p className="text-error text-sm bg-error/10 px-4 py-2 rounded">{error}</p>}
-            <Input label={t.email} type="email" icon={Mail} value={email} onChange={e => setEmail(e.target.value)} placeholder="your@email.com" />
-            <Input label={t.password} type="password" icon={Lock} value={password} onChange={e => setPassword(e.target.value)} placeholder={t.yourPassword} />
-            <Button type="submit" size="lg" className="w-full" loading={loading}>{t.signIn}</Button>
-          </form>
-        )}
-      </div>
-    </div>
+    <AuthFrame title={mfaToken ? t.mfaCodeStepTitle : t.staffSignInTitle} subtitle={mfaToken ? t.mfaCodeStepSubtitle : t.staffSignInSubtitle}>
+      {mfaToken ? (
+        <form onSubmit={handleCode} className="space-y-5">
+          {error && <Notice tone="danger">{error}</Notice>}
+          <Field label={useRecovery ? t.mfaRecoveryCodeLabel : t.mfaCodeLabel}>
+            {(props) => (
+              <input
+                {...props}
+                className={`${controlClass} text-center font-mono text-lg tracking-[0.3em]`}
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                placeholder={useRecovery ? 'xxxxx-xxxxx' : '123456'}
+                inputMode={useRecovery ? 'text' : 'numeric'}
+                autoComplete="one-time-code"
+                autoFocus
+              />
+            )}
+          </Field>
+          <Button type="submit" className="w-full" loading={loading} disabled={!code.trim()}>{t.mfaVerify}</Button>
+          <div className="flex items-center justify-between text-sm">
+            <button type="button" onClick={back} className="text-ink-muted hover:text-ink">{t.mfaBack}</button>
+            <button type="button" onClick={() => { setUseRecovery(!useRecovery); setCode(''); setError(''); }} className="font-medium text-primary hover:underline">
+              {useRecovery ? t.mfaUseApp : t.mfaUseRecovery}
+            </button>
+          </div>
+        </form>
+      ) : (
+        <form onSubmit={handleSubmit} className="space-y-5">
+          {error && <Notice tone="danger">{error}</Notice>}
+          <Field label={t.email}>
+            {(props) => (
+              <input {...props} type="email" className={controlClass} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com" autoComplete="username" required />
+            )}
+          </Field>
+          <Field label={t.password}>
+            {(props) => (
+              <input {...props} type="password" className={controlClass} value={password} onChange={(e) => setPassword(e.target.value)} placeholder={t.yourPassword} autoComplete="current-password" required />
+            )}
+          </Field>
+          <Button type="submit" className="w-full" loading={loading}>{t.signIn}</Button>
+        </form>
+      )}
+    </AuthFrame>
   );
 }
