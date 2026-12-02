@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import axios from 'axios';
 import { Plus, X, Copy, Check, LifeBuoy } from 'lucide-react';
 import api from '@/lib/api';
@@ -77,6 +78,8 @@ export default function PlatformCompaniesPage() {
   const [companies, setCompanies] = useState<PlatformCompany[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
+  // The platform area needs a session that began with a code (ADR 10 in nexorarent-api).
+  const [mfaRequired, setMfaRequired] = useState(false);
 
   const [creating, setCreating] = useState(false);
   const [inviting, setInviting] = useState<PlatformCompany | null>(null);
@@ -94,8 +97,13 @@ export default function PlatformCompaniesPage() {
         const { data } = await api.get<{ companies: PlatformCompany[] }>('/platform/companies');
         setCompanies(data.companies);
         setLoadError('');
+        setMfaRequired(false);
       } catch (err) {
-        setLoadError(errorMessage(err));
+        if (axios.isAxiosError<{ code?: string }>(err) && err.response?.data?.code === 'mfa_required') {
+          setMfaRequired(true);
+        } else {
+          setLoadError(errorMessage(err));
+        }
       } finally {
         setLoading(false);
       }
@@ -126,6 +134,12 @@ export default function PlatformCompaniesPage() {
       </div>
 
       {loadError && <p className="rounded-lg bg-red-50 px-4 py-2 text-sm text-red-700">{loadError}</p>}
+      {mfaRequired && (
+        <div className="flex flex-wrap items-center gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900" role="alert">
+          <span>{t.mfaRequiredNotice}</span>
+          <Link href="/admin/security" className="font-medium text-[#FF4D30] hover:underline">{t.mfaSetUpNow}</Link>
+        </div>
+      )}
 
       <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white">
         <table className="w-full text-left text-sm">
@@ -144,7 +158,7 @@ export default function PlatformCompaniesPage() {
                 <td colSpan={5} className="px-4 py-6 text-center text-gray-500">{t.loading}</td>
               </tr>
             )}
-            {!loading && companies.length === 0 && !loadError && (
+            {!loading && companies.length === 0 && !loadError && !mfaRequired && (
               <tr>
                 <td colSpan={5} className="px-4 py-6 text-center text-gray-500">{t.noCompanies}</td>
               </tr>

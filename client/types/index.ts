@@ -42,6 +42,16 @@ export interface OwnerInvitation {
 }
 
 /** A platform support session as the platform user who opened it sees it (ADR 9 in nexorarent-api). */
+/** The signed-in staff user's two-factor sign-in (ADR 10 in nexorarent-api). */
+export interface StaffMfaStatus {
+  enabled: boolean;
+  recovery_codes_left: number;
+  /** Whether the server has a key to protect secrets; without it nothing can be set up. */
+  available: boolean;
+  /** Whether this session began with a code: the platform area needs it. */
+  signed_in_with_mfa: boolean;
+}
+
 export interface SupportSession {
   id: string;
   tenant_id: string;

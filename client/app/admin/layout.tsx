@@ -8,7 +8,7 @@ import {
   LayoutDashboard, Car, CalendarDays, Users, TrendingUp,
   FileText, Mail, Settings, ChevronLeft, ChevronRight,
   Bell, LogOut, Menu, Star, Wrench, DollarSign, Award,
-  MessageSquare, Truck, Gauge, Building2, ShieldCheck
+  MessageSquare, Truck, Gauge, Building2, ShieldCheck, KeyRound
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useLanguageStore } from '@/stores/languageStore';
@@ -17,6 +17,8 @@ import SupportBanner from '@/components/admin/SupportBanner';
 import type { StaffCompany } from '@/types';
 
 const platformHome = '/admin/platform';
+/** The user's own sign-in settings: open to every staff user, with or without a company. */
+const securityPage = '/admin/security';
 
 const navItemDefs = [
   { href: '/admin', icon: LayoutDashboard, labelKey: 'adminDashboardLabel' as const },
@@ -63,15 +65,16 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   // Owners and administrators see who from the platform opened a support session on their company.
   const canSeeSupportAccess = !supportSession && (company?.role === 'owner' || company?.role === 'manager');
   const onPlatformPage = pathname.startsWith(platformHome);
+  const onCompanylessPage = onPlatformPage || pathname.startsWith(securityPage);
 
   useEffect(() => {
     if (!isLoading && !user) {
       router.push('/staff/login');
-    } else if (loaded && !company && canUsePlatform && !onPlatformPage) {
+    } else if (loaded && !company && canUsePlatform && !onCompanylessPage) {
       // A platform-only user has no company admin to show.
       router.replace(platformHome);
     }
-  }, [user, isLoading, loaded, company, canUsePlatform, onPlatformPage, router]);
+  }, [user, isLoading, loaded, company, canUsePlatform, onCompanylessPage, router]);
 
   const signOut = async () => {
     await endSupport();
@@ -111,12 +114,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   }
 
   // Wait for the redirect instead of showing a company page without a company.
-  if (!company && !onPlatformPage) return null;
+  if (!company && !onCompanylessPage) return null;
 
   const navItems = [
     ...(company ? navItemDefs : []),
     ...(canSeeSupportAccess ? [{ href: '/admin/support-access', icon: ShieldCheck, labelKey: 'supportAccessTitle' as const }] : []),
     ...(canUsePlatform ? [{ href: platformHome, icon: Building2, labelKey: 'adminCompaniesLabel' as const }] : []),
+    { href: securityPage, icon: KeyRound, labelKey: 'mfaTitle' as const },
   ];
 
   const isActive = (href: string) => {
