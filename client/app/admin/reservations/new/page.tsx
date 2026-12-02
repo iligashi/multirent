@@ -47,9 +47,9 @@ export default function AdminNewReservationPage() {
 
   useEffect(() => {
     Promise.all([
-      api.get('/cars', { params: { limit: 100 } }),
-      api.get('/locations'),
-      api.get('/extras'),
+      api.get('/admin/cars', { params: { limit: 100 } }),
+      api.get('/admin/locations'),
+      api.get('/admin/extras'),
     ]).then(([carsRes, locsRes, extrasRes]) => {
       setCars(carsRes.data.cars);
       setLocations(locsRes.data.locations);

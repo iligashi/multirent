@@ -28,10 +28,25 @@ export const setAccessToken = (token: string | null, scope: AuthScope = currentS
 
 export const getAccessToken = (scope: AuthScope = currentScope()) => accessTokens[scope];
 
+/**
+ * The company the admin works in, sent as X-Tenant-Id on staff requests (docs/adr/0005 in
+ * nexorarent-api). The API checks the membership on every request; this only says which one.
+ * Platform routes run in no company, so they never get it.
+ */
+let staffTenantId: string | null = null;
+
+export const setStaffTenant = (tenantId: string | null) => {
+  staffTenantId = tenantId;
+};
+
 api.interceptors.request.use((config) => {
-  const token = accessTokens[currentScope()];
+  const scope = currentScope();
+  const token = accessTokens[scope];
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
+  }
+  if (scope === 'staff' && staffTenantId && config.url?.startsWith('/admin')) {
+    config.headers['X-Tenant-Id'] = staffTenantId;
   }
   return config;
 });

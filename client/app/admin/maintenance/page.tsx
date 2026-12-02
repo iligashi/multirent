@@ -227,7 +227,7 @@ export default function AdminMaintenancePage() {
 
   const fetchCars = async () => {
     try {
-      const { data } = await api.get('/cars?limit=100');
+      const { data } = await api.get('/admin/cars?limit=100');
       setCars(data.cars || data);
     } catch (err) {
       console.error('Failed to fetch cars:', err);

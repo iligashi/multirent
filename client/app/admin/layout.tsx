@@ -8,10 +8,13 @@ import {
   LayoutDashboard, Car, CalendarDays, Users, TrendingUp,
   FileText, Mail, Settings, ChevronLeft, ChevronRight,
   Bell, LogOut, Menu, Star, Wrench, DollarSign, Award,
-  MessageSquare, Truck, Gauge
+  MessageSquare, Truck, Gauge, Building2
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useLanguageStore } from '@/stores/languageStore';
+import { useStaffAccessStore } from '@/stores/staffAccessStore';
+
+const platformHome = '/admin/platform';
 
 const navItemDefs = [
   { href: '/admin', icon: LayoutDashboard, labelKey: 'adminDashboardLabel' as const },
@@ -36,6 +39,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const { t } = useLanguageStore();
   const router = useRouter();
   const pathname = usePathname();
+  const { companies, platformPermissions, companyId, loaded, fetchAccess, selectCompany, reset } = useStaffAccessStore();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -44,12 +48,29 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   }, [fetchStaffUser]);
 
   useEffect(() => {
-    if (!isLoading && (!user || !['staff', 'manager', 'owner'].includes(user.role))) {
-      router.push('/staff/login');
-    }
-  }, [user, isLoading, router]);
+    if (user) fetchAccess();
+  }, [user, fetchAccess]);
 
-  if (isLoading) {
+  const canUsePlatform = platformPermissions.includes('platform.tenants.read');
+  const company = companies.find((c) => c.id === companyId) ?? null;
+  const onPlatformPage = pathname.startsWith(platformHome);
+
+  useEffect(() => {
+    if (!isLoading && !user) {
+      router.push('/staff/login');
+    } else if (loaded && !company && canUsePlatform && !onPlatformPage) {
+      // A platform-only user has no company admin to show.
+      router.replace(platformHome);
+    }
+  }, [user, isLoading, loaded, company, canUsePlatform, onPlatformPage, router]);
+
+  const signOut = () => {
+    staffLogout();
+    reset();
+    router.push('/staff/login');
+  };
+
+  if (isLoading || (user && !loaded)) {
     return (
       <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center">
         <div className="w-8 h-8 border-4 border-[#FF4D30] border-t-transparent rounded-full animate-spin" />
@@ -57,10 +78,29 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     );
   }
 
-  if (!user || !['staff', 'manager', 'owner'].includes(user.role)) return null;
+  if (!user) return null;
+
+  // Signed in, but neither a company's admin nor platform staff (for example a driver).
+  if (!company && !canUsePlatform) {
+    return (
+      <div className="min-h-screen bg-[#F8FAFC] flex flex-col items-center justify-center gap-4 p-6 text-center">
+        <p className="text-gray-700">{t.noAdminAccess}</p>
+        <button onClick={signOut} className="text-sm font-medium text-[#FF4D30] hover:underline">{t.logout}</button>
+      </div>
+    );
+  }
+
+  // Wait for the redirect instead of showing a company page without a company.
+  if (!company && !onPlatformPage) return null;
+
+  const navItems = [
+    ...(company ? navItemDefs : []),
+    ...(canUsePlatform ? [{ href: platformHome, icon: Building2, labelKey: 'adminCompaniesLabel' as const }] : []),
+  ];
 
   const isActive = (href: string) => {
     if (href === '/admin') return pathname === '/admin';
+    if (href === '/admin/platform') return onPlatformPage;
     return pathname.startsWith(href);
   };
 
@@ -96,7 +136,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
         {/* Nav items */}
         <nav className="flex-1 py-4 px-3 space-y-1 overflow-y-auto">
-          {navItemDefs.map(item => (
+          {navItems.map(item => (
             <Link
               key={item.href}
               href={item.href}
@@ -146,6 +186,26 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </div>
 
           <div className="flex items-center gap-3">
+            {companies.length > 1 ? (
+              <label className="flex items-center gap-2 text-sm text-gray-600">
+                <Building2 className="w-4 h-4" aria-hidden />
+                <span className="sr-only">{t.companyLabel}</span>
+                <select
+                  value={companyId ?? ''}
+                  onChange={(e) => selectCompany(e.target.value)}
+                  className="max-w-[200px] rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#FF4D30]/30"
+                >
+                  {companies.map((c) => (
+                    <option key={c.id} value={c.id}>{c.name}</option>
+                  ))}
+                </select>
+              </label>
+            ) : company ? (
+              <span className="hidden md:flex items-center gap-2 text-sm text-gray-600">
+                <Building2 className="w-4 h-4" aria-hidden />
+                {company.name}
+              </span>
+            ) : null}
             <button className="relative p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg">
               <Bell className="w-5 h-5" />
               <span className="absolute top-1 right-1 w-2 h-2 bg-[#FF4D30] rounded-full" />
@@ -157,9 +217,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               </div>
               <div className="hidden sm:block">
                 <p className="text-sm font-medium text-gray-900">{user.first_name} {user.last_name}</p>
-                <p className="text-xs text-gray-500 capitalize">{user.role}</p>
+                <p className="text-xs text-gray-500 capitalize">{company?.role ?? 'platform'}</p>
               </div>
-              <button onClick={() => { staffLogout(); router.push('/staff/login'); }} className="p-2 text-gray-400 hover:text-red-500 transition-colors" title={t.logout}>
+              <button onClick={signOut} className="p-2 text-gray-400 hover:text-red-500 transition-colors" title={t.logout}>
                 <LogOut className="w-4 h-4" />
               </button>
             </div>
@@ -167,7 +227,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </header>
 
         {/* Page content */}
-        <main className="p-4 lg:p-6">{children}</main>
+        {/* Keyed by company: switching companies remounts the page, so it loads that company's data. */}
+        <main key={companyId ?? 'platform'} className="p-4 lg:p-6">{children}</main>
       </div>
     </div>
   );

@@ -23,7 +23,7 @@ export default function AdminCarsPage() {
       if (search) params.set('search', search);
       if (categoryFilter) params.set('category', categoryFilter);
       params.set('limit', '100');
-      const { data } = await api.get(`/cars?${params}`);
+      const { data } = await api.get(`/admin/cars?${params}`);
       setCars(data.cars);
     } catch (err) {
       console.error('Failed to fetch cars:', err);
