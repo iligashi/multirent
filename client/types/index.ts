@@ -24,6 +24,27 @@ export interface StaffAccess {
 
 /** A company as the platform area lists it (GET /platform/companies). */
 /** One row of the platform audit log (ADR 9 in nexorarent-api). */
+export interface PlatformRoleGrant {
+  role_key: string;
+  granted_at: string;
+  /** Null when the role came from the grant-platform-owner command or the granter is gone. */
+  granted_by_email: string | null;
+}
+
+export interface PlatformStaffMember {
+  user_id: string;
+  email: string;
+  first_name: string | null;
+  last_name: string | null;
+  mfa_enabled: boolean;
+  roles: PlatformRoleGrant[];
+}
+
+export interface PlatformRoleInfo {
+  key: string;
+  permissions: string[];
+}
+
 export interface PlatformAuditEvent {
   id: number;
   created_at: string;
