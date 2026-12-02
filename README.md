@@ -154,6 +154,8 @@ Playwright starts the .NET API (on port 5081) and the web app when they are not 
 |---|---|---|
 | `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SITE_URL` | Web build | Public API base (`/api/v1` with `API_URL`) and site URL |
 | `API_URL` | Web server | The .NET API that `/api/v1` and `/uploads` are forwarded to (`DOTNET_API_URL` is still read) |
+| `STOREFRONT_EDGE_KEY` | Web server | Secret shared with the API's `STOREFRONT_EDGE_KEY`. With it, `proxy.ts` tells the API which company's store a request is for. Server-side only |
+| `PLATFORM_DOMAIN` | Web server | Store subdomains, `{slug}.PLATFORM_DOMAIN` (default `nexorarent.com`). Other hosts get the first company's store, as before |
 
 The API's settings (database, JWT, CORS, object storage, migration account) are documented in
 [nexorarent-api](https://github.com/iligashi/nexorarent-api#run-locally). See

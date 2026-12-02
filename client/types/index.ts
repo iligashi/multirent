@@ -4,7 +4,41 @@ export interface User {
   first_name: string;
   last_name: string;
   phone: string | null;
-  role: 'customer' | 'staff' | 'manager' | 'owner';
+  /** For display only: the most senior role across the user's companies ('none' without one). */
+  role: 'customer' | 'staff' | 'manager' | 'owner' | 'driver' | 'none';
+}
+
+/** A company the signed-in staff member works in (GET /auth/staff/access). */
+export interface StaffCompany {
+  id: string;
+  slug: string;
+  name: string;
+  status: 'trial' | 'active';
+  role: 'owner' | 'manager' | 'staff' | 'driver';
+}
+
+export interface StaffAccess {
+  companies: StaffCompany[];
+  platform: { roles: string[]; permissions: string[] };
+}
+
+/** A company as the platform area lists it (GET /platform/companies). */
+export interface PlatformCompany {
+  id: string;
+  slug: string;
+  name: string;
+  status: 'provisioning' | 'trial' | 'active' | 'suspended' | 'closed';
+  created_at: string;
+  brands: { id: string; slug: string; name: string; status: string }[];
+  domains: string[];
+  owners: string[];
+  pending_owner_invitation: { email: string; expires_at: string } | null;
+}
+
+export interface OwnerInvitation {
+  email: string;
+  token: string;
+  expires_at: string;
 }
 
 export interface Car {
