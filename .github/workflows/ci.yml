@@ -26,7 +26,7 @@ jobs:
       - run: npm audit --audit-level=moderate
         working-directory: client
 
-  # The whole stack: MySQL, the .NET API (github.com/iligashi/nexorarent-api, main) and Next.js.
+  # The whole stack: MySQL, the .NET API (github.com/iligashi/multirent-api, main) and Next.js.
   browser-e2e:
     runs-on: ubuntu-latest
     services:
@@ -65,7 +65,7 @@ jobs:
       - name: Check out the .NET API
         uses: actions/checkout@v4
         with:
-          repository: iligashi/nexorarent-api
+          repository: iligashi/multirent-api
           ref: main
           path: api
       - uses: actions/setup-dotnet@v4

@@ -1,4 +1,4 @@
-// Runs the .NET API (https://github.com/iligashi/nexorarent-api) for local development:
+// Runs the .NET API (https://github.com/iligashi/multirent-api) for local development:
 //
 //   node scripts/api.mjs dev       start it with hot reload on http://localhost:5080
 //   node scripts/api.mjs migrate   apply the database migrations
@@ -7,8 +7,8 @@
 // Settings (DB_*, JWT_*, CLIENT_URL, ...) come from api.env, which `npm run setup` creates.
 // An older checkout's server/.env is still read when api.env does not exist yet.
 //
-// The API checkout is expected next to this repo (../nexorarent-api). Set API_DIR
-// (or the older DOTNET_API_DIR) to use another location.
+// The API checkout is expected next to this repo: ../multirent-api, or ../nexorarent-api for a
+// checkout from before the rename. Set API_DIR (or the older DOTNET_API_DIR) to use another location.
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
@@ -34,11 +34,12 @@ if (envFile) {
   process.exit(1);
 }
 
-const apiDir = path.resolve(process.env.API_DIR || process.env.DOTNET_API_DIR || path.join(repoRoot, '..', 'nexorarent-api'));
+const siblingApi = ['multirent-api', 'nexorarent-api'].map((name) => path.join(repoRoot, '..', name)).find((dir) => existsSync(dir));
+const apiDir = path.resolve(process.env.API_DIR || process.env.DOTNET_API_DIR || siblingApi || path.join(repoRoot, '..', 'multirent-api'));
 const project = path.join(apiDir, 'src', 'NexoraRent.Api');
 if (!existsSync(project)) {
   console.error(`[api] .NET API not found at ${apiDir}.`);
-  console.error('[api] Clone it next to this repo: git clone https://github.com/iligashi/nexorarent-api.git ../nexorarent-api');
+  console.error('[api] Clone it next to this repo: git clone https://github.com/iligashi/multirent-api.git ../multirent-api');
   console.error('[api] or set API_DIR to its folder.');
   process.exit(1);
 }

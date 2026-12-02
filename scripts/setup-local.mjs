@@ -79,6 +79,6 @@ console.log(`
 Next steps:
   npm run db:up      start MySQL 8.4 in Docker
   npm run db:reset   create tables and sample data
-  npm run dev        start Next.js and the .NET API (cloned next to this repo as ../nexorarent-api)
+  npm run dev        start Next.js and the .NET API (cloned next to this repo as ../multirent-api)
 
 The owner login is admin@nexorarentacar.com with SEED_ADMIN_PASSWORD from api.env.`);

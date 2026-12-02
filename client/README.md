@@ -1,6 +1,6 @@
-# Nexora web application
+# MultiRent web application
 
-The Next.js customer and admin application is part of the Nexora Rent a Car monorepo. For project architecture, local setup, environment variables, screenshots, test commands, and production guidance, see the [repository README](../README.md).
+The Next.js storefront, admin and platform administration app of MultiRent. For project architecture, local setup, environment variables, screenshots, test commands, and production guidance, see the [repository README](../README.md).
 
 ## Client commands
 
