@@ -103,7 +103,7 @@ export default function Navbar() {
                 onClick={() => setMenuOpen(!menuOpen)}
                 onMouseEnter={() => setMenuOpen(true)}
                 aria-expanded={menuOpen}
-                aria-haspopup="menu"
+               
                 className="flex h-9 items-center gap-2 rounded-lg px-2.5 text-sm font-medium text-text-primary transition-colors hover:bg-bg-tertiary"
               >
                 <span className="flex h-7 w-7 items-center justify-center rounded-full bg-accent text-xs font-semibold text-white" aria-hidden>
@@ -118,12 +118,12 @@ export default function Navbar() {
                 <ChevronDown className="h-4 w-4 text-text-muted" aria-hidden />
               </button>
               {menuOpen && (
-                <div role="menu" className="absolute right-0 top-full w-52 pt-2">
+                <div className="absolute right-0 top-full w-52 pt-2">
                   <div className="rounded-xl border border-border bg-white py-1.5 shadow-lg">
-                    <Link href="/my-bookings" role="menuitem" onClick={() => setMenuOpen(false)} className="flex items-center gap-2 px-3.5 py-2 text-sm text-text-secondary hover:bg-bg-tertiary hover:text-text-primary">
+                    <Link href="/my-bookings" onClick={() => setMenuOpen(false)} className="flex items-center gap-2 px-3.5 py-2 text-sm text-text-secondary hover:bg-bg-tertiary hover:text-text-primary">
                       <CalendarCheck className="h-4 w-4" aria-hidden />{t.myBookings}
                     </Link>
-                    <button role="menuitem" onClick={() => { setMenuOpen(false); logout(); }} className="flex w-full items-center gap-2 px-3.5 py-2 text-left text-sm text-text-secondary hover:bg-bg-tertiary hover:text-text-primary">
+                    <button onClick={() => { setMenuOpen(false); logout(); }} className="flex w-full items-center gap-2 px-3.5 py-2 text-left text-sm text-text-secondary hover:bg-bg-tertiary hover:text-text-primary">
                       <LogOut className="h-4 w-4" aria-hidden />{t.logout}
                     </button>
                   </div>
