@@ -73,8 +73,11 @@ const refreshAccessToken = (scope: AuthScope): Promise<string> => {
   return refreshInFlight[scope];
 };
 
-/** A 401 from these is a wrong password, not an expired session: the form shows it. */
-const signInRequests = new Set(['/auth/login', '/auth/register', '/auth/staff/login']);
+/**
+ * A 401 from these is a wrong password, not an expired session: the form shows it. Refreshing
+ * would send the password again and, for a visitor with no session, redirect to sign-in instead.
+ */
+const signInRequests = new Set(['/auth/login', '/auth/register', '/auth/staff/login', '/auth/staff/invitations/accept']);
 
 api.interceptors.response.use(
   (response) => response,
