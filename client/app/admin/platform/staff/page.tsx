@@ -5,6 +5,7 @@ import Link from 'next/link';
 import axios from 'axios';
 import { X } from 'lucide-react';
 import api from '@/lib/api';
+import { platformRoleLabelKey } from '@/lib/platformRoles';
 import { formatDate } from '@/lib/utils';
 import { useAuthStore } from '@/stores/authStore';
 import { useLanguageStore } from '@/stores/languageStore';
@@ -13,16 +14,6 @@ import {
 } from '@/components/app';
 import type { PlatformRoleInfo, PlatformStaffMember } from '@/types';
 
-/** Readable names of the platform roles of ADR 9; an unknown key is shown as it is. */
-const roleLabels = {
-  platform_owner: 'platformRoleOwner',
-  platform_security: 'platformRoleSecurity',
-  platform_sre: 'platformRoleSre',
-  platform_billing: 'platformRoleBilling',
-  platform_support: 'platformRoleSupport',
-  platform_sales: 'platformRoleSales',
-  platform_auditor: 'platformRoleAuditor',
-} as const;
 
 interface ApiError {
   error?: string;
@@ -71,7 +62,10 @@ export default function PlatformStaffPage() {
   const [revoking, setRevoking] = useState(false);
   const [revokeError, setRevokeError] = useState('');
 
-  const roleName = (key: string) => (key in roleLabels ? t[roleLabels[key as keyof typeof roleLabels]] : key);
+  const roleName = (key: string) => {
+    const labelKey = platformRoleLabelKey(key);
+    return labelKey ? t[labelKey] : key;
+  };
   const personName = (member: PlatformStaffMember) =>
     [member.first_name, member.last_name].filter(Boolean).join(' ') || member.email;
 
@@ -170,6 +164,7 @@ export default function PlatformStaffPage() {
         <>
           <Card>
             <CardHeader title={t.platformStaffGrantTitle} description={t.platformStaffGrantHint} />
+            {grantError && <Notice tone="danger" className="mx-5 mt-5">{grantError}</Notice>}
             <form onSubmit={grant} className="grid gap-4 p-5 md:grid-cols-[1.2fr_1fr_1.5fr_auto] md:items-start">
               <Field label={t.platformStaffEmail}>
                 {(props) => (
@@ -184,7 +179,7 @@ export default function PlatformStaffPage() {
                   </select>
                 )}
               </Field>
-              <Field label={t.platformStaffReason} hint={t.platformStaffReasonHint} error={grantError || undefined}>
+              <Field label={t.platformStaffReason} hint={t.platformStaffReasonHint}>
                 {(props) => (
                   <input {...props} required minLength={3} maxLength={500} value={reason}
                     onChange={(e) => setReason(e.target.value)} className={controlClass} />
@@ -227,60 +222,58 @@ export default function PlatformStaffPage() {
             ) : staff.length === 0 ? (
               <EmptyState title={t.platformStaffEmpty} />
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm">
-                  <thead className="border-b border-line bg-slate-50 text-xs uppercase text-ink-muted">
-                    <tr>
-                      <th className="px-5 py-3 font-medium">{t.platformStaffPerson}</th>
-                      <th className="px-5 py-3 font-medium">{t.platformStaffMfa}</th>
-                      <th className="px-5 py-3 font-medium">{t.platformStaffRoles}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {staff.map((member) => {
-                      const isMe = member.user_id === me?.id;
-                      return (
-                        <tr key={member.user_id} className="border-b border-line align-top last:border-0">
-                          <td className="px-5 py-4">
-                            <p className="font-medium text-ink">
-                              {personName(member)}
-                              {isMe && <span className="ml-2 text-xs font-normal text-ink-muted">({t.platformStaffYou})</span>}
-                            </p>
-                            <p className="text-xs text-ink-muted">{member.email}</p>
-                          </td>
-                          <td className="px-5 py-4">
-                            <StatusBadge tone={member.mfa_enabled ? 'success' : 'warning'}>
-                              {member.mfa_enabled ? t.platformStaffMfaOn : t.platformStaffMfaOff}
-                            </StatusBadge>
-                          </td>
-                          <td className="px-5 py-4">
-                            <ul className="space-y-2">
-                              {member.roles.map((role) => (
-                                <li key={role.role_key} className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                                  <StatusBadge tone={role.role_key === 'platform_owner' ? 'info' : 'neutral'}>{roleName(role.role_key)}</StatusBadge>
-                                  <span className="text-xs text-ink-muted">
-                                    {t.platformStaffGrantedBy
-                                      .replace('{date}', formatDate(role.granted_at))
-                                      .replace('{who}', role.granted_by_email ?? t.platformStaffBootstrap)}
-                                  </span>
-                                  {!isMe && (
-                                    <button
-                                      type="button"
-                                      onClick={() => startRevoke(member, role.role_key)}
-                                      className="text-xs font-medium text-danger hover:underline"
-                                    >
-                                      {t.platformStaffRevoke}
-                                    </button>
-                                  )}
-                                </li>
-                              ))}
-                            </ul>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+              <div>
+                <div className="hidden border-b border-line bg-slate-50 px-5 py-3 text-xs font-medium uppercase text-ink-muted sm:grid sm:grid-cols-[minmax(0,1.2fr)_7rem_minmax(0,1.6fr)] sm:gap-4">
+                  <span>{t.platformStaffPerson}</span>
+                  <span>{t.platformStaffMfa}</span>
+                  <span>{t.platformStaffRoles}</span>
+                </div>
+                <ul>
+                  {staff.map((member) => {
+                    const isMe = member.user_id === me?.id;
+                    return (
+                      <li
+                        key={member.user_id}
+                        className="grid gap-3 border-b border-line px-5 py-4 text-sm last:border-0 sm:grid-cols-[minmax(0,1.2fr)_7rem_minmax(0,1.6fr)] sm:gap-4"
+                      >
+                        <div className="min-w-0">
+                          <p className="break-words font-medium text-ink">
+                            {personName(member)}
+                            {isMe && <span className="ml-2 text-xs font-normal text-ink-muted">({t.platformStaffYou})</span>}
+                          </p>
+                          <p className="break-all text-xs text-ink-muted">{member.email}</p>
+                        </div>
+                        <div className="flex items-start gap-2">
+                          <span className="text-xs text-ink-muted sm:hidden">{t.platformStaffMfa}:</span>
+                          <StatusBadge tone={member.mfa_enabled ? 'success' : 'warning'}>
+                            {member.mfa_enabled ? t.platformStaffMfaOn : t.platformStaffMfaOff}
+                          </StatusBadge>
+                        </div>
+                        <ul className="min-w-0 space-y-2">
+                          {member.roles.map((role) => (
+                            <li key={role.role_key} className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                              <StatusBadge tone={role.role_key === 'platform_owner' ? 'info' : 'neutral'}>{roleName(role.role_key)}</StatusBadge>
+                              <span className="break-words text-xs text-ink-muted">
+                                {t.platformStaffGrantedBy
+                                  .replace('{date}', formatDate(role.granted_at))
+                                  .replace('{who}', role.granted_by_email ?? t.platformStaffBootstrap)}
+                              </span>
+                              {!isMe && (
+                                <button
+                                  type="button"
+                                  onClick={() => startRevoke(member, role.role_key)}
+                                  className="text-xs font-medium text-danger hover:underline"
+                                >
+                                  {t.platformStaffRevoke}
+                                </button>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </li>
+                    );
+                  })}
+                </ul>
               </div>
             )}
           </Card>

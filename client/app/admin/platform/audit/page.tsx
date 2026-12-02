@@ -5,6 +5,7 @@ import Link from 'next/link';
 import axios from 'axios';
 import { ChevronDown, ChevronRight, X } from 'lucide-react';
 import api from '@/lib/api';
+import { platformRoleLabelKey } from '@/lib/platformRoles';
 import { formatDateTime } from '@/lib/utils';
 import { useLanguageStore } from '@/stores/languageStore';
 import type { PlatformAuditEvent, PlatformAuditFilters, PlatformCompany } from '@/types';
@@ -53,6 +54,14 @@ const errorMessage = (err: unknown): string => {
     if (data?.error) return data.error;
   }
   return 'Request failed';
+};
+
+/** The role and person of a platform role change, from its change summary; null for any other event. */
+const roleChange = (event: PlatformAuditEvent): { roleKey: string; email: string | null } | null => {
+  if (!event.action.startsWith('platform_staff.')) return null;
+  const summary = event.change_summary as { role_key?: unknown; email?: unknown } | null;
+  if (!summary || typeof summary.role_key !== 'string') return null;
+  return { roleKey: summary.role_key, email: typeof summary.email === 'string' ? summary.email : null };
 };
 
 const statusClass = (status: number) =>
@@ -263,6 +272,17 @@ export default function PlatformAuditPage() {
                           )}
                         </p>
                       )}
+                      {(() => {
+                        const change = roleChange(event);
+                        if (!change) return null;
+                        const labelKey = platformRoleLabelKey(change.roleKey);
+                        return (
+                          <p className="mb-1 break-words font-medium text-ink">
+                            {labelKey ? t[labelKey] : change.roleKey}
+                            {change.email && <span className="font-normal text-ink-muted"> · {change.email}</span>}
+                          </p>
+                        );
+                      })()}
                       {event.reason && <p className="break-words">{event.reason}</p>}
                       {event.support_session_id && !filters.sessionId && (
                         <button
