@@ -1,14 +1,15 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import axios from 'axios';
-import { Plus, X, Copy, Check } from 'lucide-react';
+import { Plus, X, Copy, Check, LifeBuoy } from 'lucide-react';
 import api from '@/lib/api';
 import { formatDate } from '@/lib/utils';
 import AdminBadge from '@/components/admin/AdminBadge';
 import { useLanguageStore } from '@/stores/languageStore';
 import { useStaffAccessStore } from '@/stores/staffAccessStore';
-import type { OwnerInvitation, PlatformCompany } from '@/types';
+import type { OwnerInvitation, PlatformCompany, SupportSession } from '@/types';
 
 type Transition = 'activate' | 'suspend' | 'reopen' | 'close';
 
@@ -81,6 +82,7 @@ export default function PlatformCompaniesPage() {
   const [inviting, setInviting] = useState<PlatformCompany | null>(null);
   const [changing, setChanging] = useState<{ company: PlatformCompany; transition: Transition } | null>(null);
   const [invitation, setInvitation] = useState<OwnerInvitation | null>(null);
+  const [supporting, setSupporting] = useState<PlatformCompany | null>(null);
 
   // Bumped after every change, which loads the list again.
   const [version, setVersion] = useState(0);
@@ -168,6 +170,15 @@ export default function PlatformCompaniesPage() {
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex flex-wrap justify-end gap-2">
+                    {can('platform.support.read') && (company.status === 'trial' || company.status === 'active') && (
+                      <button
+                        onClick={() => setSupporting(company)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-amber-200 px-3 py-1.5 text-xs font-medium text-amber-800 hover:bg-amber-50"
+                      >
+                        <LifeBuoy className="h-3.5 w-3.5" aria-hidden />
+                        {t.supportAccess}
+                      </button>
+                    )}
                     {can('platform.tenants.invite_owner') && company.status !== 'closed' && (
                       <button onClick={() => setInviting(company)} className="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50">
                         {t.inviteOwner}
@@ -233,6 +244,10 @@ export default function PlatformCompaniesPage() {
       )}
 
       {invitation && <InvitationLinkDialog invitation={invitation} onClose={() => setInvitation(null)} />}
+
+      {supporting && (
+        <SupportSessionDialog company={supporting} canWrite={can('platform.support.write')} onClose={() => setSupporting(null)} />
+      )}
     </div>
   );
 }
@@ -426,6 +441,89 @@ function InvitationLinkDialog({ invitation, onClose }: { invitation: OwnerInvita
       <div className="flex justify-end">
         <button onClick={onClose} className="rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800">{t.close}</button>
       </div>
+    </Dialog>
+  );
+}
+
+/**
+ * Opens a support session (ADR 9 in nexorarent-api): the only way to see a company's data. The
+ * company's owner sees who opened it, why and when, and every request is recorded.
+ */
+function SupportSessionDialog({ company, canWrite, onClose }: { company: PlatformCompany; canWrite: boolean; onClose: () => void }) {
+  const { t } = useLanguageStore();
+  const router = useRouter();
+  const startSupport = useStaffAccessStore((state) => state.startSupport);
+  const [reason, setReason] = useState('');
+  const [ticketRef, setTicketRef] = useState('');
+  const [mode, setMode] = useState<'read' | 'write'>('read');
+  const [minutes, setMinutes] = useState(30);
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    setError('');
+    try {
+      const { data } = await api.post<{ support_session: SupportSession }>(`/platform/companies/${company.id}/support-sessions`, {
+        reason,
+        mode,
+        minutes,
+        ...(ticketRef.trim() ? { ticket_ref: ticketRef } : {}),
+      });
+      startSupport(data.support_session);
+      router.push('/admin');
+    } catch (err) {
+      setError(errorMessage(err));
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Dialog title={`${t.openSupportSession}: ${company.name}`} onClose={onClose}>
+      <form onSubmit={submit} className="space-y-4">
+        {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+        <label className="block space-y-1 text-sm">
+          <span className="font-medium text-gray-700">{t.reasonLabel}</span>
+          <textarea className={inputClass} rows={3} value={reason} required minLength={3} maxLength={500} onChange={(e) => setReason(e.target.value)} />
+          <span className="block text-xs text-gray-500">{t.supportReasonHint}</span>
+        </label>
+        <label className="block space-y-1 text-sm">
+          <span className="font-medium text-gray-700">{t.ticketRefLabel}</span>
+          <input className={inputClass} value={ticketRef} maxLength={100} onChange={(e) => setTicketRef(e.target.value)} />
+        </label>
+        <div className="grid grid-cols-2 gap-4">
+          <label className="block space-y-1 text-sm">
+            <span className="font-medium text-gray-700">{t.supportModeLabel}</span>
+            <select className={inputClass} value={mode} onChange={(e) => setMode(e.target.value as 'read' | 'write')}>
+              <option value="read">{t.supportModeRead}</option>
+              {canWrite && <option value="write">{t.supportModeWrite}</option>}
+            </select>
+          </label>
+          <label className="block space-y-1 text-sm">
+            <span className="font-medium text-gray-700">{t.supportMinutesLabel}</span>
+            <input
+              className={inputClass}
+              type="number"
+              min={1}
+              max={60}
+              required
+              value={minutes}
+              onChange={(e) => setMinutes(Number(e.target.value))}
+            />
+          </label>
+        </div>
+        <div className="flex justify-end gap-2 pt-2">
+          <button type="button" onClick={onClose} className="rounded-lg px-4 py-2 text-sm text-gray-600 hover:bg-gray-100">{t.cancel}</button>
+          <button
+            type="submit"
+            disabled={saving}
+            className="rounded-lg bg-[#FF4D30] px-4 py-2 text-sm font-medium text-white hover:bg-[#e8432a] disabled:opacity-60"
+          >
+            {saving ? t.saving : t.startSupport}
+          </button>
+        </div>
+      </form>
     </Dialog>
   );
 }

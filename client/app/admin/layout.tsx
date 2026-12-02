@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { useAuthStore } from '@/stores/authStore';
@@ -8,11 +8,13 @@ import {
   LayoutDashboard, Car, CalendarDays, Users, TrendingUp,
   FileText, Mail, Settings, ChevronLeft, ChevronRight,
   Bell, LogOut, Menu, Star, Wrench, DollarSign, Award,
-  MessageSquare, Truck, Gauge, Building2
+  MessageSquare, Truck, Gauge, Building2, ShieldCheck
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useLanguageStore } from '@/stores/languageStore';
 import { useStaffAccessStore } from '@/stores/staffAccessStore';
+import SupportBanner from '@/components/admin/SupportBanner';
+import type { StaffCompany } from '@/types';
 
 const platformHome = '/admin/platform';
 
@@ -39,7 +41,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const { t } = useLanguageStore();
   const router = useRouter();
   const pathname = usePathname();
-  const { companies, platformPermissions, companyId, loaded, fetchAccess, selectCompany, reset } = useStaffAccessStore();
+  const {
+    companies, platformPermissions, companyId, supportSession, loaded, fetchAccess, selectCompany, endSupport, clearSupport, reset,
+  } = useStaffAccessStore();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -52,7 +56,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   }, [user, fetchAccess]);
 
   const canUsePlatform = platformPermissions.includes('platform.tenants.read');
-  const company = companies.find((c) => c.id === companyId) ?? null;
+  // In a support session the company is the session's, never one of the user's own.
+  const company = useMemo<StaffCompany | null>(() => (supportSession
+    ? { id: supportSession.tenant_id, slug: supportSession.tenant_slug, name: supportSession.tenant_name, status: 'active', role: 'staff' }
+    : companies.find((c) => c.id === companyId) ?? null), [supportSession, companies, companyId]);
+  // Owners and administrators see who from the platform opened a support session on their company.
+  const canSeeSupportAccess = !supportSession && (company?.role === 'owner' || company?.role === 'manager');
   const onPlatformPage = pathname.startsWith(platformHome);
 
   useEffect(() => {
@@ -64,10 +73,21 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     }
   }, [user, isLoading, loaded, company, canUsePlatform, onPlatformPage, router]);
 
-  const signOut = () => {
+  const signOut = async () => {
+    await endSupport();
     staffLogout();
     reset();
     router.push('/staff/login');
+  };
+
+  const leaveSupport = useCallback(() => {
+    clearSupport();
+    router.replace(platformHome);
+  }, [clearSupport, router]);
+
+  const endSupportSession = async () => {
+    await endSupport();
+    router.replace(platformHome);
   };
 
   if (isLoading || (user && !loaded)) {
@@ -95,6 +115,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   const navItems = [
     ...(company ? navItemDefs : []),
+    ...(canSeeSupportAccess ? [{ href: '/admin/support-access', icon: ShieldCheck, labelKey: 'supportAccessTitle' as const }] : []),
     ...(canUsePlatform ? [{ href: platformHome, icon: Building2, labelKey: 'adminCompaniesLabel' as const }] : []),
   ];
 
@@ -186,7 +207,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </div>
 
           <div className="flex items-center gap-3">
-            {companies.length > 1 ? (
+            {!supportSession && companies.length > 1 ? (
               <label className="flex items-center gap-2 text-sm text-gray-600">
                 <Building2 className="w-4 h-4" aria-hidden />
                 <span className="sr-only">{t.companyLabel}</span>
@@ -217,7 +238,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               </div>
               <div className="hidden sm:block">
                 <p className="text-sm font-medium text-gray-900">{user.first_name} {user.last_name}</p>
-                <p className="text-xs text-gray-500 capitalize">{company?.role ?? 'platform'}</p>
+                <p className="text-xs text-gray-500 capitalize">{supportSession ? t.supportAccess : company?.role ?? 'platform'}</p>
               </div>
               <button onClick={signOut} className="p-2 text-gray-400 hover:text-red-500 transition-colors" title={t.logout}>
                 <LogOut className="w-4 h-4" />
@@ -226,9 +247,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </div>
         </header>
 
+        {supportSession && <SupportBanner session={supportSession} onEnd={endSupportSession} onExpired={leaveSupport} />}
+
         {/* Page content */}
-        {/* Keyed by company: switching companies remounts the page, so it loads that company's data. */}
-        <main key={companyId ?? 'platform'} className="p-4 lg:p-6">{children}</main>
+        {/* Keyed by company: switching companies or opening a support session remounts the page, so it loads that company's data. */}
+        <main key={supportSession ? `support:${supportSession.id}` : companyId ?? 'platform'} className="p-4 lg:p-6">{children}</main>
       </div>
     </div>
   );
