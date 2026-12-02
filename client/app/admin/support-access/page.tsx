@@ -7,6 +7,8 @@ import { formatDateTime } from '@/lib/utils';
 import { useLanguageStore } from '@/stores/languageStore';
 import type { CompanySupportSession } from '@/types';
 
+const pageSize = 50;
+
 /** Still open: not ended and not past its end time. */
 const isOpen = (session: CompanySupportSession) => !session.ended_at && new Date(session.expires_at).getTime() > Date.now();
 
@@ -19,12 +21,17 @@ export default function SupportAccessPage() {
   const [sessions, setSessions] = useState<CompanySupportSession[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  // The page to load next; each one is added below the ones already shown.
+  const [page, setPage] = useState(1);
+  const [pages, setPages] = useState(1);
 
   useEffect(() => {
     const load = async () => {
       try {
-        const { data } = await api.get<{ support_sessions: CompanySupportSession[] }>('/admin/support-sessions');
-        setSessions(data.support_sessions);
+        const { data } = await api.get<{ support_sessions: CompanySupportSession[]; pagination: { pages: number } }>(
+          '/admin/support-sessions', { params: { page, limit: pageSize } });
+        setSessions((shown) => (page === 1 ? data.support_sessions : [...shown, ...data.support_sessions]));
+        setPages(data.pagination.pages);
       } catch (err) {
         setError((axios.isAxiosError<{ error?: string }>(err) && err.response?.data?.error) || 'Request failed');
       } finally {
@@ -32,7 +39,7 @@ export default function SupportAccessPage() {
       }
     };
     load();
-  }, []);
+  }, [page]);
 
   return (
     <div className="space-y-6">
@@ -84,6 +91,17 @@ export default function SupportAccessPage() {
           </tbody>
         </table>
       </div>
+
+      {page < pages && !loading && (
+        <div className="flex justify-center">
+          <button
+            onClick={() => { setLoading(true); setPage((p) => p + 1); }}
+            className="rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+          >
+            {t.loadMore}
+          </button>
+        </div>
+      )}
     </div>
   );
 }
