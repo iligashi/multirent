@@ -41,6 +41,34 @@ export interface OwnerInvitation {
   expires_at: string;
 }
 
+/** A platform support session as the platform user who opened it sees it (ADR 9 in nexorarent-api). */
+export interface SupportSession {
+  id: string;
+  tenant_id: string;
+  tenant_name: string;
+  tenant_slug: string;
+  mode: 'read' | 'write';
+  reason: string;
+  ticket_ref: string | null;
+  started_at: string;
+  expires_at: string;
+  ended_at: string | null;
+}
+
+/** A support session as the company sees it (GET /admin/support-sessions). */
+export interface CompanySupportSession {
+  id: string;
+  actor_email: string | null;
+  actor_name: string | null;
+  mode: 'read' | 'write';
+  reason: string;
+  ticket_ref: string | null;
+  started_at: string;
+  expires_at: string;
+  ended_at: string | null;
+  request_count: number;
+}
+
 export interface Car {
   id: string;
   brand: string;

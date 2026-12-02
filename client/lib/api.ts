@@ -39,14 +39,29 @@ export const setStaffTenant = (tenantId: string | null) => {
   staffTenantId = tenantId;
 };
 
+/**
+ * An open platform support session (ADR 9 in nexorarent-api). While it is set, admin requests
+ * name it in X-Support-Session instead of a company: the API takes the company and what may be
+ * done from the session, and records every request.
+ */
+let supportSessionId: string | null = null;
+
+export const setSupportSession = (sessionId: string | null) => {
+  supportSessionId = sessionId;
+};
+
 api.interceptors.request.use((config) => {
   const scope = currentScope();
   const token = accessTokens[scope];
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
-  if (scope === 'staff' && staffTenantId && config.url?.startsWith('/admin')) {
-    config.headers['X-Tenant-Id'] = staffTenantId;
+  if (scope === 'staff' && config.url?.startsWith('/admin')) {
+    if (supportSessionId) {
+      config.headers['X-Support-Session'] = supportSessionId;
+    } else if (staffTenantId) {
+      config.headers['X-Tenant-Id'] = staffTenantId;
+    }
   }
   return config;
 });
