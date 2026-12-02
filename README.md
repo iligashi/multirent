@@ -1,28 +1,49 @@
-# Nexora Rent a Car
+# MultiRent
 
-![CI](https://github.com/iligashi/nexorarent/actions/workflows/ci.yml/badge.svg?branch=main)
+![CI](https://github.com/iligashi/multirent/actions/workflows/ci.yml/badge.svg?branch=main)
 
-Nexora Rent a Car is a full-stack vehicle-rental platform for browsing a fleet, submitting reservations, and managing rental operations. This repository contains the Next.js web app; the API is the ASP.NET Core service in [nexorarent-api](https://github.com/iligashi/nexorarent-api), backed by MySQL.
+MultiRent is a multi-company car rental platform. Each rental company gets its own storefront,
+where customers browse the fleet and book. Its staff run reservations, the fleet and operations
+from the admin. The MultiRent team manages companies, support sessions and the audit log from
+platform administration.
 
-> **Status:** The project includes local development tooling and automated tests, but this repository does not provision production infrastructure. Review [Production operations](./OPERATIONS.md) before deployment. In particular, backups, restore drills, staging, monitoring, and rollback must be configured and verified with the hosting providers.
+This repository is the Next.js web app. The API is the ASP.NET Core service in
+[multirent-api](https://github.com/iligashi/multirent-api), backed by MySQL.
+
+> **Status:** the project includes local development tooling and automated tests, but this
+> repository does not provision production infrastructure. Review
+> [Production operations](./OPERATIONS.md) before deployment. In particular, backups, restore
+> drills, staging, monitoring and rollback must be configured and verified with the hosting
+> providers.
 
 ## Product preview
 
 These screenshots were captured from the running application using local development data.
 
-### Landing page
+### Storefront
 
-![Nexora Rent a Car landing page](./docs/screenshots/homepage.png)
+![MultiRent storefront home page](./docs/screenshots/homepage.png)
 
-### Vehicle catalogue
+### Fleet
 
-![Vehicle catalogue with filters and vehicle cards](./docs/screenshots/fleet.png)
+![Fleet page with filters and car cards](./docs/screenshots/fleet.png)
 
-### Reservation flow
+### Car details
 
-![Reservation wizard at vehicle selection](./docs/screenshots/booking.png)
+![Car details with price and booking actions](./docs/screenshots/booking.png)
 
-Admin pages are available after signing in with an authorized staff account. Admin screenshots are intentionally not published here because they can expose customer and reservation data.
+Admin pages are available after signing in with an authorized staff account. Admin screenshots
+are intentionally not published here because they can expose customer and reservation data.
+
+## Design
+
+The MultiRent design is documented in [docs/multirent-redesign.md](./docs/multirent-redesign.md):
+
+- one palette (primary `#2563EB`, slate neutrals) and Inter, self-hosted;
+- a component kit in `client/components/app`;
+- the admin shell, which keeps a company's admin apart from platform administration;
+- the storefront brand config in `client/lib/brand.ts`;
+- tenant branding (`client/lib/branding.ts`), which only accepts checked colors and logos.
 
 ## What’s included
 
@@ -35,16 +56,24 @@ Admin pages are available after signing in with an authorized staff account. Adm
 - Register, sign in, and manage an authenticated session.
 - Use the interface in English or Albanian.
 
-### Admin experience
+### Company admin
 
 - Manage vehicles, reservations, and customers.
 - Review revenue, pricing, maintenance, deliveries, messages, reviews, and site settings.
-- Apply role-based access controls to administrative routes.
+- Switch between companies when a staff member works for more than one.
+- Role-based access on every admin route, checked by the API.
 - Record admin mutation metadata and reservation change summaries.
+
+### Platform administration
+
+- Create companies, invite their owners, and change company status.
+- Open time-limited, audited support sessions on a company (read or write) with a reason.
+- Read the platform audit log, filtered by company, person, action, session and day.
+- Two-factor sign-in (TOTP with recovery codes) is required for the platform.
 
 ### Backend and reliability
 
-The API lives in [nexorarent-api](https://github.com/iligashi/nexorarent-api) (.NET 10). It replaced
+The API lives in [multirent-api](https://github.com/iligashi/multirent-api) (.NET 10). It replaced
 the Express API that used to be in `server/`, route by route, with the same URLs and JSON.
 
 - REST API with request validation, structured logging, request IDs, and health reporting.
@@ -58,7 +87,7 @@ the Express API that used to be in `server/`, route by route, with the same URLs
 ```mermaid
 flowchart LR
     Browser[Customer or admin browser] --> Web[Next.js web app]
-    Web -- /api/v1, /uploads --> API[.NET API: nexorarent-api]
+    Web -- /api/v1, /uploads --> API[.NET API: multirent-api]
     API --> MySQL[(MySQL)]
     API --> Media[(S3-compatible image storage)]
 ```
@@ -71,7 +100,7 @@ The browser only talks to Next.js, which forwards `/api/v1` and `/uploads` to th
 | Area | Technologies |
 |---|---|
 | Web | Next.js 16, React 19, TypeScript, Tailwind CSS 4, Zustand |
-| API | [nexorarent-api](https://github.com/iligashi/nexorarent-api): ASP.NET Core (.NET 10), Dapper, JWT |
+| API | [multirent-api](https://github.com/iligashi/multirent-api): ASP.NET Core (.NET 10), Dapper, JWT |
 | Database | MySQL 8.4-compatible |
 | Production integrations | S3-compatible media storage |
 | Quality | Playwright, ESLint; the API has its own unit and MySQL integration tests |
@@ -89,12 +118,12 @@ The browser only talks to Next.js, which forwards `/api/v1` and `/uploads` to th
 Check out the API next to this repository:
 
 ```
-nexora-dev/
-  nexorarent/       this repository
-  nexorarent-api/   git clone https://github.com/iligashi/nexorarent-api.git
+multirent/        this repository
+multirent-api/    git clone https://github.com/iligashi/multirent-api.git
 ```
 
-Set `API_DIR` if the API is checked out somewhere else.
+The scripts look for `../multirent-api`, then `../nexorarent-api` (a checkout from before the
+rename). Set `API_DIR` if the API is checked out somewhere else.
 
 ### Run it
 
@@ -155,10 +184,10 @@ Playwright starts the .NET API (on port 5081) and the web app when they are not 
 | `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SITE_URL` | Web build | Public API base (`/api/v1` with `API_URL`) and site URL |
 | `API_URL` | Web server | The .NET API that `/api/v1` and `/uploads` are forwarded to (`DOTNET_API_URL` is still read) |
 | `STOREFRONT_EDGE_KEY` | Web server | Secret shared with the API's `STOREFRONT_EDGE_KEY`. With it, `proxy.ts` tells the API which company's store a request is for. Server-side only |
-| `PLATFORM_DOMAIN` | Web server | Store subdomains, `{slug}.PLATFORM_DOMAIN` (default `nexorarent.com`). Other hosts get the first company's store, as before |
+| `PLATFORM_DOMAIN` | Web server | Store subdomains, `{slug}.PLATFORM_DOMAIN` (default `nexorarent.com`, the platform domain in use today). Other hosts get the first company's store, as before |
 
 The API's settings (database, JWT, CORS, object storage, migration account) are documented in
-[nexorarent-api](https://github.com/iligashi/nexorarent-api#run-locally). See
+[multirent-api](https://github.com/iligashi/multirent-api#run-locally). See
 [OPERATIONS.md](./OPERATIONS.md) for deployment, migration, health, backup, restore, and rollback
 guidance.
 
@@ -170,7 +199,9 @@ Base URL: `http://localhost:5080/api/v1` (or `/api/v1` through Next.js)
 |---|---|---|
 | `POST` | `/auth/register` | Register a customer |
 | `POST` | `/auth/login` | Sign in a customer of the store |
-| `POST` | `/auth/staff/login` | Sign in a staff member (the admin area, at `/staff/login`) |
+| `POST` | `/auth/staff/login` | Sign in a staff member (the admin area, at `/staff/login`); a second step asks for the two-factor code |
+| `GET` | `/platform/companies` | Platform administration: companies (platform permissions and two-factor sign-in required) |
+| `GET` | `/platform/audit` | Platform audit log with filters and paging |
 | `GET` | `/cars` | Browse vehicles with filters and pagination |
 | `GET` | `/cars/:id/availability` | Check vehicle availability for a date range |
 | `GET` | `/locations` | List pickup and drop-off locations |
@@ -185,16 +216,17 @@ The availability check and reservation service use the same blocking reservation
 
 ```text
 client/                 Next.js application and Playwright browser tests
-  app/                  Customer and admin routes
-  components/           Shared UI and admin components
+  app/                  Storefront, admin, platform and staff sign-in routes
+  components/app/       MultiRent component kit (admin, platform, staff sign-in)
+  components/           Storefront UI, layout and admin components
   e2e/                  Customer and admin browser workflows
-  lib/                  API client and utilities
+  lib/                  API client, brand config, tenant branding and utilities
   stores/               Zustand state stores
 scripts/                Local setup and the API runner (api.mjs)
-docs/screenshots/       Product screenshots used in this README
+docs/                   Redesign notes and the screenshots used in this README
 ```
 
-The schema migrations and seed live in nexorarent-api (`src/NexoraRent.Infrastructure/Migrations`).
+The schema migrations and seed live in multirent-api (`src/NexoraRent.Infrastructure/Migrations`).
 
 ## Production and data safety
 

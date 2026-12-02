@@ -65,7 +65,7 @@ jobs:
               every route, input validation, SQL injection (all SQL must be parameterized),
               XSS/CSRF, cookie flags, rate limits, data that one user could see of another.
             - Correctness: races and transactions, error paths, time zones, null handling.
-              The API lives in github.com/iligashi/nexorarent-api: client changes must match
+              The API lives in github.com/iligashi/multirent-api: client changes must match
               its routes, status codes and snake_case JSON.
             - Clean code: naming, duplication, dead code, strict typing, consistency with the
               patterns already in the repo.

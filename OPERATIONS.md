@@ -4,7 +4,7 @@ This repository does not provision production infrastructure or create backups b
 
 ## Deployment configuration
 
-- Deploy `client/` and the API ([nexorarent-api](https://github.com/iligashi/nexorarent-api), its `Dockerfile`) as separate services and use a managed MySQL-compatible database (PostgreSQL is unsupported). Keep staging and production databases separate.
+- Deploy `client/` and the API ([multirent-api](https://github.com/iligashi/multirent-api), its `Dockerfile`) as separate services and use a managed MySQL-compatible database (PostgreSQL is unsupported). Keep staging and production databases separate.
 - The API image runs with `ASPNETCORE_ENVIRONMENT=Production`. Startup validates HTTPS client origins, distinct JWT secrets of at least 32 characters and the object-storage settings.
 - Provision the database and separate accounts: `DB_USER` is the runtime account and should have only application DML privileges; `MIGRATION_DB_USER` is a release-only account with the schema and data privileges needed by the migration files. Provide `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD` to the API service. Provide the migration credentials only to the release migration step; it needs the runtime username for separation validation, but not the runtime password. Use unique passwords for both accounts. The migration runner connects only to the configured database and does not create databases or require server-level credentials. Do not use the development root account.
 - Set `JWT_SECRET` and `JWT_REFRESH_SECRET` to separate randomly generated secrets. Store them in the provider's secret manager, never in source control or build logs.
@@ -20,7 +20,7 @@ This repository does not provision production infrastructure or create backups b
 
 The Express API that used to live in `server/` is removed. A deployment that still runs it moves over once:
 
-1. Deploy nexorarent-api as its own service with the Express service's settings (`DB_*`, `JWT_SECRET`, `JWT_REFRESH_SECRET`, `CLIENT_URL`, `COOKIE_SAME_SITE`, `OBJECT_STORAGE_*` and the storage credentials). The JWT secrets must stay the same, so signed-in users keep their sessions.
+1. Deploy multirent-api as its own service with the Express service's settings (`DB_*`, `JWT_SECRET`, `JWT_REFRESH_SECRET`, `CLIENT_URL`, `COOKIE_SAME_SITE`, `OBJECT_STORAGE_*` and the storage credentials). The JWT secrets must stay the same, so signed-in users keep their sessions.
 2. Run its `migrate` command against the production database. It reads Express's `_migrations` table, so it applies nothing new (`Migrations complete (0 applied)`).
 3. Check `GET /api/health` on the new service, then set the frontend's `API_URL` to it and `NEXT_PUBLIC_API_URL=/api/v1`, and redeploy the frontend.
 4. Watch the logs and the error rate. To roll back, point `API_URL` back at the Express service (or `NEXT_PUBLIC_API_URL` at its URL); both read the same database.
@@ -56,4 +56,4 @@ The migration runner tracks applied migrations and uses a MySQL advisory lock, b
 
 ## Release checks
 
-This repository's GitHub Actions workflow starts MySQL 8.4, migrates and seeds it with the .NET API (main of nexorarent-api), and runs Playwright browser checks for customer registration, booking, cancellation, and an admin reservation view, alongside frontend lint/build and dependency audits. The API's unit, MySQL integration and concurrency tests run in nexorarent-api's CI. Dependabot is configured for weekly npm and GitHub Actions updates. Enable repository Dependabot security alerts/security updates and protect the production branch with required CI checks and reviews; do not deploy when checks fail. Provider-specific staging deployment, backup/restore evidence, alert destinations, and rollback execution still need to be configured and verified outside this repository.
+This repository's GitHub Actions workflow starts MySQL 8.4, migrates and seeds it with the .NET API (main of multirent-api), and runs Playwright browser checks for customer registration, booking, cancellation, and an admin reservation view, alongside frontend lint/build and dependency audits. The API's unit, MySQL integration and concurrency tests run in multirent-api's CI. Dependabot is configured for weekly npm and GitHub Actions updates. Enable repository Dependabot security alerts/security updates and protect the production branch with required CI checks and reviews; do not deploy when checks fail. Provider-specific staging deployment, backup/restore evidence, alert destinations, and rollback execution still need to be configured and verified outside this repository.

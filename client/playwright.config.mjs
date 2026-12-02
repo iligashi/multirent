@@ -1,10 +1,13 @@
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, devices } from '@playwright/test';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-// The .NET API checkout, next to this repo unless API_DIR says otherwise (CI checks it out there).
-const apiDir = path.resolve(process.env.API_DIR || path.join(here, '..', '..', 'nexorarent-api'));
+// The .NET API checkout: next to this repo (multirent-api, or nexorarent-api from before the
+// rename) unless API_DIR says otherwise (CI checks it out there).
+const siblingApi = ['multirent-api', 'nexorarent-api'].map((name) => path.join(here, '..', '..', name)).find((dir) => existsSync(dir));
+const apiDir = path.resolve(process.env.API_DIR || siblingApi || path.join(here, '..', '..', 'multirent-api'));
 
 export default defineConfig({
   testDir: './e2e',
