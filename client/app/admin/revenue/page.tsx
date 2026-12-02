@@ -84,7 +84,7 @@ export default function AdminRevenuePage() {
             <button
               key={p.value}
               onClick={() => setPeriod(p.value)}
-              className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${period === p.value ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+              className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${period === p.value ? 'bg-white text-ink shadow-sm' : 'text-ink-muted hover:text-slate-700'}`}
             >
               {p.label}
             </button>
@@ -102,8 +102,8 @@ export default function AdminRevenuePage() {
 
       {/* Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white rounded-xl border border-line p-6 shadow-sm">
-          <h2 className="text-lg font-semibold text-slate-900 mb-4">{t.revenueOverTime}</h2>
+        <div className="bg-card rounded-xl border border-line p-6 shadow-sm">
+          <h2 className="text-base font-semibold text-ink mb-4">{t.revenueOverTime}</h2>
           {lineData.length > 0 ? (
             <ResponsiveContainer width="100%" height={300}>
               <LineChart data={lineData}>
@@ -121,8 +121,8 @@ export default function AdminRevenuePage() {
           )}
         </div>
 
-        <div className="bg-white rounded-xl border border-line p-6 shadow-sm">
-          <h2 className="text-lg font-semibold text-slate-900 mb-4">{t.revenueByCategory}</h2>
+        <div className="bg-card rounded-xl border border-line p-6 shadow-sm">
+          <h2 className="text-base font-semibold text-ink mb-4">{t.revenueByCategory}</h2>
           {barData.length > 0 ? (
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={barData}>
@@ -140,25 +140,25 @@ export default function AdminRevenuePage() {
       </div>
 
       {/* Top cars table */}
-      <div className="bg-white rounded-xl border border-line p-6 shadow-sm">
-        <h2 className="text-lg font-semibold text-slate-900 mb-4">{t.topPerformingCars}</h2>
+      <div className="bg-card rounded-xl border border-line p-6 shadow-sm">
+        <h2 className="text-base font-semibold text-ink mb-4">{t.topPerformingCars}</h2>
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
-              <tr className="border-b border-slate-100">
-                <th className="text-left text-xs font-semibold text-slate-500 uppercase py-3 px-4">#</th>
-                <th className="text-left text-xs font-semibold text-slate-500 uppercase py-3 px-4">{t.car}</th>
-                <th className="text-left text-xs font-semibold text-slate-500 uppercase py-3 px-4">{t.bookings}</th>
-                <th className="text-right text-xs font-semibold text-slate-500 uppercase py-3 px-4">{t.revenue}</th>
+              <tr className="border-b border-line">
+                <th className="text-left text-xs font-semibold text-ink-muted uppercase py-3 px-4">#</th>
+                <th className="text-left text-xs font-semibold text-ink-muted uppercase py-3 px-4">{t.car}</th>
+                <th className="text-left text-xs font-semibold text-ink-muted uppercase py-3 px-4">{t.bookings}</th>
+                <th className="text-right text-xs font-semibold text-ink-muted uppercase py-3 px-4">{t.revenue}</th>
               </tr>
             </thead>
             <tbody>
               {data.top_cars.map((car, i) => (
-                <tr key={i} className="border-b border-slate-50">
-                  <td className="py-3 px-4 text-sm text-slate-500">{i + 1}</td>
-                  <td className="py-3 px-4 text-sm font-medium text-slate-900">{car.brand} {car.model}</td>
+                <tr key={i} className="border-b border-line">
+                  <td className="py-3 px-4 text-sm text-ink-muted">{i + 1}</td>
+                  <td className="py-3 px-4 text-sm font-medium text-ink">{car.brand} {car.model}</td>
                   <td className="py-3 px-4 text-sm text-slate-600">{car.bookings}</td>
-                  <td className="py-3 px-4 text-sm font-semibold text-slate-900 text-right">{formatPrice(Number(car.revenue))}</td>
+                  <td className="py-3 px-4 text-sm font-semibold text-ink text-right">{formatPrice(Number(car.revenue))}</td>
                 </tr>
               ))}
               {data.top_cars.length === 0 && (

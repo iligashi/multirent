@@ -80,7 +80,7 @@ const translations = {
 
     // ============ WHY US ============
     whyUs: 'Why Us',
-    whyChoose: 'WHY CHOOSE NEXORA RENT A CAR',
+    whyChoose: 'Renting made simple',
     vehiclesAvailable: 'Vehicles Available',
     happyCustomers: 'Happy Customers',
     yearsExperience: 'Years Experience',
@@ -120,11 +120,11 @@ const translations = {
 
     // ============ LUXURY SECTION ============
     luxuryCarRental: 'LUXURY CAR RENTAL DRENAS',
-    luxuryDesc: 'Are you looking for exotic or luxury car rental in Drenas? You want to rent a luxury car or maybe exotic car? Get in touch with Nexora Rent a Car — Exotic and Luxury Car Rental Drenas agency. Whether you need an exotic or luxury car rental for business or for pleasure.',
+    luxuryDesc: 'Economy, family or luxury: choose the car that fits the trip, book it online in minutes and pick it up ready to go.',
 
     // ============ ABOUT PAGE ============
     aboutHeroTitle: 'Your Trusted Car Rental Partner in Kosovo',
-    aboutHeroDesc: 'Since 2020, Nexora Rent a Car has been providing premium car rental services to tourists, business travelers, and locals across Kosovo and the Balkans.',
+    aboutHeroDesc: 'Premium car rental for tourists, business travelers and locals across Kosovo and the Balkans.',
     ourStory: 'Our Story',
     fromDrenasToKosovo: 'From Drenas to All of Kosovo',
     aboutStoryP1: 'What started as a small family business with just 3 cars has grown into one of the most trusted car rental services in the region. We take pride in offering well-maintained vehicles at competitive prices with exceptional customer service.',
@@ -792,6 +792,18 @@ const translations = {
     overviewActive: 'Active',
     overviewTrial: 'On trial',
     overviewSuspended: 'Suspended',
+    heroHeadline: 'The right car for every trip, booked in minutes',
+    heroLead: 'Browse the fleet, compare prices and reserve online. No paperwork, no surprises at pick-up.',
+    howItWorks: 'How it works',
+    howItWorksTitle: 'From browsing to driving in three steps',
+    stepBrowseTitle: 'Choose your car',
+    stepBrowseDesc: 'Filter the fleet by type, fuel, gearbox and price, and compare what each car includes.',
+    stepBookTitle: 'Book online',
+    stepBookDesc: 'Pick your dates and pick-up location, add extras, and get your confirmation straight away.',
+    stepDriveTitle: 'Pick up and drive',
+    stepDriveDesc: 'Collect the car at the location you chose, or have it delivered to you.',
+    featuredTitle: 'Featured cars',
+    featuredLabel: 'Today\'s picks',
   },
   sq: {
     // ============ COMMON ============
@@ -869,7 +881,7 @@ const translations = {
 
     // ============ WHY US ============
     whyUs: 'Pse Ne',
-    whyChoose: 'PSE TË ZGJIDHNI NEXORA RENT A CAR',
+    whyChoose: 'Qiradhënie pa komplikime',
     vehiclesAvailable: 'Automjete në Dispozicion',
     happyCustomers: 'Klientë të Kënaqur',
     yearsExperience: 'Vite Përvojë',
@@ -909,11 +921,11 @@ const translations = {
 
     // ============ LUXURY SECTION ============
     luxuryCarRental: 'QIRADHËNIA E MAKINAVE LUKSOZE DRENAS',
-    luxuryDesc: 'A jeni duke kërkuar qiradhënie të makinave ekzotike ose luksoze në Drenas? Dëshironi të merrni me qira një makinë luksoze apo ndoshta ekzotike? Kontaktoni Nexora Rent a Car — Agjencia e qiradhënies së makinave ekzotike dhe luksoze në Drenas. Qoftë për biznes apo për kënaqësi.',
+    luxuryDesc: 'Ekonomike, familjare apo luksoze: zgjidhni makinën që i përshtatet udhëtimit, rezervojeni online për pak minuta dhe merreni gati për rrugë.',
 
     // ============ ABOUT PAGE ============
     aboutHeroTitle: 'Partneri Juaj i Besuar për Qiradhënie Makinash në Kosovë',
-    aboutHeroDesc: 'Që nga viti 2020, Nexora Rent a Car ka ofruar shërbime premium të qiradhënies së makinave për turistë, udhëtarë biznesi dhe vendas në të gjithë Kosovën dhe Ballkanin.',
+    aboutHeroDesc: 'Qiradhënie premium e makinave për turistë, udhëtarë biznesi dhe vendas në të gjithë Kosovën dhe Ballkanin.',
     ourStory: 'Historia Jonë',
     fromDrenasToKosovo: 'Nga Drenasi në Mbarë Kosovën',
     aboutStoryP1: 'Ajo që filloi si një biznes i vogël familjar me vetëm 3 makina, është rritur në një nga shërbimet më të besuara të qiradhënies së makinave në rajon. Ne krenohem duke ofruar automjete të mirëmbajtura me çmime konkurruese dhe shërbim të jashtëzakonshëm ndaj klientëve.',
@@ -1581,6 +1593,18 @@ const translations = {
     overviewActive: 'Aktive',
     overviewTrial: 'Në provë',
     overviewSuspended: 'Të pezulluara',
+    heroHeadline: 'Makina e duhur për çdo udhëtim, e rezervuar për pak minuta',
+    heroLead: 'Shfletoni flotën, krahasoni çmimet dhe rezervoni online. Pa letra, pa surpriza në marrje.',
+    howItWorks: 'Si funksionon',
+    howItWorksTitle: 'Nga shfletimi te vozitja në tre hapa',
+    stepBrowseTitle: 'Zgjidhni makinën',
+    stepBrowseDesc: 'Filtroni flotën sipas llojit, karburantit, marshit dhe çmimit, dhe krahasoni çfarë përfshin secila makinë.',
+    stepBookTitle: 'Rezervoni online',
+    stepBookDesc: 'Zgjidhni datat dhe vendin e marrjes, shtoni ekstra dhe merrni konfirmimin menjëherë.',
+    stepDriveTitle: 'Merreni dhe vozitni',
+    stepDriveDesc: 'Merreni makinën në vendin që zgjodhët, ose kërkoni që t\'ju sillet.',
+    featuredTitle: 'Makinat e veçuara',
+    featuredLabel: 'Zgjedhjet e sotme',
   },
 } as const;
 

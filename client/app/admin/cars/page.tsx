@@ -60,8 +60,8 @@ export default function AdminCarsPage() {
       key: 'name', label: t.brandModel,
       render: (car: Car) => (
         <div>
-          <p className="font-medium text-slate-900">{car.brand} {car.model}</p>
-          <p className="text-xs text-slate-500">{car.year} · {car.color}</p>
+          <p className="font-medium text-ink">{car.brand} {car.model}</p>
+          <p className="text-xs text-ink-muted">{car.year} · {car.color}</p>
         </div>
       ),
     },
@@ -71,7 +71,7 @@ export default function AdminCarsPage() {
     },
     {
       key: 'price_per_day', label: t.priceDay,
-      render: (car: Car) => <span className="font-semibold text-slate-900">{formatPrice(car.price_per_day)}</span>,
+      render: (car: Car) => <span className="font-semibold text-ink">{formatPrice(car.price_per_day)}</span>,
     },
     {
       key: 'status', label: t.status,
@@ -110,13 +110,13 @@ export default function AdminCarsPage() {
             placeholder={t.searchCarsPlaceholder}
             value={search}
             onChange={e => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-lg text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+            className="w-full pl-10 pr-4 py-2.5 bg-white border border-line rounded-lg text-sm text-ink placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
           />
         </div>
         <select
           value={categoryFilter}
           onChange={e => setCategoryFilter(e.target.value)}
-          className="px-4 py-2.5 bg-white border border-slate-200 rounded-lg text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20"
+          className="px-4 py-2.5 bg-white border border-line rounded-lg text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20"
         >
           <option value="">{t.allCategories}</option>
           {categories.map(c => <option key={c} value={c} className="capitalize">{c.charAt(0).toUpperCase() + c.slice(1)}</option>)}

@@ -64,12 +64,12 @@ export default function AdminMessagesPage() {
       </div>
 
       {messages.length === 0 ? (
-        <div className="bg-white rounded-xl border border-line p-12 text-center">
+        <div className="bg-card rounded-xl border border-line shadow-sm p-12 text-center">
           <Mail className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-          <p className="text-slate-500">{t.noMessagesYet}</p>
+          <p className="text-ink-muted">{t.noMessagesYet}</p>
         </div>
       ) : (
-        <div className="bg-white rounded-xl border border-line shadow-sm divide-y divide-slate-50">
+        <div className="bg-card rounded-xl border border-line shadow-sm divide-y divide-line">
           {messages.map(msg => (
             <button
               key={msg.id}
@@ -84,7 +84,7 @@ export default function AdminMessagesPage() {
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between gap-2">
-                  <p className={cn('text-sm truncate', !msg.is_read ? 'font-semibold text-slate-900' : 'font-medium text-slate-700')}>{msg.name}</p>
+                  <p className={cn('text-sm truncate', !msg.is_read ? 'font-semibold text-ink' : 'font-medium text-slate-700')}>{msg.name}</p>
                   <span className="text-xs text-slate-400 whitespace-nowrap">{formatDateTime(msg.created_at)}</span>
                 </div>
                 <p className="text-sm text-slate-600 truncate">{msg.subject || t.noSubject}</p>
@@ -99,22 +99,22 @@ export default function AdminMessagesPage() {
       {selected && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={() => setSelected(null)}>
           <div className="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-xl" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between p-6 border-b border-slate-100">
-              <h2 className="text-lg font-bold text-slate-900">{selected.subject || 'No subject'}</h2>
-              <button onClick={() => setSelected(null)} className="p-1 hover:bg-slate-100 rounded-lg"><X className="w-5 h-5 text-slate-500" /></button>
+            <div className="flex items-center justify-between p-6 border-b border-line">
+              <h2 className="text-base font-semibold text-ink">{selected.subject || 'No subject'}</h2>
+              <button onClick={() => setSelected(null)} className="p-1 hover:bg-slate-100 rounded-lg"><X className="w-5 h-5 text-ink-muted" /></button>
             </div>
             <div className="p-6 space-y-4">
               <div className="grid grid-cols-2 gap-4 text-sm">
-                <div><p className="text-slate-500">{t.from}</p><p className="font-medium">{selected.name}</p></div>
-                <div><p className="text-slate-500">{t.email}</p><p className="font-medium">{selected.email}</p></div>
-                {selected.phone && <div><p className="text-slate-500">{t.phone}</p><p className="font-medium">{selected.phone}</p></div>}
-                <div><p className="text-slate-500">{t.date}</p><p className="font-medium">{formatDateTime(selected.created_at)}</p></div>
+                <div><p className="text-ink-muted">{t.from}</p><p className="font-medium">{selected.name}</p></div>
+                <div><p className="text-ink-muted">{t.email}</p><p className="font-medium">{selected.email}</p></div>
+                {selected.phone && <div><p className="text-ink-muted">{t.phone}</p><p className="font-medium">{selected.phone}</p></div>}
+                <div><p className="text-ink-muted">{t.date}</p><p className="font-medium">{formatDateTime(selected.created_at)}</p></div>
               </div>
-              <div className="border-t border-slate-100 pt-4">
-                <p className="text-sm text-slate-500 mb-2">{t.message}</p>
+              <div className="border-t border-line pt-4">
+                <p className="text-sm text-ink-muted mb-2">{t.message}</p>
                 <p className="text-sm text-slate-700 whitespace-pre-wrap leading-relaxed">{selected.message}</p>
               </div>
-              <div className="border-t border-slate-100 pt-4 flex gap-3">
+              <div className="border-t border-line pt-4 flex gap-3">
                 <a href={`mailto:${selected.email}`} className="px-4 py-2.5 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-primary-hover">{t.replyViaEmail}</a>
                 {selected.phone && (
                   <a href={`https://wa.me/${selected.phone.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer" className="px-4 py-2.5 bg-green-500 text-white text-sm font-semibold rounded-lg hover:bg-green-600">WhatsApp</a>

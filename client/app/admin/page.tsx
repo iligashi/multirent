@@ -61,7 +61,7 @@ export default function AdminDashboard() {
         <h1 className="text-2xl font-semibold tracking-tight text-ink">{t.adminDashboardLabel}</h1>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[...Array(4)].map((_, i) => (
-            <div key={i} className="bg-white rounded-xl border border-line p-6 animate-pulse">
+            <div key={i} className="bg-card rounded-xl border border-line shadow-sm p-6 animate-pulse">
               <div className="h-4 w-24 bg-slate-100 rounded mb-2" />
               <div className="h-8 w-32 bg-slate-100 rounded" />
             </div>
@@ -83,12 +83,12 @@ export default function AdminDashboard() {
 
   const reservationColumns = [
     { key: 'reservation_no', label: '#', render: (r: Record<string, unknown>) => (
-      <span className="font-mono text-xs font-medium text-slate-900">{String(r.reservation_no)}</span>
+      <span className="font-mono text-xs font-medium text-ink">{String(r.reservation_no)}</span>
     )},
     { key: 'customer_name', label: t.customer, render: (r: Record<string, unknown>) => (
       <div>
-        <p className="font-medium text-slate-900">{String(r.customer_name || 'N/A')}</p>
-        <p className="text-xs text-slate-500">{String(r.customer_phone || '')}</p>
+        <p className="font-medium text-ink">{String(r.customer_name || 'N/A')}</p>
+        <p className="text-xs text-ink-muted">{String(r.customer_phone || '')}</p>
       </div>
     )},
     { key: 'car', label: t.car, render: (r: Record<string, unknown>) => `${r.brand} ${r.model}` },
@@ -100,7 +100,7 @@ export default function AdminDashboard() {
     )},
     { key: 'status', label: t.status, render: (r: Record<string, unknown>) => <AdminBadge status={String(r.status)} /> },
     { key: 'total_price', label: t.amount, render: (r: Record<string, unknown>) => (
-      <span className="font-semibold text-slate-900">{formatPrice(Number(r.total_price))}</span>
+      <span className="font-semibold text-ink">{formatPrice(Number(r.total_price))}</span>
     )},
   ];
 
@@ -119,8 +119,8 @@ export default function AdminDashboard() {
       {/* Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Revenue chart */}
-        <div className="lg:col-span-2 bg-white rounded-xl border border-line p-6 shadow-sm">
-          <h2 className="text-lg font-semibold text-slate-900 mb-4">{t.revenueOverview}</h2>
+        <div className="lg:col-span-2 bg-card rounded-xl border border-line p-6 shadow-sm">
+          <h2 className="text-base font-semibold text-ink mb-4">{t.revenueOverview}</h2>
           {revenueChart.length > 0 ? (
             <ResponsiveContainer width="100%" height={300}>
               <LineChart data={revenueChart}>
@@ -137,8 +137,8 @@ export default function AdminDashboard() {
         </div>
 
         {/* Status distribution */}
-        <div className="bg-white rounded-xl border border-line p-6 shadow-sm">
-          <h2 className="text-lg font-semibold text-slate-900 mb-4">{t.bookingStatus}</h2>
+        <div className="bg-card rounded-xl border border-line p-6 shadow-sm">
+          <h2 className="text-base font-semibold text-ink mb-4">{t.bookingStatus}</h2>
           {pieData.length > 0 ? (
             <ResponsiveContainer width="100%" height={300}>
               <PieChart>
@@ -159,7 +159,7 @@ export default function AdminDashboard() {
 
       {/* Recent reservations */}
       <div>
-        <h2 className="text-lg font-semibold text-slate-900 mb-4">{t.recentReservations}</h2>
+        <h2 className="text-base font-semibold text-ink mb-4">{t.recentReservations}</h2>
         <DataTable columns={reservationColumns} data={recentReservations} loading={false} emptyMessage={t.noReservationsYetAdmin} />
       </div>
     </div>

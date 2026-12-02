@@ -42,7 +42,7 @@ interface Filters {
 const noFilters: Filters = { tenantId: '', actorId: '', action: '', from: '', to: '', withRequests: false, sessionId: '' };
 
 const selectClass =
-  'rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/30';
+  'rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary';
 
 const errorMessage = (err: unknown): string => {
   if (axios.isAxiosError<{ error?: string; errors?: { field: string; message: string }[] }>(err)) {
@@ -152,7 +152,7 @@ export default function PlatformAuditPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight text-ink">{t.auditLogTitle}</h1>
-        <p className="mt-1 text-sm text-slate-500">{t.auditLogIntro}</p>
+        <p className="mt-1 text-sm text-ink-muted">{t.auditLogIntro}</p>
       </div>
 
       {mfaRequired && (
@@ -162,7 +162,7 @@ export default function PlatformAuditPage() {
         </div>
       )}
 
-      <div className="flex flex-wrap items-end gap-3 rounded-xl border border-line bg-white p-4">
+      <div className="flex flex-wrap items-end gap-3 rounded-xl border border-line bg-card shadow-sm p-4">
         <select aria-label={t.auditCompany} className={selectClass} value={filters.tenantId} onChange={(e) => update({ tenantId: e.target.value })}>
           <option value="">{t.auditAllCompanies}</option>
           {companies.map((company) => <option key={company.id} value={company.id}>{company.name}</option>)}
@@ -175,11 +175,11 @@ export default function PlatformAuditPage() {
           <option value="">{t.auditAllActions}</option>
           {options.actions.map((action) => <option key={action} value={action}>{actionLabel(action)}</option>)}
         </select>
-        <label className="flex flex-col text-xs text-slate-500">
+        <label className="flex flex-col text-xs text-ink-muted">
           {t.auditFrom}
           <input type="date" className={selectClass} value={filters.from} max={filters.to || undefined} onChange={(e) => update({ from: e.target.value })} />
         </label>
-        <label className="flex flex-col text-xs text-slate-500">
+        <label className="flex flex-col text-xs text-ink-muted">
           {t.auditTo}
           <input type="date" className={selectClass} value={filters.to} min={filters.from || undefined} onChange={(e) => update({ to: e.target.value })} />
         </label>
@@ -205,9 +205,9 @@ export default function PlatformAuditPage() {
 
       {error && <p className="rounded-lg bg-red-50 px-4 py-2 text-sm text-red-700" role="alert">{error}</p>}
 
-      <div className="overflow-x-auto rounded-xl border border-line bg-white">
+      <div className="overflow-x-auto rounded-xl border border-line bg-card shadow-sm">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-slate-100 bg-slate-50 text-xs uppercase text-slate-500">
+          <thead className="border-b border-line bg-slate-50 text-xs uppercase text-ink-muted">
             <tr>
               <th className="w-8 px-2 py-3" />
               <th className="px-4 py-3 font-medium">{t.auditWhen}</th>
@@ -223,7 +223,7 @@ export default function PlatformAuditPage() {
               const hasChanges = event.change_summary !== null && event.change_summary !== undefined;
               return (
                 <Fragment key={event.id}>
-                  <tr className="border-b border-slate-50 align-top">
+                  <tr className="border-b border-line align-top">
                     <td className="px-2 py-3">
                       {hasChanges && (
                         <button
@@ -240,15 +240,15 @@ export default function PlatformAuditPage() {
                     <td className="px-4 py-3">
                       {event.actor ? (
                         <>
-                          <p className="text-slate-900">{event.actor.name ?? event.actor.email}</p>
-                          {event.actor.name && <p className="text-xs text-slate-500">{event.actor.email}</p>}
+                          <p className="text-ink">{event.actor.name ?? event.actor.email}</p>
+                          {event.actor.name && <p className="text-xs text-ink-muted">{event.actor.email}</p>}
                         </>
                       ) : (
-                        <p className="italic text-slate-500">{t.auditSystem}</p>
+                        <p className="italic text-ink-muted">{t.auditSystem}</p>
                       )}
                     </td>
                     <td className="px-4 py-3">
-                      <p className="text-slate-900">{actionLabel(event.action)}</p>
+                      <p className="text-ink">{actionLabel(event.action)}</p>
                       <p className="font-mono text-xs text-slate-400">{event.action}</p>
                     </td>
                     <td className="px-4 py-3 text-slate-700">{event.tenant?.name ?? '—'}</td>
@@ -274,10 +274,10 @@ export default function PlatformAuditPage() {
                     </td>
                   </tr>
                   {open && (
-                    <tr className="border-b border-slate-50 bg-slate-50">
+                    <tr className="border-b border-line bg-slate-50">
                       <td />
                       <td colSpan={5} className="px-4 py-3">
-                        <p className="mb-1 text-xs font-medium uppercase text-slate-500">{t.auditChanges}</p>
+                        <p className="mb-1 text-xs font-medium uppercase text-ink-muted">{t.auditChanges}</p>
                         <pre className="overflow-x-auto whitespace-pre-wrap break-all rounded bg-white p-3 font-mono text-xs text-slate-800">
                           {JSON.stringify(event.change_summary, null, 2)}
                         </pre>
@@ -289,7 +289,7 @@ export default function PlatformAuditPage() {
             })}
             {!loading && events.length === 0 && !error && !mfaRequired && (
               <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-slate-500">{t.auditEmpty}</td>
+                <td colSpan={6} className="px-4 py-8 text-center text-ink-muted">{t.auditEmpty}</td>
               </tr>
             )}
           </tbody>
@@ -308,14 +308,14 @@ export default function PlatformAuditPage() {
             <button
               onClick={() => goTo(page - 1)}
               disabled={page <= 1 || loading}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+              className="rounded-lg border border-line bg-white px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
             >
               {t.auditPrevious}
             </button>
             <button
               onClick={() => goTo(page + 1)}
               disabled={page >= pagination.pages || loading}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+              className="rounded-lg border border-line bg-white px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
             >
               {t.auditNext}
             </button>

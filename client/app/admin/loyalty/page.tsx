@@ -80,13 +80,13 @@ function TierBadge({ tier }: { tier: Tier }) {
 
 function StatCard({ icon: Icon, label, value, color }: { icon: React.ElementType; label: string; value: string | number; color: string }) {
   return (
-    <div className="bg-white rounded-xl border border-line p-5 flex items-center gap-4">
+    <div className="bg-card rounded-xl border border-line shadow-sm p-5 flex items-center gap-4">
       <div className={cn('w-11 h-11 rounded-lg flex items-center justify-center', color)}>
         <Icon className="w-5 h-5 text-white" />
       </div>
       <div>
-        <p className="text-sm text-slate-500">{label}</p>
-        <p className="text-xl font-bold text-slate-900">{value.toLocaleString()}</p>
+        <p className="text-sm text-ink-muted">{label}</p>
+        <p className="text-lg font-semibold tracking-tight text-ink">{value.toLocaleString()}</p>
       </div>
     </div>
   );
@@ -362,8 +362,8 @@ export default function AdminLoyaltyPage() {
       label: t.name,
       render: (a: LoyaltyAccount) => (
         <div>
-          <p className="font-medium text-slate-900">{a.first_name} {a.last_name}</p>
-          <p className="text-xs text-slate-500">{a.email}</p>
+          <p className="font-medium text-ink">{a.first_name} {a.last_name}</p>
+          <p className="text-xs text-ink-muted">{a.email}</p>
         </div>
       ),
     },
@@ -376,7 +376,7 @@ export default function AdminLoyaltyPage() {
     {
       key: 'points_balance',
       label: t.pointsBalance,
-      render: (a: LoyaltyAccount) => <span className="font-semibold text-slate-900">{a.points_balance.toLocaleString()}</span>,
+      render: (a: LoyaltyAccount) => <span className="font-semibold text-ink">{a.points_balance.toLocaleString()}</span>,
     },
     {
       key: 'lifetime_points',
@@ -422,7 +422,7 @@ export default function AdminLoyaltyPage() {
       </div>
 
       {/* Tabs */}
-      <div className="border-b border-slate-200">
+      <div className="border-b border-line">
         <nav className="flex gap-6">
           {([['members', t.members], ['rewards', t.rewardsLabel], ['settings', t.settings]] as [Tab, string][]).map(([key, label]) => (
             <button
@@ -430,7 +430,7 @@ export default function AdminLoyaltyPage() {
               onClick={() => setTab(key)}
               className={cn(
                 'pb-3 text-sm font-medium border-b-2 transition-colors',
-                tab === key ? 'border-primary text-primary' : 'border-transparent text-slate-500 hover:text-slate-700',
+                tab === key ? 'border-primary text-primary' : 'border-transparent text-ink-muted hover:text-slate-700',
               )}
             >
               {label}
@@ -448,7 +448,7 @@ export default function AdminLoyaltyPage() {
               <select
                 value={tierFilter}
                 onChange={e => { setTierFilter(e.target.value as Tier | ''); setAccountsPage(1); }}
-                className="appearance-none pl-4 pr-9 py-2.5 bg-white border border-slate-200 rounded-lg text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                className="appearance-none pl-4 pr-9 py-2.5 bg-white border border-line rounded-lg text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
               >
                 <option value="">{t.all}</option>
                 {TIER_OPTIONS.map(t => (
@@ -470,21 +470,21 @@ export default function AdminLoyaltyPage() {
           {/* Pagination */}
           {totalPages > 1 && (
             <div className="flex items-center justify-between">
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-ink-muted">
                 Showing {((accountsPage - 1) * LIMIT) + 1}–{Math.min(accountsPage * LIMIT, accountsTotal)} of {accountsTotal}
               </p>
               <div className="flex gap-1">
                 <button
                   disabled={accountsPage <= 1}
                   onClick={() => setAccountsPage(p => p - 1)}
-                  className="px-3 py-1.5 rounded-lg text-sm font-medium border border-slate-200 disabled:opacity-40 hover:bg-slate-50 transition-colors"
+                  className="px-3 py-1.5 rounded-lg text-sm font-medium border border-line disabled:opacity-40 hover:bg-slate-50 transition-colors"
                 >
                   {t.previous}
                 </button>
                 <button
                   disabled={accountsPage >= totalPages}
                   onClick={() => setAccountsPage(p => p + 1)}
-                  className="px-3 py-1.5 rounded-lg text-sm font-medium border border-slate-200 disabled:opacity-40 hover:bg-slate-50 transition-colors"
+                  className="px-3 py-1.5 rounded-lg text-sm font-medium border border-line disabled:opacity-40 hover:bg-slate-50 transition-colors"
                 >
                   {t.next}
                 </button>
@@ -509,7 +509,7 @@ export default function AdminLoyaltyPage() {
           {loadingRewards ? (
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
               {[...Array(3)].map((_, i) => (
-                <div key={i} className="bg-white rounded-xl border border-line p-5 animate-pulse space-y-3">
+                <div key={i} className="bg-card rounded-xl border border-line shadow-sm p-5 animate-pulse space-y-3">
                   <div className="h-5 bg-slate-100 rounded w-2/3" />
                   <div className="h-4 bg-slate-100 rounded w-full" />
                   <div className="h-4 bg-slate-100 rounded w-1/2" />
@@ -517,18 +517,18 @@ export default function AdminLoyaltyPage() {
               ))}
             </div>
           ) : rewards.length === 0 ? (
-            <div className="bg-white rounded-xl border border-line p-12 text-center">
+            <div className="bg-card rounded-xl border border-line shadow-sm p-12 text-center">
               <Gift className="w-10 h-10 text-slate-300 mx-auto mb-3" />
               <p className="text-slate-400 text-sm">{t.noDataAvailable}</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
               {rewards.map(reward => (
-                <div key={reward.id} className="bg-white rounded-xl border border-line p-5 flex flex-col gap-3 shadow-sm">
+                <div key={reward.id} className="bg-card rounded-xl border border-line p-5 flex flex-col gap-3 shadow-sm">
                   <div className="flex items-start justify-between">
                     <div>
-                      <h3 className="font-semibold text-slate-900">{reward.name}</h3>
-                      <p className="text-sm text-slate-500 mt-0.5">{reward.description}</p>
+                      <h3 className="font-semibold text-ink">{reward.name}</h3>
+                      <p className="text-sm text-ink-muted mt-0.5">{reward.description}</p>
                     </div>
                     <div className="flex items-center gap-1 shrink-0 ml-3">
                       <button onClick={() => openRewardForm(reward)} className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors">
@@ -548,8 +548,8 @@ export default function AdminLoyaltyPage() {
                   </div>
 
                   {/* Active toggle */}
-                  <div className="flex items-center justify-between pt-2 border-t border-slate-100">
-                    <span className="text-xs text-slate-500">{t.active}</span>
+                  <div className="flex items-center justify-between pt-2 border-t border-line">
+                    <span className="text-xs text-ink-muted">{t.active}</span>
                     <button
                       onClick={() => toggleRewardActive(reward)}
                       className={cn(
@@ -574,14 +574,14 @@ export default function AdminLoyaltyPage() {
       {tab === 'settings' && (
         <div className="max-w-2xl space-y-6">
           {loadingConfig ? (
-            <div className="bg-white rounded-xl border border-line p-6 animate-pulse space-y-4">
+            <div className="bg-card rounded-xl border border-line shadow-sm p-6 animate-pulse space-y-4">
               {[...Array(4)].map((_, i) => <div key={i} className="h-5 bg-slate-100 rounded w-1/2" />)}
             </div>
           ) : config ? (
             <>
-              <div className="bg-white rounded-xl border border-line p-6 space-y-5">
-                <h2 className="font-semibold text-slate-900 text-lg">Earning Rules</h2>
-                <div className="flex items-center justify-between py-3 border-b border-slate-50">
+              <div className="bg-card rounded-xl border border-line shadow-sm p-6 space-y-5">
+                <h2 className="font-semibold text-ink text-lg">Earning Rules</h2>
+                <div className="flex items-center justify-between py-3 border-b border-line">
                   <div>
                     <p className="text-sm font-medium text-slate-700">{t.pointsPerEuro}</p>
                     <p className="text-xs text-slate-400">Points earned for every 1 EUR spent</p>
@@ -590,14 +590,14 @@ export default function AdminLoyaltyPage() {
                 </div>
               </div>
 
-              <div className="bg-white rounded-xl border border-line p-6 space-y-5">
-                <h2 className="font-semibold text-slate-900 text-lg">{t.tierThresholds}</h2>
-                <p className="text-sm text-slate-500">Lifetime points required to reach each tier</p>
+              <div className="bg-card rounded-xl border border-line shadow-sm p-6 space-y-5">
+                <h2 className="font-semibold text-ink text-lg">{t.tierThresholds}</h2>
+                <p className="text-sm text-ink-muted">Lifetime points required to reach each tier</p>
                 <div className="space-y-3">
                   {TIER_OPTIONS.map(tier => {
                     const threshold = config.tier_thresholds?.[tier] ?? '—';
                     return (
-                      <div key={tier} className="flex items-center justify-between py-3 border-b border-slate-50 last:border-0">
+                      <div key={tier} className="flex items-center justify-between py-3 border-b border-line last:border-0">
                         <TierBadge tier={tier} />
                         <span className="text-sm font-semibold text-slate-700">{typeof threshold === 'number' ? threshold.toLocaleString() : threshold} pts</span>
                       </div>
@@ -607,7 +607,7 @@ export default function AdminLoyaltyPage() {
               </div>
             </>
           ) : (
-            <div className="bg-white rounded-xl border border-line p-12 text-center">
+            <div className="bg-card rounded-xl border border-line shadow-sm p-12 text-center">
               <p className="text-slate-400 text-sm">Unable to load configuration</p>
             </div>
           )}
@@ -622,12 +622,12 @@ export default function AdminLoyaltyPage() {
             onClick={e => e.stopPropagation()}
           >
             {/* Panel header */}
-            <div className="sticky top-0 bg-white border-b border-slate-100 px-6 py-4 flex items-center justify-between z-10">
-              <h2 className="text-lg font-bold text-slate-900">
+            <div className="sticky top-0 bg-white border-b border-line px-6 py-4 flex items-center justify-between z-10">
+              <h2 className="text-base font-semibold text-ink">
                 {selectedAccount.first_name} {selectedAccount.last_name}
               </h2>
               <button onClick={() => setSelectedAccount(null)} className="p-1.5 hover:bg-slate-100 rounded-lg transition-colors">
-                <X className="w-5 h-5 text-slate-500" />
+                <X className="w-5 h-5 text-ink-muted" />
               </button>
             </div>
 
@@ -635,48 +635,48 @@ export default function AdminLoyaltyPage() {
               {/* Account info */}
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
-                  <p className="text-slate-500">{t.email}</p>
-                  <p className="font-medium text-slate-900">{selectedAccount.email}</p>
+                  <p className="text-ink-muted">{t.email}</p>
+                  <p className="font-medium text-ink">{selectedAccount.email}</p>
                 </div>
                 <div>
-                  <p className="text-slate-500">Tier</p>
+                  <p className="text-ink-muted">Tier</p>
                   <div className="mt-1"><TierBadge tier={selectedAccount.tier} /></div>
                 </div>
                 <div>
-                  <p className="text-slate-500">{t.pointsBalance}</p>
+                  <p className="text-ink-muted">{t.pointsBalance}</p>
                   <p className="text-xl font-bold text-primary">{selectedAccount.points_balance.toLocaleString()}</p>
                 </div>
                 <div>
-                  <p className="text-slate-500">{t.lifetimePoints}</p>
-                  <p className="text-xl font-bold text-slate-900">{selectedAccount.lifetime_points.toLocaleString()}</p>
+                  <p className="text-ink-muted">{t.lifetimePoints}</p>
+                  <p className="text-lg font-semibold tracking-tight text-ink">{selectedAccount.lifetime_points.toLocaleString()}</p>
                 </div>
                 <div>
-                  <p className="text-slate-500">{t.memberSince}</p>
+                  <p className="text-ink-muted">{t.memberSince}</p>
                   <p className="font-medium">{formatDate(selectedAccount.created_at)}</p>
                 </div>
               </div>
 
               {/* Adjust Points */}
-              <div className="border-t border-slate-100 pt-5">
-                <h3 className="font-semibold text-slate-900 mb-3">{t.adjustPoints}</h3>
+              <div className="border-t border-line pt-5">
+                <h3 className="font-semibold text-ink mb-3">{t.adjustPoints}</h3>
                 <div className="space-y-3">
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-medium text-slate-500 mb-1">{t.amount}</label>
+                      <label className="block text-xs font-medium text-ink-muted mb-1">{t.amount}</label>
                       <input
                         type="number"
                         value={adjustForm.points}
                         onChange={e => setAdjustForm(f => ({ ...f, points: e.target.value }))}
                         placeholder="e.g. 500 or -100"
-                        className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                        className="w-full px-3 py-2 border border-line rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-slate-500 mb-1">{t.type}</label>
+                      <label className="block text-xs font-medium text-ink-muted mb-1">{t.type}</label>
                       <select
                         value={adjustForm.type}
                         onChange={e => setAdjustForm(f => ({ ...f, type: e.target.value as 'bonus' | 'adjust' | 'expire' }))}
-                        className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                        className="w-full px-3 py-2 border border-line rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                       >
                         <option value="bonus">{t.bonus}</option>
                         <option value="adjust">{t.adjust}</option>
@@ -685,13 +685,13 @@ export default function AdminLoyaltyPage() {
                     </div>
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-slate-500 mb-1">{t.description}</label>
+                    <label className="block text-xs font-medium text-ink-muted mb-1">{t.description}</label>
                     <input
                       type="text"
                       value={adjustForm.description}
                       onChange={e => setAdjustForm(f => ({ ...f, description: e.target.value }))}
                       placeholder="Reason for adjustment..."
-                      className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                      className="w-full px-3 py-2 border border-line rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                     />
                   </div>
                   <button
@@ -705,8 +705,8 @@ export default function AdminLoyaltyPage() {
               </div>
 
               {/* Redeem Reward */}
-              <div className="border-t border-slate-100 pt-5">
-                <h3 className="font-semibold text-slate-900 mb-3 flex items-center gap-2"><Gift className="w-4 h-4 text-primary" /> {t.redeemReward}</h3>
+              <div className="border-t border-line pt-5">
+                <h3 className="font-semibold text-ink mb-3 flex items-center gap-2"><Gift className="w-4 h-4 text-primary" /> {t.redeemReward}</h3>
                 {rewards.filter(r => r.is_active).length === 0 ? (
                   <p className="text-sm text-slate-400">{t.noDataAvailable}</p>
                 ) : (
@@ -714,7 +714,7 @@ export default function AdminLoyaltyPage() {
                     <select
                       value={selectedRewardId}
                       onChange={e => setSelectedRewardId(e.target.value)}
-                      className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                      className="w-full px-3 py-2 border border-line rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                     >
                       <option value="">{t.selectReward}</option>
                       {rewards.filter(r => r.is_active).map(r => (
@@ -728,8 +728,8 @@ export default function AdminLoyaltyPage() {
                       if (!r) return null;
                       return (
                         <div className="bg-slate-50 rounded-lg p-3 text-sm">
-                          <p className="font-medium text-slate-900">{r.name}</p>
-                          <p className="text-slate-500">{r.description}</p>
+                          <p className="font-medium text-ink">{r.name}</p>
+                          <p className="text-ink-muted">{r.description}</p>
                           <p className="mt-1 text-xs text-slate-400">{REWARD_TYPE_LABELS[r.type]}: {r.value} &middot; Cost: <span className="font-bold text-primary">{r.points_cost} pts</span></p>
                         </div>
                       );
@@ -746,8 +746,8 @@ export default function AdminLoyaltyPage() {
               </div>
 
               {/* Transaction History */}
-              <div className="border-t border-slate-100 pt-5">
-                <h3 className="font-semibold text-slate-900 mb-3">Transaction History</h3>
+              <div className="border-t border-line pt-5">
+                <h3 className="font-semibold text-ink mb-3">Transaction History</h3>
                 {transactions.length === 0 ? (
                   <p className="text-sm text-slate-400">{t.noDataAvailable}</p>
                 ) : (
@@ -755,8 +755,8 @@ export default function AdminLoyaltyPage() {
                     {transactions.map(tx => (
                       <div key={tx.id} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg text-sm">
                         <div>
-                          <p className="font-medium text-slate-900">{tx.description}</p>
-                          <p className="text-xs text-slate-500">{formatDate(tx.created_at)} &middot; <span className="capitalize">{tx.type}</span></p>
+                          <p className="font-medium text-ink">{tx.description}</p>
+                          <p className="text-xs text-ink-muted">{formatDate(tx.created_at)} &middot; <span className="capitalize">{tx.type}</span></p>
                         </div>
                         <span className={cn('font-bold', tx.points >= 0 ? 'text-green-600' : 'text-red-500')}>
                           {tx.points >= 0 ? '+' : ''}{tx.points.toLocaleString()}
@@ -775,40 +775,40 @@ export default function AdminLoyaltyPage() {
       {rewardModal && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={() => { setRewardModal(false); setEditingReward(null); }}>
           <div className="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-xl" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between p-6 border-b border-slate-100">
-              <h2 className="text-lg font-bold text-slate-900">{editingReward ? t.edit + ' Reward' : t.newReward}</h2>
+            <div className="flex items-center justify-between p-6 border-b border-line">
+              <h2 className="text-base font-semibold text-ink">{editingReward ? t.edit + ' Reward' : t.newReward}</h2>
               <button onClick={() => { setRewardModal(false); setEditingReward(null); }} className="p-1 hover:bg-slate-100 rounded-lg transition-colors">
-                <X className="w-5 h-5 text-slate-500" />
+                <X className="w-5 h-5 text-ink-muted" />
               </button>
             </div>
             <div className="p-6 space-y-4">
               <div>
-                <label className="block text-xs font-medium text-slate-500 mb-1">{t.name}</label>
+                <label className="block text-xs font-medium text-ink-muted mb-1">{t.name}</label>
                 <input
                   type="text"
                   value={rewardForm.name}
                   onChange={e => setRewardForm(f => ({ ...f, name: e.target.value }))}
-                  className="w-full px-3 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                  className="w-full px-3 py-2.5 border border-line rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                   placeholder="Reward name"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-500 mb-1">{t.description}</label>
+                <label className="block text-xs font-medium text-ink-muted mb-1">{t.description}</label>
                 <textarea
                   value={rewardForm.description}
                   onChange={e => setRewardForm(f => ({ ...f, description: e.target.value }))}
                   rows={2}
-                  className="w-full px-3 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary resize-none"
+                  className="w-full px-3 py-2.5 border border-line rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary resize-none"
                   placeholder="Describe the reward"
                 />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1">{t.type}</label>
+                  <label className="block text-xs font-medium text-ink-muted mb-1">{t.type}</label>
                   <select
                     value={rewardForm.type}
                     onChange={e => setRewardForm(f => ({ ...f, type: e.target.value }))}
-                    className="w-full px-3 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                    className="w-full px-3 py-2.5 border border-line rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                   >
                     {Object.entries(REWARD_TYPE_LABELS).map(([val, label]) => (
                       <option key={val} value={val}>{label}</option>
@@ -816,33 +816,33 @@ export default function AdminLoyaltyPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1">Value</label>
+                  <label className="block text-xs font-medium text-ink-muted mb-1">Value</label>
                   <input
                     type="number"
                     value={rewardForm.value}
                     onChange={e => setRewardForm(f => ({ ...f, value: e.target.value }))}
-                    className="w-full px-3 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                    className="w-full px-3 py-2.5 border border-line rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                     placeholder="e.g. 10"
                   />
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1">{t.pointsCost}</label>
+                  <label className="block text-xs font-medium text-ink-muted mb-1">{t.pointsCost}</label>
                   <input
                     type="number"
                     value={rewardForm.points_cost}
                     onChange={e => setRewardForm(f => ({ ...f, points_cost: e.target.value }))}
-                    className="w-full px-3 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                    className="w-full px-3 py-2.5 border border-line rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                     placeholder="e.g. 500"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1">{t.minimumTier}</label>
+                  <label className="block text-xs font-medium text-ink-muted mb-1">{t.minimumTier}</label>
                   <select
                     value={rewardForm.min_tier}
                     onChange={e => setRewardForm(f => ({ ...f, min_tier: e.target.value as Tier }))}
-                    className="w-full px-3 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                    className="w-full px-3 py-2.5 border border-line rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                   >
                     {TIER_OPTIONS.map(t => (
                       <option key={t} value={t}>{t.charAt(0).toUpperCase() + t.slice(1)}</option>
@@ -869,7 +869,7 @@ export default function AdminLoyaltyPage() {
               <div className="flex gap-3 pt-2">
                 <button
                   onClick={() => { setRewardModal(false); setEditingReward(null); }}
-                  className="flex-1 py-2.5 border border-slate-200 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-50 transition-colors"
+                  className="flex-1 py-2.5 border border-line text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-50 transition-colors"
                 >
                   {t.cancel}
                 </button>

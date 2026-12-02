@@ -115,18 +115,18 @@ export default function ReservationCalendarPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center gap-4">
           <Link href="/admin/reservations" className="p-2 hover:bg-slate-100 rounded-lg">
-            <ArrowLeft className="w-5 h-5 text-slate-500" />
+            <ArrowLeft className="w-5 h-5 text-ink-muted" />
           </Link>
           <h1 className="text-2xl font-semibold tracking-tight text-ink">{t.reservationCalendar}</h1>
         </div>
         <div className="flex items-center gap-3">
           <div className="flex gap-1 bg-slate-100 p-1 rounded-lg">
-            <button onClick={() => setView('week')} className={`px-3 py-1.5 text-sm rounded-md font-medium ${view === 'week' ? 'bg-white shadow-sm text-slate-900' : 'text-slate-500'}`}>{t.week}</button>
-            <button onClick={() => setView('month')} className={`px-3 py-1.5 text-sm rounded-md font-medium ${view === 'month' ? 'bg-white shadow-sm text-slate-900' : 'text-slate-500'}`}>{t.month}</button>
+            <button onClick={() => setView('week')} className={`px-3 py-1.5 text-sm rounded-md font-medium ${view === 'week' ? 'bg-white shadow-sm text-ink' : 'text-ink-muted'}`}>{t.week}</button>
+            <button onClick={() => setView('month')} className={`px-3 py-1.5 text-sm rounded-md font-medium ${view === 'month' ? 'bg-white shadow-sm text-ink' : 'text-ink-muted'}`}>{t.month}</button>
           </div>
           <div className="flex items-center gap-2">
             <button onClick={() => navigate(-1)} className="p-2 hover:bg-slate-100 rounded-lg"><ChevronLeft className="w-4 h-4 text-slate-600" /></button>
-            <span className="text-sm font-medium text-slate-900 min-w-[140px] text-center">
+            <span className="text-sm font-medium text-ink min-w-[140px] text-center">
               {currentDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
             </span>
             <button onClick={() => navigate(1)} className="p-2 hover:bg-slate-100 rounded-lg"><ChevronRight className="w-4 h-4 text-slate-600" /></button>
@@ -145,17 +145,17 @@ export default function ReservationCalendarPage() {
       </div>
 
       {/* Calendar grid */}
-      <div className="bg-white rounded-xl border border-line shadow-sm overflow-x-auto">
+      <div className="bg-card rounded-xl border border-line shadow-sm overflow-x-auto">
         <table className="w-full min-w-[800px]">
           <thead>
-            <tr className="border-b border-slate-100">
-              <th className="sticky left-0 bg-white z-10 px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase w-[180px] border-r border-slate-100">
+            <tr className="border-b border-line">
+              <th className="sticky left-0 bg-white z-10 px-4 py-3 text-left text-xs font-semibold text-ink-muted uppercase w-[180px] border-r border-line">
                 {t.car}
               </th>
               {days.map(day => (
                 <th key={day.toISOString()} className={cn(
                   'px-1 py-3 text-center text-xs font-medium min-w-[40px]',
-                  day.toDateString() === today.toDateString() ? 'bg-primary/5 text-primary' : 'text-slate-500'
+                  day.toDateString() === today.toDateString() ? 'bg-primary/5 text-primary' : 'text-ink-muted'
                 )}>
                   <div>{day.toLocaleDateString('en-US', { weekday: 'short' }).charAt(0)}</div>
                   <div className="font-semibold">{day.getDate()}</div>
@@ -165,8 +165,8 @@ export default function ReservationCalendarPage() {
           </thead>
           <tbody>
             {calendar.filter(c => c.reservations?.some(r => r.id)).map(car => (
-              <tr key={car.car_id} className="border-b border-slate-50">
-                <td className="sticky left-0 bg-white z-10 px-4 py-3 text-sm font-medium text-slate-900 border-r border-slate-100 whitespace-nowrap">
+              <tr key={car.car_id} className="border-b border-line">
+                <td className="sticky left-0 bg-white z-10 px-4 py-3 text-sm font-medium text-ink border-r border-line whitespace-nowrap">
                   {car.car_name}
                 </td>
                 {days.map(day => {

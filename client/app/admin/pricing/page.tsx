@@ -279,7 +279,7 @@ export default function AdminPricingPage() {
         <h1 className="text-2xl font-semibold tracking-tight text-ink">{t.dynamicPricing}</h1>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {[...Array(3)].map((_, i) => (
-            <div key={i} className="bg-white rounded-xl border border-line p-6 animate-pulse">
+            <div key={i} className="bg-card rounded-xl border border-line shadow-sm p-6 animate-pulse">
               <div className="h-4 w-24 bg-slate-100 rounded mb-2" />
               <div className="h-8 w-32 bg-slate-100 rounded" />
             </div>
@@ -315,16 +315,16 @@ export default function AdminPricingPage() {
 
       {/* ---- Demand overview card ---- */}
       {demand && (
-        <div className="bg-white rounded-xl border border-line p-6">
+        <div className="bg-card rounded-xl border border-line shadow-sm p-6">
           <div className="flex items-center gap-2 mb-4">
-            <Activity className="w-5 h-5 text-slate-500" />
-            <h2 className="text-lg font-semibold text-slate-900 ">{t.demandOverview}</h2>
+            <Activity className="w-5 h-5 text-ink-muted" />
+            <h2 className="text-base font-semibold text-ink ">{t.demandOverview}</h2>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
             {/* demand bar */}
             <div className="sm:col-span-1">
-              <p className="text-sm text-slate-500 mb-1">{t.currentDemand}</p>
-              <p className="text-2xl font-bold text-slate-900 mb-2">{demand.demand_percent}%</p>
+              <p className="text-sm text-ink-muted mb-1">{t.currentDemand}</p>
+              <p className="text-2xl font-bold text-ink mb-2">{demand.demand_percent}%</p>
               <div className="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
                 <div
                   className={cn('h-full rounded-full transition-all', demandStyle.bar)}
@@ -334,13 +334,13 @@ export default function AdminPricingPage() {
             </div>
             {/* active reservations */}
             <div>
-              <p className="text-sm text-slate-500 mb-1">{t.activeReservations}</p>
-              <p className="text-2xl font-bold text-slate-900">{demand.active_reservations}</p>
+              <p className="text-sm text-ink-muted mb-1">{t.activeReservations}</p>
+              <p className="text-2xl font-bold text-ink">{demand.active_reservations}</p>
             </div>
             {/* total cars */}
             <div>
-              <p className="text-sm text-slate-500 mb-1">{t.totalCarsCount}</p>
-              <p className="text-2xl font-bold text-slate-900">{demand.total_cars}</p>
+              <p className="text-sm text-ink-muted mb-1">{t.totalCarsCount}</p>
+              <p className="text-2xl font-bold text-ink">{demand.total_cars}</p>
             </div>
           </div>
         </div>
@@ -349,15 +349,15 @@ export default function AdminPricingPage() {
       {/* ---- Pricing Rules ---- */}
       <div>
         <div className="flex items-center gap-2 mb-4">
-          <TrendingUp className="w-5 h-5 text-slate-500" />
-          <h2 className="text-lg font-semibold text-slate-900 ">{t.pricingRules}</h2>
+          <TrendingUp className="w-5 h-5 text-ink-muted" />
+          <h2 className="text-base font-semibold text-ink ">{t.pricingRules}</h2>
           <span className="text-sm text-slate-400">({rules.length})</span>
         </div>
 
         {rules.length === 0 ? (
-          <div className="bg-white rounded-xl border border-line p-12 text-center">
+          <div className="bg-card rounded-xl border border-line shadow-sm p-12 text-center">
             <Gauge className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-            <p className="text-slate-500 mb-4">{t.noPricingRules}</p>
+            <p className="text-ink-muted mb-4">{t.noPricingRules}</p>
             <button
               onClick={openCreate}
               className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-white text-sm font-medium rounded-lg hover:bg-primary-hover transition-colors"
@@ -371,7 +371,7 @@ export default function AdminPricingPage() {
               <div
                 key={rule.id}
                 className={cn(
-                  'bg-white rounded-xl border border-line p-5 transition-opacity',
+                  'bg-card rounded-xl border border-line shadow-sm p-5 transition-opacity',
                   !rule.is_active && 'opacity-60',
                 )}
               >
@@ -379,12 +379,12 @@ export default function AdminPricingPage() {
                 <div className="flex items-start justify-between gap-3 mb-3">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap mb-1">
-                      <h3 className="font-semibold text-slate-900 truncate">{rule.name}</h3>
+                      <h3 className="font-semibold text-ink truncate">{rule.name}</h3>
                       <span className={cn('px-2 py-0.5 rounded-full text-xs font-medium', TYPE_COLORS[rule.type])}>
                         {RULE_TYPES.find((t) => t.value === rule.type)?.label ?? rule.type}
                       </span>
                     </div>
-                    <p className="text-sm text-slate-500">
+                    <p className="text-sm text-ink-muted">
                       {t.priority}: {rule.priority}
                       {rule.car_id ? ` · Car #${rule.car_id}` : ''}
                       {rule.category ? ` · ${rule.category}` : ''}
@@ -401,7 +401,7 @@ export default function AdminPricingPage() {
                       {Object.entries(rule.conditions).map(([key, val]) => (
                         <span
                           key={key}
-                          className="inline-flex items-center px-2 py-0.5 bg-slate-50 border border-slate-100 rounded text-xs text-slate-600"
+                          className="inline-flex items-center px-2 py-0.5 bg-slate-50 border border-line rounded text-xs text-slate-600"
                         >
                           {key}: {String(val)}
                         </span>
@@ -419,7 +419,7 @@ export default function AdminPricingPage() {
                 )}
 
                 {/* actions row */}
-                <div className="flex items-center justify-between pt-3 border-t border-slate-50">
+                <div className="flex items-center justify-between pt-3 border-t border-line">
                   {/* active toggle */}
                   <button
                     onClick={() => toggleActive(rule)}
@@ -467,10 +467,10 @@ export default function AdminPricingPage() {
       </div>
 
       {/* ---- Price Calculator ---- */}
-      <div className="bg-white rounded-xl border border-line p-6">
+      <div className="bg-card rounded-xl border border-line shadow-sm p-6">
         <div className="flex items-center gap-2 mb-4">
-          <Calculator className="w-5 h-5 text-slate-500" />
-          <h2 className="text-lg font-semibold text-slate-900 ">{t.priceCalculator}</h2>
+          <Calculator className="w-5 h-5 text-ink-muted" />
+          <h2 className="text-base font-semibold text-ink ">{t.priceCalculator}</h2>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 mb-4">
@@ -481,7 +481,7 @@ export default function AdminPricingPage() {
               <select
                 value={calcCarId}
                 onChange={(e) => setCalcCarId(e.target.value)}
-                className="w-full appearance-none bg-white border border-slate-200 rounded-lg px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary pr-8"
+                className="w-full appearance-none bg-white border border-line rounded-lg px-3 py-2.5 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary pr-8"
               >
                 <option value="">{t.selectCarLabel}</option>
                 {cars.map((c) => (
@@ -501,7 +501,7 @@ export default function AdminPricingPage() {
               type="date"
               value={calcPickup}
               onChange={(e) => setCalcPickup(e.target.value)}
-              className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+              className="w-full bg-white border border-line rounded-lg px-3 py-2.5 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
             />
           </div>
 
@@ -512,7 +512,7 @@ export default function AdminPricingPage() {
               type="date"
               value={calcDropoff}
               onChange={(e) => setCalcDropoff(e.target.value)}
-              className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+              className="w-full bg-white border border-line rounded-lg px-3 py-2.5 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
             />
           </div>
 
@@ -540,31 +540,31 @@ export default function AdminPricingPage() {
         )}
 
         {calcResult && (
-          <div className="border border-slate-100 rounded-lg overflow-hidden">
-            <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-slate-100 bg-slate-50">
+          <div className="border border-line rounded-lg overflow-hidden">
+            <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-line bg-slate-50">
               <div className="p-4 text-center">
                 <p className="text-xs text-slate-400 uppercase mb-1">{t.dailyRate}</p>
-                <p className="text-lg font-bold text-slate-900">&euro;{calcResult.daily_rate.toFixed(2)}</p>
+                <p className="text-base font-semibold text-ink">&euro;{calcResult.daily_rate.toFixed(2)}</p>
               </div>
               <div className="p-4 text-center">
                 <p className="text-xs text-slate-400 uppercase mb-1">{t.seasonalMultiplier}</p>
-                <p className="text-lg font-bold text-slate-900">{calcResult.seasonal_multiplier}x</p>
+                <p className="text-base font-semibold text-ink">{calcResult.seasonal_multiplier}x</p>
               </div>
               <div className="p-4 text-center">
                 <p className="text-xs text-slate-400 uppercase mb-1">{t.dynamicMultiplier}</p>
-                <p className="text-lg font-bold text-slate-900">{calcResult.dynamic_multiplier}x</p>
+                <p className="text-base font-semibold text-ink">{calcResult.dynamic_multiplier}x</p>
               </div>
               <div className="p-4 text-center">
                 <p className="text-xs text-slate-400 uppercase mb-1">{t.finalDailyRate}</p>
                 <p className="text-lg font-bold text-primary">&euro;{calcResult.final_daily_rate.toFixed(2)}</p>
               </div>
             </div>
-            <div className="p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-slate-100">
+            <div className="p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-line">
               <div className="flex items-center gap-4 text-sm text-slate-600">
                 <span>{calcResult.total_days} day{calcResult.total_days !== 1 ? 's' : ''}</span>
                 <span>{t.demand}: {calcResult.demand_percent}%</span>
               </div>
-              <p className="text-xl font-bold text-slate-900">
+              <p className="text-lg font-semibold tracking-tight text-ink">
                 {t.total}: <span className="text-primary">&euro;{calcResult.total_price.toFixed(2)}</span>
               </p>
             </div>
@@ -595,8 +595,8 @@ export default function AdminPricingPage() {
           <div className="absolute inset-0 bg-black/50" onClick={() => setModalOpen(false)} />
           <div className="relative bg-white rounded-xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
             {/* header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
-              <h3 className="text-lg font-semibold text-slate-900 ">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-line">
+              <h3 className="text-base font-semibold text-ink ">
                 {editingRule ? 'Edit Rule' : 'New Pricing Rule'}
               </h3>
               <button onClick={() => setModalOpen(false)} className="p-1 text-slate-400 hover:text-slate-600">
@@ -614,7 +614,7 @@ export default function AdminPricingPage() {
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                   placeholder="e.g. High-Demand Surge"
-                  className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                  className="w-full bg-white border border-line rounded-lg px-3 py-2.5 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 />
               </div>
 
@@ -626,7 +626,7 @@ export default function AdminPricingPage() {
                     <select
                       value={form.type}
                       onChange={(e) => setForm({ ...form, type: e.target.value as RuleType })}
-                      className="w-full appearance-none bg-white border border-slate-200 rounded-lg px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary pr-8"
+                      className="w-full appearance-none bg-white border border-line rounded-lg px-3 py-2.5 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary pr-8"
                     >
                       {RULE_TYPES.map((t) => (
                         <option key={t.value} value={t.value}>
@@ -645,7 +645,7 @@ export default function AdminPricingPage() {
                     min="0.01"
                     value={form.multiplier}
                     onChange={(e) => setForm({ ...form, multiplier: parseFloat(e.target.value) || 1 })}
-                    className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                    className="w-full bg-white border border-line rounded-lg px-3 py-2.5 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                   />
                 </div>
               </div>
@@ -658,7 +658,7 @@ export default function AdminPricingPage() {
                     type="number"
                     value={form.priority}
                     onChange={(e) => setForm({ ...form, priority: parseInt(e.target.value, 10) || 0 })}
-                    className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                    className="w-full bg-white border border-line rounded-lg px-3 py-2.5 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                   />
                 </div>
                 <div className="flex items-end pb-1">
@@ -693,7 +693,7 @@ export default function AdminPricingPage() {
                       onChange={(e) =>
                         setForm({ ...form, car_id: e.target.value ? Number(e.target.value) : null })
                       }
-                      className="w-full appearance-none bg-white border border-slate-200 rounded-lg px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary pr-8"
+                      className="w-full appearance-none bg-white border border-line rounded-lg px-3 py-2.5 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary pr-8"
                     >
                       <option value="">All cars</option>
                       {cars.map((c) => (
@@ -712,7 +712,7 @@ export default function AdminPricingPage() {
                     value={form.category ?? ''}
                     onChange={(e) => setForm({ ...form, category: e.target.value || null })}
                     placeholder="e.g. SUV"
-                    className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                    className="w-full bg-white border border-line rounded-lg px-3 py-2.5 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                   />
                 </div>
               </div>
@@ -725,7 +725,7 @@ export default function AdminPricingPage() {
                     type="date"
                     value={form.start_date ?? ''}
                     onChange={(e) => setForm({ ...form, start_date: e.target.value || null })}
-                    className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                    className="w-full bg-white border border-line rounded-lg px-3 py-2.5 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                   />
                 </div>
                 <div>
@@ -734,7 +734,7 @@ export default function AdminPricingPage() {
                     type="date"
                     value={form.end_date ?? ''}
                     onChange={(e) => setForm({ ...form, end_date: e.target.value || null })}
-                    className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                    className="w-full bg-white border border-line rounded-lg px-3 py-2.5 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                   />
                 </div>
               </div>
@@ -753,8 +753,8 @@ export default function AdminPricingPage() {
                   }}
                   placeholder='{"min_demand_percent": 70}'
                   className={cn(
-                    'w-full bg-white border rounded-lg px-3 py-2.5 text-sm text-slate-900 font-mono focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary',
-                    conditionsError ? 'border-red-400' : 'border-slate-200',
+                    'w-full bg-white border rounded-lg px-3 py-2.5 text-sm text-ink font-mono focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary',
+                    conditionsError ? 'border-red-400' : 'border-line',
                   )}
                 />
                 {conditionsError && <p className="mt-1 text-xs text-red-500">{conditionsError}</p>}
@@ -762,7 +762,7 @@ export default function AdminPricingPage() {
             </div>
 
             {/* footer */}
-            <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-slate-100">
+            <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-line">
               <button
                 onClick={() => setModalOpen(false)}
                 className="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 rounded-lg hover:bg-slate-200 transition-colors"
@@ -791,8 +791,8 @@ export default function AdminPricingPage() {
             <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-4">
               <AlertTriangle className="w-6 h-6 text-red-600" />
             </div>
-            <h3 className="text-lg font-semibold text-slate-900 mb-2">{t.delete}</h3>
-            <p className="text-sm text-slate-500 mb-6">
+            <h3 className="text-base font-semibold text-ink mb-2">{t.delete}</h3>
+            <p className="text-sm text-ink-muted mb-6">
               Are you sure you want to delete <strong>{deleteTarget.name}</strong>? This action cannot be undone.
             </p>
             <div className="flex items-center justify-center gap-3">

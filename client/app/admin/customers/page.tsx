@@ -80,8 +80,8 @@ export default function AdminCustomersPage() {
       key: 'name', label: t.name,
       render: (c: Customer) => (
         <div>
-          <p className="font-medium text-slate-900">{c.first_name} {c.last_name}</p>
-          <p className="text-xs text-slate-500">{c.email}</p>
+          <p className="font-medium text-ink">{c.first_name} {c.last_name}</p>
+          <p className="text-xs text-ink-muted">{c.email}</p>
         </div>
       ),
     },
@@ -101,10 +101,10 @@ export default function AdminCustomersPage() {
       </div>
     ) : <span className="text-sm">—</span> },
     { key: 'total_bookings', label: t.bookings, render: (c: Customer) => <span className="font-semibold">{c.total_bookings}</span> },
-    { key: 'total_spent', label: t.totalSpent, render: (c: Customer) => <span className="font-semibold text-slate-900">{formatPrice(Number(c.total_spent))}</span> },
+    { key: 'total_spent', label: t.totalSpent, render: (c: Customer) => <span className="font-semibold text-ink">{formatPrice(Number(c.total_spent))}</span> },
     {
       key: 'last_booking', label: t.lastBooking,
-      render: (c: Customer) => <span className="text-sm text-slate-500">{c.last_booking ? formatDate(c.last_booking) : '—'}</span>,
+      render: (c: Customer) => <span className="text-sm text-ink-muted">{c.last_booking ? formatDate(c.last_booking) : '—'}</span>,
     },
     {
       key: 'actions', label: '',
@@ -127,7 +127,7 @@ export default function AdminCustomersPage() {
           placeholder={t.searchCustomersPlaceholder}
           value={search}
           onChange={e => setSearch(e.target.value)}
-          className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-lg text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+          className="w-full pl-10 pr-4 py-2.5 bg-white border border-line rounded-lg text-sm text-ink placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
         />
       </div>
 
@@ -142,15 +142,15 @@ export default function AdminCustomersPage() {
       {selected && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={() => setSelected(null)}>
           <div className="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-xl" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between p-6 border-b border-slate-100">
-              <h2 className="text-lg font-bold text-slate-900">{selected.first_name} {selected.last_name}</h2>
-              <button onClick={() => setSelected(null)} className="p-1 hover:bg-slate-100 rounded-lg"><X className="w-5 h-5 text-slate-500" /></button>
+            <div className="flex items-center justify-between p-6 border-b border-line">
+              <h2 className="text-base font-semibold text-ink">{selected.first_name} {selected.last_name}</h2>
+              <button onClick={() => setSelected(null)} className="p-1 hover:bg-slate-100 rounded-lg"><X className="w-5 h-5 text-ink-muted" /></button>
             </div>
             <div className="p-6 space-y-4">
               <div className="grid grid-cols-2 gap-4 text-sm">
-                <div><p className="text-slate-500">{t.email}</p><p className="font-medium">{selected.email}</p></div>
+                <div><p className="text-ink-muted">{t.email}</p><p className="font-medium">{selected.email}</p></div>
                 <div>
-                  <p className="text-slate-500">{t.phone}</p>
+                  <p className="text-ink-muted">{t.phone}</p>
                   {selected.phone ? (
                     <div className="flex items-center gap-2">
                       <p className="font-medium">{selected.phone}</p>
@@ -169,18 +169,18 @@ export default function AdminCustomersPage() {
                     <p className="font-medium">—</p>
                   )}
                 </div>
-                <div><p className="text-slate-500">{t.memberSince}</p><p className="font-medium">{formatDate(selected.created_at)}</p></div>
-                <div><p className="text-slate-500">{t.totalSpent}</p><p className="font-medium text-primary">{formatPrice(Number(selected.total_spent))}</p></div>
+                <div><p className="text-ink-muted">{t.memberSince}</p><p className="font-medium">{formatDate(selected.created_at)}</p></div>
+                <div><p className="text-ink-muted">{t.totalSpent}</p><p className="font-medium text-primary">{formatPrice(Number(selected.total_spent))}</p></div>
               </div>
-              <div className="border-t border-slate-100 pt-4">
-                <h3 className="font-semibold text-slate-900 mb-3">{t.rentalHistory}</h3>
+              <div className="border-t border-line pt-4">
+                <h3 className="font-semibold text-ink mb-3">{t.rentalHistory}</h3>
                 {selected.reservations?.length > 0 ? (
                   <div className="space-y-2">
                     {selected.reservations.map(r => (
                       <div key={r.id} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg text-sm">
                         <div>
                           <p className="font-medium">{r.brand} {r.model}</p>
-                          <p className="text-xs text-slate-500">{formatDate(r.pickup_date)} — {formatDate(r.dropoff_date)}</p>
+                          <p className="text-xs text-ink-muted">{formatDate(r.pickup_date)} — {formatDate(r.dropoff_date)}</p>
                         </div>
                         <div className="text-right">
                           <p className="font-semibold">{formatPrice(r.total_price)}</p>

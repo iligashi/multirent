@@ -116,20 +116,20 @@ export default function CarForm({ car, onSubmit, loading }: CarFormProps) {
     onSubmit(form);
   };
 
-  const inputClass = 'w-full px-4 py-2.5 bg-white border border-slate-200 rounded-lg text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary';
+  const inputClass = 'w-full px-4 py-2.5 bg-white border border-line rounded-lg text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary';
   const labelClass = 'block text-sm font-medium text-slate-700 mb-1.5';
 
   return (
-    <form onSubmit={handleSubmit} className="bg-white rounded-xl border border-line shadow-sm">
+    <form onSubmit={handleSubmit} className="bg-card rounded-xl border border-line shadow-sm">
       {/* Tabs */}
-      <div className="border-b border-slate-100 px-6">
+      <div className="border-b border-line px-6">
         <div className="flex gap-6">
           {tabs.map((tab, i) => (
             <button
               key={tab}
               type="button"
               onClick={() => setActiveTab(i)}
-              className={`py-4 text-sm font-medium border-b-2 transition-colors ${activeTab === i ? 'border-primary text-primary' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
+              className={`py-4 text-sm font-medium border-b-2 transition-colors ${activeTab === i ? 'border-primary text-primary' : 'border-transparent text-ink-muted hover:text-slate-700'}`}
             >
               {tab}
             </button>
@@ -264,7 +264,7 @@ export default function CarForm({ car, onSubmit, loading }: CarFormProps) {
                 {images.length > 0 ? (
                   <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                     {images.map(img => (
-                      <div key={img.id} className="relative group rounded-lg overflow-hidden border border-slate-200">
+                      <div key={img.id} className="relative group rounded-lg overflow-hidden border border-line">
                         <div className="aspect-[4/3] bg-slate-100">
                           <img
                             src={img.url.startsWith('http') ? img.url : `${process.env.NEXT_PUBLIC_API_URL?.replace('/api/v1', '') || ''}${img.url}`}
@@ -301,7 +301,7 @@ export default function CarForm({ car, onSubmit, loading }: CarFormProps) {
                     ))}
                   </div>
                 ) : (
-                  <div className="text-center py-8 text-slate-400 border-2 border-dashed border-slate-200 rounded-lg">
+                  <div className="text-center py-8 text-slate-400 border-2 border-dashed border-line rounded-lg">
                     <ImageIcon className="w-10 h-10 mx-auto mb-2 text-slate-300" />
                     <p className="text-sm">{t.noImagesYet}</p>
                   </div>
@@ -314,10 +314,10 @@ export default function CarForm({ car, onSubmit, loading }: CarFormProps) {
         {/* Features tab */}
         {activeTab === 3 && (
           <div>
-            <p className="text-sm text-slate-500 mb-4">{t.selectFeatures}</p>
+            <p className="text-sm text-ink-muted mb-4">{t.selectFeatures}</p>
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
               {commonFeatures.map(feature => (
-                <label key={feature} className={`flex items-center gap-3 px-4 py-3 rounded-lg border cursor-pointer transition-colors ${form.features.includes(feature) ? 'bg-primary/5 border-primary text-primary' : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300'}`}>
+                <label key={feature} className={`flex items-center gap-3 px-4 py-3 rounded-lg border cursor-pointer transition-colors ${form.features.includes(feature) ? 'bg-primary/5 border-primary text-primary' : 'bg-white border-line text-slate-700 hover:border-slate-300'}`}>
                   <input
                     type="checkbox"
                     checked={form.features.includes(feature)}
@@ -333,7 +333,7 @@ export default function CarForm({ car, onSubmit, loading }: CarFormProps) {
       </div>
 
       {/* Submit */}
-      <div className="px-6 py-4 border-t border-slate-100 flex justify-end gap-3">
+      <div className="px-6 py-4 border-t border-line flex justify-end gap-3">
         <a href="/admin/cars" className="px-5 py-2.5 text-sm font-medium text-slate-600 hover:text-slate-800 transition-colors">{t.cancel}</a>
         <button
           type="submit"

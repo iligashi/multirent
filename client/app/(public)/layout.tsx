@@ -3,13 +3,13 @@ import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import { ToastContainer } from '@/components/ui/Toast';
 import BrandStyle from '@/components/layout/BrandStyle';
+import { storefrontBrand } from '@/lib/brand';
 
-// The storefront is its company's brand, not MultiRent's.
+// The storefront's own title: absolute, so the root's "| MultiRent" template is not added twice.
 export const metadata: Metadata = {
-  // absolute: the root's "| MultiRent" template never reaches a storefront.
-  title: { absolute: 'Nexora Rent a Car | Premium Car Rental in Kosovo', template: '%s | Nexora Rent a Car' },
-  description: 'Premium car rental service in Drenas, Kosovo. Browse luxury, SUV, and economy vehicles. Book online with instant confirmation.',
-  keywords: 'rent a car, Drenas, Kosovo, car rental, luxury cars, SUV rental, Nexora',
+  title: { absolute: `${storefrontBrand.name} | Car rental in Kosovo`, template: `%s | ${storefrontBrand.name}` },
+  description: 'Car rental in Kosovo: economy, family, SUV and luxury cars. Book online with instant confirmation.',
+  keywords: 'rent a car, Drenas, Kosovo, car rental, SUV rental, luxury cars',
 };
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {

@@ -38,14 +38,14 @@ export default function RegisterPage() {
     setForm(prev => ({ ...prev, [key]: e.target.value }));
 
   return (
-    <div className="pt-24 pb-16 px-6 min-h-screen flex items-center justify-center">
+    <div className="pt-28 pb-16 px-6 min-h-screen flex items-center justify-center">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <h1 className="font-outfit font-bold text-3xl text-white mb-2">{t.createAccount}</h1>
+          <h1 className="font-semibold tracking-tight text-3xl text-text-primary mb-2">{t.createAccount}</h1>
           <p className="text-text-secondary">{t.registerSubtitle}</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="bg-bg-secondary border border-border rounded-xl p-6 space-y-4">
+        <form onSubmit={handleSubmit} className="bg-white border border-border rounded-2xl shadow-sm p-6 space-y-4">
           {error && <p className="text-error text-sm bg-error/10 px-4 py-2 rounded">{error}</p>}
           <div className="grid grid-cols-2 gap-4">
             <Input label={t.firstName} icon={User} value={form.first_name} onChange={set('first_name')} placeholder="John" />

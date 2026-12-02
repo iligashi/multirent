@@ -1,5 +1,6 @@
 'use client';
 
+import { storefrontBrand } from '@/lib/brand';
 import { useEffect, useState, Suspense } from 'react';
 import axios from 'axios';
 import { useSearchParams, useRouter } from 'next/navigation';
@@ -140,7 +141,7 @@ function ReserveContent() {
   // Confirmation screen
   if (store.step === 6) {
     return (
-      <div className="pt-24 pb-16 px-6 min-h-screen flex items-center justify-center">
+      <div className="pt-28 pb-16 px-6 min-h-screen flex items-center justify-center">
         <motion.div
           initial={{ scale: 0.8, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
@@ -149,15 +150,15 @@ function ReserveContent() {
           <div className="w-20 h-20 bg-success/20 rounded-full flex items-center justify-center mx-auto mb-6">
             <Check className="w-10 h-10 text-success" />
           </div>
-          <h1 className="font-outfit font-bold text-3xl text-white mb-2">{t.reservationConfirmed}</h1>
+          <h1 className="font-semibold tracking-tight text-3xl text-text-primary mb-2">{t.reservationConfirmed}</h1>
           <p className="text-text-secondary mb-6">{t.reservationNumberIs}</p>
-          <p className="font-outfit font-bold text-2xl text-accent mb-8">{confirmationNo}</p>
+          <p className="font-semibold tracking-tight text-2xl text-accent mb-8">{confirmationNo}</p>
           <p className="text-text-muted text-sm mb-8">
             {t.contactSoon}
           </p>
           <div className="flex gap-4 justify-center">
             <Button onClick={() => { store.reset(); router.push('/'); }}>{t.backToHome}</Button>
-            <a href={`https://wa.me/38344123456?text=Hi, my reservation number is ${confirmationNo}`} target="_blank" rel="noopener noreferrer">
+            <a href={`${storefrontBrand.whatsappHref}?text=${encodeURIComponent(`Hi, my reservation number is ${confirmationNo}`)}`} target="_blank" rel="noopener noreferrer">
               <Button variant="outline">{t.whatsappUs}</Button>
             </a>
           </div>
@@ -167,9 +168,9 @@ function ReserveContent() {
   }
 
   return (
-    <div className="pt-24 pb-16 px-6">
+    <div className="pt-28 pb-16 px-6">
       <div className="max-w-3xl mx-auto">
-        <h1 className="font-outfit font-bold text-3xl text-white text-center mb-2">{t.reserveYourCar}</h1>
+        <h1 className="font-semibold tracking-tight text-3xl text-text-primary text-center mb-2">{t.reserveYourCar}</h1>
         <p className="text-text-secondary text-center mb-8">{t.completeSteps}</p>
 
         <StepIndicator current={store.step} steps={steps} />
@@ -185,8 +186,8 @@ function ReserveContent() {
           >
             {/* Step 1: Dates & Location */}
             {store.step === 1 && (
-              <div className="bg-bg-secondary border border-border rounded-xl p-6 space-y-6">
-                <h2 className="font-outfit font-semibold text-white text-xl">{t.selectDatesLocation}</h2>
+              <div className="bg-white border border-border rounded-2xl shadow-sm p-6 space-y-6">
+                <h2 className="font-semibold text-text-primary text-xl">{t.selectDatesLocation}</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <label className="text-text-muted text-xs font-medium mb-1.5 flex items-center gap-1">
@@ -195,7 +196,7 @@ function ReserveContent() {
                     <select
                       value={store.pickupLocation}
                       onChange={e => store.setDates({ pickupLocation: e.target.value })}
-                      className="w-full bg-surface border border-border rounded px-3 py-2.5 text-white text-sm focus:outline-none focus:border-accent/50"
+                      className="w-full bg-white border border-border rounded-lg px-3 py-2.5 text-text-primary text-sm focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
                     >
                       <option value="">{t.selectLocation}</option>
                       {locations.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}
@@ -208,7 +209,7 @@ function ReserveContent() {
                     <select
                       value={store.dropoffLocation}
                       onChange={e => store.setDates({ dropoffLocation: e.target.value })}
-                      className="w-full bg-surface border border-border rounded px-3 py-2.5 text-white text-sm focus:outline-none focus:border-accent/50"
+                      className="w-full bg-white border border-border rounded-lg px-3 py-2.5 text-text-primary text-sm focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
                     >
                       <option value="">{t.selectLocation}</option>
                       {locations.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}
@@ -222,7 +223,7 @@ function ReserveContent() {
                       type="date"
                       value={store.pickupDate}
                       onChange={e => store.setDates({ pickupDate: e.target.value })}
-                      className="w-full bg-surface border border-border rounded px-3 py-2.5 text-white text-sm focus:outline-none focus:border-accent/50"
+                      className="w-full bg-white border border-border rounded-lg px-3 py-2.5 text-text-primary text-sm focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
                     />
                   </div>
                   <div>
@@ -233,7 +234,7 @@ function ReserveContent() {
                       type="date"
                       value={store.dropoffDate}
                       onChange={e => store.setDates({ dropoffDate: e.target.value })}
-                      className="w-full bg-surface border border-border rounded px-3 py-2.5 text-white text-sm focus:outline-none focus:border-accent/50"
+                      className="w-full bg-white border border-border rounded-lg px-3 py-2.5 text-text-primary text-sm focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
                     />
                   </div>
                   <div>
@@ -244,7 +245,7 @@ function ReserveContent() {
                       type="time"
                       value={store.pickupTime}
                       onChange={e => store.setDates({ pickupTime: e.target.value })}
-                      className="w-full bg-surface border border-border rounded px-3 py-2.5 text-white text-sm focus:outline-none focus:border-accent/50"
+                      className="w-full bg-white border border-border rounded-lg px-3 py-2.5 text-text-primary text-sm focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
                     />
                   </div>
                   <div>
@@ -255,7 +256,7 @@ function ReserveContent() {
                       type="time"
                       value={store.dropoffTime}
                       onChange={e => store.setDates({ dropoffTime: e.target.value })}
-                      className="w-full bg-surface border border-border rounded px-3 py-2.5 text-white text-sm focus:outline-none focus:border-accent/50"
+                      className="w-full bg-white border border-border rounded-lg px-3 py-2.5 text-text-primary text-sm focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
                     />
                   </div>
                 </div>
@@ -265,7 +266,7 @@ function ReserveContent() {
             {/* Step 2: Choose Car */}
             {store.step === 2 && (
               <div className="space-y-6">
-                <h2 className="font-outfit font-semibold text-white text-xl">{t.chooseYourCar}</h2>
+                <h2 className="font-semibold text-text-primary text-xl">{t.chooseYourCar}</h2>
                 {loading ? (
                   <div className="flex items-center justify-center py-20">
                     <Loader2 className="w-8 h-8 text-accent animate-spin" />
@@ -291,7 +292,7 @@ function ReserveContent() {
             {/* Step 3: Extras */}
             {store.step === 3 && (
               <div className="space-y-6">
-                <h2 className="font-outfit font-semibold text-white text-xl">{t.selectExtras}</h2>
+                <h2 className="font-semibold text-text-primary text-xl">{t.selectExtras}</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {extras.map(ext => {
                     const isSelected = store.selectedExtras.some(e => e.extra_id === ext.id);
@@ -304,7 +305,7 @@ function ReserveContent() {
                         }`}
                       >
                         <div className="flex items-center justify-between mb-2">
-                          <h4 className="font-semibold text-white">{ext.name}</h4>
+                          <h4 className="font-semibold text-text-primary">{ext.name}</h4>
                           <span className="text-accent font-bold">{formatPrice(Number(ext.price_per_day))}/day</span>
                         </div>
                         <p className="text-text-secondary text-sm">{ext.description}</p>
@@ -322,11 +323,11 @@ function ReserveContent() {
 
             {/* Step 4: Personal Details */}
             {store.step === 4 && (
-              <div className="bg-bg-secondary border border-border rounded-xl p-6 space-y-6">
-                <h2 className="font-outfit font-semibold text-white text-xl">{t.yourDetailsStep}</h2>
+              <div className="bg-white border border-border rounded-2xl shadow-sm p-6 space-y-6">
+                <h2 className="font-semibold text-text-primary text-xl">{t.yourDetailsStep}</h2>
                 {user ? (
                   <div className="p-4 bg-bg-tertiary rounded-lg">
-                    <p className="text-white font-medium">{user.first_name} {user.last_name}</p>
+                    <p className="text-text-primary font-medium">{user.first_name} {user.last_name}</p>
                     <p className="text-text-secondary text-sm">{user.email}</p>
                     {user.phone && <p className="text-text-secondary text-sm">{user.phone}</p>}
                     <p className="text-success text-xs mt-2">{t.loggedInDetails}</p>
@@ -379,7 +380,7 @@ function ReserveContent() {
                     onChange={e => store.setGuest({ notes: e.target.value })}
                     rows={3}
                     placeholder={t.specialRequests}
-                    className="w-full bg-surface border border-border rounded px-3 py-2.5 text-white text-sm focus:outline-none focus:border-accent/50 resize-none"
+                    className="w-full bg-white border border-border rounded-lg px-3 py-2.5 text-text-primary text-sm focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 resize-none"
                   />
                 </div>
               </div>
@@ -387,13 +388,13 @@ function ReserveContent() {
 
             {/* Step 5: Review */}
             {store.step === 5 && (
-              <div className="bg-bg-secondary border border-border rounded-xl p-6 space-y-6">
-                <h2 className="font-outfit font-semibold text-white text-xl">{t.reviewReservation}</h2>
+              <div className="bg-white border border-border rounded-2xl shadow-sm p-6 space-y-6">
+                <h2 className="font-semibold text-text-primary text-xl">{t.reviewReservation}</h2>
 
                 {selectedCar && (
                   <div className="flex gap-4 p-4 bg-bg-tertiary rounded-lg">
                     <div className="flex-1">
-                      <p className="font-outfit font-bold text-white text-lg">{selectedCar.brand} {selectedCar.model}</p>
+                      <p className="font-semibold tracking-tight text-text-primary text-lg">{selectedCar.brand} {selectedCar.model}</p>
                       <p className="text-text-muted text-sm">{selectedCar.year} &middot; {selectedCar.category}</p>
                     </div>
                   </div>
@@ -402,34 +403,34 @@ function ReserveContent() {
                 <div className="space-y-3">
                   <div className="flex justify-between text-sm">
                     <span className="text-text-secondary">{t.pickup}</span>
-                    <span className="text-white">{store.pickupDate} {t.at} {store.pickupTime}</span>
+                    <span className="text-text-primary">{store.pickupDate} {t.at} {store.pickupTime}</span>
                   </div>
                   <div className="flex justify-between text-sm">
                     <span className="text-text-secondary">{t.returnLabel}</span>
-                    <span className="text-white">{store.dropoffDate} {t.at} {store.dropoffTime}</span>
+                    <span className="text-text-primary">{store.dropoffDate} {t.at} {store.dropoffTime}</span>
                   </div>
                   <div className="flex justify-between text-sm">
                     <span className="text-text-secondary">{t.duration}</span>
-                    <span className="text-white">{totalDays} {totalDays !== 1 ? t.days : t.day}</span>
+                    <span className="text-text-primary">{totalDays} {totalDays !== 1 ? t.days : t.day}</span>
                   </div>
                   <hr className="border-border" />
                   <div className="flex justify-between text-sm">
                     <span className="text-text-secondary">{t.dailyRate}</span>
-                    <span className="text-white">{selectedCar ? formatPrice(Number(selectedCar.price_per_day)) : '-'}</span>
+                    <span className="text-text-primary">{selectedCar ? formatPrice(Number(selectedCar.price_per_day)) : '-'}</span>
                   </div>
                   <div className="flex justify-between text-sm">
                     <span className="text-text-secondary">{t.baseDays} ({totalDays} {t.days})</span>
-                    <span className="text-white">{formatPrice(basePrice)}</span>
+                    <span className="text-text-primary">{formatPrice(basePrice)}</span>
                   </div>
                   {store.selectedExtras.length > 0 && (
                     <div className="flex justify-between text-sm">
                       <span className="text-text-secondary">{t.extras}</span>
-                      <span className="text-white">{formatPrice(extrasPrice)}</span>
+                      <span className="text-text-primary">{formatPrice(extrasPrice)}</span>
                     </div>
                   )}
                   <hr className="border-border" />
                   <div className="flex justify-between text-lg font-bold">
-                    <span className="text-white">{t.total}</span>
+                    <span className="text-text-primary">{t.total}</span>
                     <span className="text-accent">{formatPrice(totalPrice)}</span>
                   </div>
                 </div>

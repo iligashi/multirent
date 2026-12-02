@@ -80,7 +80,7 @@ export default function AdminSettingsPage() {
     }
   };
 
-  const inputClass = 'w-full px-4 py-2.5 bg-white border border-slate-200 rounded-lg text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary';
+  const inputClass = 'w-full px-4 py-2.5 bg-white border border-line rounded-lg text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary';
   const labelClass = 'block text-sm font-medium text-slate-700 mb-1.5';
 
   if (loading) {
@@ -108,8 +108,8 @@ export default function AdminSettingsPage() {
       </div>
 
       {/* Company Info */}
-      <div className="bg-white rounded-xl border border-line shadow-sm p-6">
-        <h2 className="text-lg font-semibold text-slate-900 mb-5">{t.companyInfo}</h2>
+      <div className="bg-card rounded-xl border border-line shadow-sm p-6">
+        <h2 className="text-base font-semibold text-ink mb-5">{t.companyInfo}</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div>
             <label className={labelClass}>{t.companyName}</label>
@@ -139,8 +139,8 @@ export default function AdminSettingsPage() {
       </div>
 
       {/* Working Hours */}
-      <div className="bg-white rounded-xl border border-line shadow-sm p-6">
-        <h2 className="text-lg font-semibold text-slate-900 mb-5">{t.workingHoursTitle}</h2>
+      <div className="bg-card rounded-xl border border-line shadow-sm p-6">
+        <h2 className="text-base font-semibold text-ink mb-5">{t.workingHoursTitle}</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div>
             <label className={labelClass}>{t.weekdays}</label>
@@ -154,8 +154,8 @@ export default function AdminSettingsPage() {
       </div>
 
       {/* Social Links */}
-      <div className="bg-white rounded-xl border border-line shadow-sm p-6">
-        <h2 className="text-lg font-semibold text-slate-900 mb-5">{t.socialMedia}</h2>
+      <div className="bg-card rounded-xl border border-line shadow-sm p-6">
+        <h2 className="text-base font-semibold text-ink mb-5">{t.socialMedia}</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           <div>
             <label className={labelClass}>{t.facebookUrl}</label>

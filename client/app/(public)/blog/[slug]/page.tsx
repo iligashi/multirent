@@ -51,7 +51,7 @@ export default function BlogDetailPage() {
   if (error || !post) {
     return (
       <div className="min-h-screen pt-32 pb-20 flex flex-col items-center justify-center">
-        <h1 className="text-3xl font-outfit font-bold mb-4">{t.postNotFound}</h1>
+        <h1 className="text-3xl font-semibold tracking-tight mb-4">{t.postNotFound}</h1>
         <p className="text-text-secondary mb-6">{t.articleNotExist}</p>
         <Link href="/blog" className="text-accent hover:underline">{t.backToBlog}</Link>
       </div>
@@ -65,7 +65,7 @@ export default function BlogDetailPage() {
         animate={{ opacity: 1, y: 0 }}
         className="max-w-3xl mx-auto px-4"
       >
-        <Link href="/blog" className="inline-flex items-center gap-2 text-text-secondary hover:text-white transition-colors mb-8">
+        <Link href="/blog" className="inline-flex items-center gap-2 text-text-secondary hover:text-text-primary transition-colors mb-8">
           <ArrowLeft className="w-4 h-4" /> {t.backToBlog}
         </Link>
 
@@ -75,7 +75,7 @@ export default function BlogDetailPage() {
           </div>
         )}
 
-        <h1 className="text-4xl md:text-5xl font-outfit font-bold mb-6 leading-tight">{post.title}</h1>
+        <h1 className="text-4xl md:text-5xl font-semibold tracking-tight mb-6 leading-tight">{post.title}</h1>
 
         <div className="flex items-center gap-6 text-text-secondary text-sm mb-10 pb-10 border-b border-border">
           <div className="flex items-center gap-2">
@@ -89,7 +89,7 @@ export default function BlogDetailPage() {
         </div>
 
         <div
-          className="prose prose-invert prose-lg max-w-none prose-p:text-text-secondary prose-p:leading-relaxed prose-a:text-accent prose-headings:text-white prose-strong:text-white prose-img:rounded-xl"
+          className="prose prose-invert prose-lg max-w-none prose-p:text-text-secondary prose-p:leading-relaxed prose-a:text-accent prose-headings:text-text-primary prose-strong:text-text-primary prose-img:rounded-xl"
           dangerouslySetInnerHTML={{ __html: post.content }}
         />
       </motion.article>

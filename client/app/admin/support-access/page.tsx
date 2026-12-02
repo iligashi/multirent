@@ -50,9 +50,9 @@ export default function SupportAccessPage() {
 
       {error && <p className="rounded-lg bg-red-50 px-4 py-2 text-sm text-red-700">{error}</p>}
 
-      <div className="overflow-x-auto rounded-xl border border-line bg-white">
+      <div className="overflow-x-auto rounded-xl border border-line bg-card shadow-sm">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-slate-100 bg-slate-50 text-xs uppercase text-slate-500">
+          <thead className="border-b border-line bg-slate-50 text-xs uppercase text-ink-muted">
             <tr>
               <th className="px-4 py-3 font-medium">{t.supportWho}</th>
               <th className="px-4 py-3 font-medium">{t.reasonLabel}</th>
@@ -61,27 +61,27 @@ export default function SupportAccessPage() {
               <th className="px-4 py-3 font-medium text-right">{t.supportRequests}</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-line">
             {loading && (
-              <tr><td colSpan={5} className="px-4 py-6 text-center text-slate-500">{t.loading}</td></tr>
+              <tr><td colSpan={5} className="px-4 py-6 text-center text-ink-muted">{t.loading}</td></tr>
             )}
             {!loading && !error && sessions.length === 0 && (
-              <tr><td colSpan={5} className="px-4 py-6 text-center text-slate-500">{t.supportAccessEmpty}</td></tr>
+              <tr><td colSpan={5} className="px-4 py-6 text-center text-ink-muted">{t.supportAccessEmpty}</td></tr>
             )}
             {sessions.map((session) => (
               <tr key={session.id} className="align-top">
                 <td className="px-4 py-3">
-                  <p className="font-medium text-slate-900">{session.actor_name ?? '—'}</p>
-                  <p className="text-xs text-slate-500">{session.actor_email ?? '—'}</p>
+                  <p className="font-medium text-ink">{session.actor_name ?? '—'}</p>
+                  <p className="text-xs text-ink-muted">{session.actor_email ?? '—'}</p>
                 </td>
                 <td className="px-4 py-3 text-slate-700">
                   <p>{session.reason}</p>
-                  {session.ticket_ref && <p className="text-xs text-slate-500">{session.ticket_ref}</p>}
+                  {session.ticket_ref && <p className="text-xs text-ink-muted">{session.ticket_ref}</p>}
                 </td>
                 <td className="px-4 py-3 text-slate-700">{session.mode === 'write' ? t.supportModeWrite : t.supportModeRead}</td>
                 <td className="px-4 py-3 text-slate-700">
                   <p>{formatDateTime(session.started_at)}</p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-ink-muted">
                     {isOpen(session) ? t.supportOpen : `${t.supportEnded} ${formatDateTime(session.ended_at ?? session.expires_at)}`}
                   </p>
                 </td>
@@ -96,7 +96,7 @@ export default function SupportAccessPage() {
         <div className="flex justify-center">
           <button
             onClick={() => { setLoading(true); setPage((p) => p + 1); }}
-            className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            className="rounded-lg border border-line bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
           >
             {t.loadMore}
           </button>

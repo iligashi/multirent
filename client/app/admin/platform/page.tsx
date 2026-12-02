@@ -60,8 +60,8 @@ function Dialog({ title, onClose, children }: { title: string; onClose: () => vo
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={title}>
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
       <div className="relative w-full max-w-lg rounded-xl bg-white shadow-xl">
-        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-          <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
+        <div className="flex items-center justify-between border-b border-line px-5 py-4">
+          <h2 className="text-base font-semibold text-ink">{title}</h2>
           <button onClick={onClose} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Close">
             <X className="h-5 w-5" />
           </button>
@@ -189,9 +189,9 @@ export default function PlatformCompaniesPage() {
             </select>
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-line bg-white">
+          <div className="overflow-x-auto rounded-xl border border-line bg-card shadow-sm">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-100 bg-slate-50 text-xs uppercase text-slate-500">
+              <thead className="border-b border-line bg-slate-50 text-xs uppercase text-ink-muted">
                 <tr>
                   <th className="px-4 py-3 font-medium">{t.companyLabel}</th>
                   <th className="px-4 py-3 font-medium">{t.status}</th>
@@ -200,22 +200,22 @@ export default function PlatformCompaniesPage() {
                   <th className="px-4 py-3 font-medium text-right">{t.actions}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line">
                 {loading && (
                   <tr>
-                    <td colSpan={5} className="px-4 py-6 text-center text-slate-500">{t.loading}</td>
+                    <td colSpan={5} className="px-4 py-6 text-center text-ink-muted">{t.loading}</td>
                   </tr>
                 )}
                 {!loading && shown.length === 0 && !loadError && !mfaRequired && (
                   <tr>
-                    <td colSpan={5} className="px-4 py-6 text-center text-slate-500">{t.noCompanies}</td>
+                    <td colSpan={5} className="px-4 py-6 text-center text-ink-muted">{t.noCompanies}</td>
                   </tr>
                 )}
                 {shown.map((company) => (
                   <tr key={company.id} className="align-top">
                     <td className="px-4 py-3">
-                      <p className="font-medium text-slate-900">{company.name}</p>
-                      <p className="text-xs text-slate-500">{company.slug} · {formatDate(company.created_at)}</p>
+                      <p className="font-medium text-ink">{company.name}</p>
+                      <p className="text-xs text-ink-muted">{company.slug} · {formatDate(company.created_at)}</p>
                     </td>
                     <td className="px-4 py-3"><AdminBadge status={company.status} /></td>
                     <td className="px-4 py-3 text-slate-700">
@@ -242,7 +242,7 @@ export default function PlatformCompaniesPage() {
                           </button>
                         )}
                         {can('platform.tenants.invite_owner') && company.status !== 'closed' && (
-                          <button onClick={() => setInviting(company)} className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
+                          <button onClick={() => setInviting(company)} className="rounded-lg border border-line px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
                             {t.inviteOwner}
                           </button>
                         )}
@@ -255,7 +255,7 @@ export default function PlatformCompaniesPage() {
                               className={
                                 name === 'close' || name === 'suspend'
                                   ? 'rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50'
-                                  : 'rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50'
+                                  : 'rounded-lg border border-line px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50'
                               }
                             >
                               {transitionLabel[name]}
@@ -368,7 +368,7 @@ function CreateCompanyDialog({ onClose, onCreated }: { onClose: () => void; onCr
               setSlugEdited(true);
             }}
           />
-          <span className="block text-xs text-slate-500">{t.companySlugHint.replace('{slug}', slug || 'slug')}</span>
+          <span className="block text-xs text-ink-muted">{t.companySlugHint.replace('{slug}', slug || 'slug')}</span>
         </label>
         <label className="block space-y-1 text-sm">
           <span className="font-medium text-slate-700">{t.ownerEmail}</span>
@@ -453,7 +453,7 @@ function StatusDialog({
         <label className="block space-y-1 text-sm">
           <span className="font-medium text-slate-700">{t.reasonLabel}</span>
           <textarea className={inputClass} rows={3} value={reason} required minLength={3} maxLength={500} onChange={(e) => setReason(e.target.value)} />
-          <span className="block text-xs text-slate-500">{t.reasonHint}</span>
+          <span className="block text-xs text-ink-muted">{t.reasonHint}</span>
         </label>
         {closing && (
           <label className="block space-y-1 text-sm">
@@ -496,7 +496,7 @@ function InvitationLinkDialog({ invitation, onClose }: { invitation: OwnerInvita
       <p className="text-sm text-slate-600">{invitation.email}</p>
       <div className="flex gap-2">
         <input className={inputClass} readOnly value={link} onFocus={(e) => e.target.select()} aria-label={t.invitationLink} />
-        <button onClick={copy} className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-200 px-3 text-sm text-slate-700 hover:bg-slate-50">
+        <button onClick={copy} className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-line px-3 text-sm text-slate-700 hover:bg-slate-50">
           {copied ? <Check className="h-4 w-4 text-green-600" /> : <Copy className="h-4 w-4" />}
           {copied ? t.copied : t.copy}
         </button>
@@ -550,7 +550,7 @@ function SupportSessionDialog({ company, canWrite, onClose }: { company: Platfor
         <label className="block space-y-1 text-sm">
           <span className="font-medium text-slate-700">{t.reasonLabel}</span>
           <textarea className={inputClass} rows={3} value={reason} required minLength={3} maxLength={500} onChange={(e) => setReason(e.target.value)} />
-          <span className="block text-xs text-slate-500">{t.supportReasonHint}</span>
+          <span className="block text-xs text-ink-muted">{t.supportReasonHint}</span>
         </label>
         <label className="block space-y-1 text-sm">
           <span className="font-medium text-slate-700">{t.ticketRefLabel}</span>

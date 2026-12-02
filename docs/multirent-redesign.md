@@ -1,15 +1,16 @@
 # MultiRent frontend redesign
 
-MultiRent is the platform. The admin, platform administration and staff sign-in carry its brand.
-A storefront carries its company's brand, never MultiRent's: the Nexora Rent a Car storefront is
-one company's store.
+Everything carries the MultiRent design: the admin, platform administration, staff sign-in and
+the storefront. The storefront takes its name and contact details from `lib/brand.ts`: the name is
+MultiRent, and the contact details are the store's. Once the API serves each company's branding,
+the storefront takes them from there instead.
 
 ## What is where
 
 | Surface | Brand | Styling |
 | --- | --- | --- |
 | `/admin/**`, `/staff/**` | MultiRent | Tokens in `app/globals.css` (`primary`, `canvas`, `card`, `ink`, `ink-muted`, `line`, `ok`, `caution`, `danger`), Inter via `next/font`, kit in `components/app` |
-| `/(public)/**` | The company's | Storefront tokens in `app/globals.css`; the accent comes from `--brand-accent`, set by `components/layout/BrandStyle` from `lib/branding.ts` |
+| `/(public)/**` | `lib/brand.ts` (MultiRent for now) | Light storefront tokens in `app/globals.css`, on the same palette and font; the accent is `--brand-accent` (MultiRent blue by default), which a company's checked branding can override through `components/layout/BrandStyle` |
 
 - **Component kit** (`components/app`): `Button`, `Card`/`CardHeader`, `PageHeader`, `StatusBadge`,
   `EmptyState`/`ErrorState`/`LoadingState`, `Notice`, `Field` + `controlClass`, `MultiRentLogo`,
@@ -34,14 +35,13 @@ one company's store.
 It returns CSS variables, never CSS text, so a company's settings cannot inject styles.
 
 **Not done yet: the data.** The API has no public endpoint for a storefront's branding, so
-`BrandStyle` gets none and the defaults apply. The defaults are this storefront's current look.
+`BrandStyle` gets none and the MultiRent defaults apply.
 The next step is an API endpoint that returns the branding of the storefront resolved from the
 request host (the API already resolves it; the client never sends a company id). Then:
 
 - the storefront layout passes the branding to `BrandStyle`;
 - `generateMetadata` takes the title from the same data;
-- the hardcoded "Nexora" in `Navbar`, `Footer`, `components/ui/Logo` and the home and contact
-  pages comes from the branding too.
+- `lib/brand.ts` becomes the fallback rather than the source.
 
 ## Left as is on purpose
 
@@ -54,4 +54,19 @@ request host (the API already resolves it; the client never sends a company id).
 ## Rollback
 
 The change is frontend-only and keeps every API call as it was. Reverting the PR restores the
-previous look. The tokens are additive, and the storefront accent defaults to its old value.
+previous look. Everything is frontend-only.
+
+## Storefront
+
+- **Navbar**: shows which page you are on and a link to your bookings. It closes on Escape and
+  works with the keyboard.
+- **Footer**: contact details and opening hours come from `lib/brand.ts`. The `#` social links,
+  privacy and terms links are removed because they led nowhere, and so is the agency credit.
+- **Car cards**: show whether the car is available, its category and specs, the price per day,
+  and a rating only when the car has reviews.
+- **Home page**:
+  - the search sends you to the fleet page with your filters;
+  - featured cars and locations come from the API;
+  - the made-up counters (30+ cars, 500+ customers) are removed under the no-mock-data rule.
+- **Text**: "Nexora" is removed from the storefront copy, and the WhatsApp and phone links now
+  come from `lib/brand.ts` with their text encoded.

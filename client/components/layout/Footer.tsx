@@ -1,128 +1,97 @@
 'use client';
 
 import Link from 'next/link';
-import { MapPin, Phone, Mail, Globe, Camera, MessageCircle } from 'lucide-react';
+import { MapPin, Phone, Mail, Clock } from 'lucide-react';
 import { useLanguageStore } from '@/stores/languageStore';
-import { LogoFullLight } from '@/components/ui/Logo';
+import StoreLogo from '@/components/ui/Logo';
+import { storefrontBrand } from '@/lib/brand';
 
 export default function Footer() {
   const { t } = useLanguageStore();
 
+  const columns = [
+    {
+      title: t.quickLinks,
+      links: [
+        { href: '/cars', label: t.ourFleet },
+        { href: '/reserve', label: t.bookNow },
+        { href: '/about', label: t.aboutUs },
+        { href: '/blog', label: t.blog },
+        { href: '/contact', label: t.contact },
+      ],
+    },
+    {
+      title: t.vehicleTypes,
+      links: [
+        { href: '/cars?category=economy', label: t.economyCars },
+        { href: '/cars?category=compact', label: t.compactCars },
+        { href: '/cars?category=sedan', label: t.sedanCars },
+        { href: '/cars?category=suv', label: t.suvCars },
+        { href: '/cars?category=luxury', label: t.luxuryCars },
+        { href: '/cars?category=sports', label: t.sportsCars },
+      ],
+    },
+  ];
+
   return (
-    <footer className="bg-bg-secondary border-t border-border">
-      <div className="max-w-[1400px] mx-auto px-6 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
-          {/* About */}
+    <footer className="border-t border-border bg-white">
+      <div className="mx-auto max-w-[1280px] px-4 py-14 sm:px-6">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.3fr]">
           <div>
-            <div className="mb-6">
-              <LogoFullLight size={44} />
+            <StoreLogo />
+            <p className="mt-4 max-w-xs text-sm leading-relaxed text-text-secondary">{t.footerDesc}</p>
+          </div>
+
+          {columns.map((column) => (
+            <div key={column.title}>
+              <h4 className="mb-4 text-sm font-semibold text-text-primary">{column.title}</h4>
+              <ul className="space-y-2.5">
+                {column.links.map((link) => (
+                  <li key={link.href}>
+                    <Link href={link.href} className="text-sm text-text-secondary transition-colors hover:text-accent">{link.label}</Link>
+                  </li>
+                ))}
+              </ul>
             </div>
-            <p className="text-text-secondary text-sm leading-relaxed">
-              {t.footerDesc}
-            </p>
-            <div className="flex gap-3 mt-6">
-              <a href="#" className="w-9 h-9 flex items-center justify-center rounded-full bg-bg-tertiary hover:bg-accent transition-colors text-text-secondary hover:text-white">
-                <Globe className="w-4 h-4" />
-              </a>
-              <a href="#" className="w-9 h-9 flex items-center justify-center rounded-full bg-bg-tertiary hover:bg-accent transition-colors text-text-secondary hover:text-white">
-                <Camera className="w-4 h-4" />
-              </a>
-              <a href="#" className="w-9 h-9 flex items-center justify-center rounded-full bg-bg-tertiary hover:bg-accent transition-colors text-text-secondary hover:text-white">
-                <MessageCircle className="w-4 h-4" />
-              </a>
-            </div>
-          </div>
+          ))}
 
-          {/* Quick Links */}
           <div>
-            <h4 className="font-outfit font-semibold text-white mb-6">{t.quickLinks}</h4>
-            <ul className="space-y-3">
-              {[
-                { href: '/cars', label: t.ourFleet },
-                { href: '/reserve', label: t.bookNow },
-                { href: '/about', label: t.aboutUs },
-                { href: '/blog', label: t.blog },
-                { href: '/contact', label: t.contact },
-              ].map((link) => (
-                <li key={link.href}>
-                  <Link href={link.href} className="text-text-secondary hover:text-accent transition-colors text-sm">
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Car Categories */}
-          <div>
-            <h4 className="font-outfit font-semibold text-white mb-6">{t.vehicleTypes}</h4>
-            <ul className="space-y-3">
-              {[
-                { cat: 'economy', label: t.economyCars },
-                { cat: 'compact', label: t.compactCars },
-                { cat: 'sedan', label: t.sedanCars },
-                { cat: 'suv', label: t.suvCars },
-                { cat: 'luxury', label: t.luxuryCars },
-                { cat: 'sports', label: t.sportsCars },
-              ].map((item) => (
-                <li key={item.cat}>
-                  <Link
-                    href={`/cars?category=${item.cat}`}
-                    className="text-text-secondary hover:text-accent transition-colors text-sm"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Contact */}
-          <div>
-            <h4 className="font-outfit font-semibold text-white mb-6">{t.contactUs}</h4>
-            <ul className="space-y-4">
-              <li className="flex items-start gap-3">
-                <MapPin className="w-4 h-4 text-accent mt-1 shrink-0" />
-                <span className="text-text-secondary text-sm">Rruga Adem Jashari, Drenas, Kosovo</span>
+            <h4 className="mb-4 text-sm font-semibold text-text-primary">{t.contactUs}</h4>
+            <ul className="space-y-3 text-sm text-text-secondary">
+              <li className="flex items-start gap-2.5">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden />
+                {storefrontBrand.address}
               </li>
-              <li className="flex items-center gap-3">
-                <Phone className="w-4 h-4 text-accent shrink-0" />
-                <a href="tel:+38344123456" className="text-text-secondary hover:text-accent text-sm">+383 44 123 456</a>
+              <li className="flex items-center gap-2.5">
+                <Phone className="h-4 w-4 shrink-0 text-accent" aria-hidden />
+                <a href={storefrontBrand.phoneHref} className="hover:text-accent">{storefrontBrand.phone}</a>
               </li>
-              <li className="flex items-center gap-3">
-                <Mail className="w-4 h-4 text-accent shrink-0" />
-                <a href="mailto:info@nexorarentacar.com" className="text-text-secondary hover:text-accent text-sm">info@nexorarentacar.com</a>
+              <li className="flex items-center gap-2.5">
+                <Mail className="h-4 w-4 shrink-0 text-accent" aria-hidden />
+                <a href={`mailto:${storefrontBrand.email}`} className="hover:text-accent">{storefrontBrand.email}</a>
               </li>
             </ul>
-            <div className="mt-6 p-4 bg-bg-tertiary rounded-lg">
-              <p className="text-text-muted text-xs mb-1">{t.workingHours}</p>
-              <p className="text-text-secondary text-sm">Mon-Fri: 08:00 - 20:00</p>
-              <p className="text-text-secondary text-sm">Saturday: 09:00 - 18:00</p>
-              <p className="text-text-secondary text-sm">Sunday: 10:00 - 16:00</p>
+            <div className="mt-5 rounded-xl border border-border bg-bg-primary p-4">
+              <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-text-muted">
+                <Clock className="h-3.5 w-3.5" aria-hidden />{t.workingHours}
+              </p>
+              <dl className="space-y-1 text-sm">
+                {storefrontBrand.hours.map((h) => (
+                  <div key={h.days} className="flex justify-between gap-4">
+                    <dt className="text-text-secondary">{h.days}</dt>
+                    <dd className="font-medium tabular-nums text-text-primary">{h.time}</dd>
+                  </div>
+                ))}
+              </dl>
             </div>
           </div>
         </div>
 
-        <hr className="border-border my-10" />
-
-        <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="text-text-muted text-sm">
-            &copy; {new Date().getFullYear()} Nexora Rent a Car. {t.allRightsReserved}
-          </p>
+        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-border pt-6 text-sm text-text-muted md:flex-row">
+          <p>&copy; {new Date().getFullYear()} {storefrontBrand.name}. {t.allRightsReserved}</p>
           <div className="flex items-center gap-6">
-            <span className="text-text-muted text-sm">
-              {t.madeBy}{' '}
-              <a
-                href="https://nexoraagency.llc"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-accent hover:text-accent-hover transition-colors font-medium"
-              >
-                nexoraagency.llc
-              </a>
-            </span>
-            <Link href="#" className="text-text-muted hover:text-text-secondary text-sm">{t.privacyPolicy}</Link>
-            <Link href="#" className="text-text-muted hover:text-text-secondary text-sm">{t.termsOfService}</Link>
+            <Link href="/contact" className="hover:text-text-secondary">{t.contact}</Link>
+            <Link href="/auth/login" className="hover:text-text-secondary">{t.login}</Link>
           </div>
         </div>
       </div>
