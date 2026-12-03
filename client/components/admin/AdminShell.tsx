@@ -8,7 +8,7 @@ import {
   LayoutDashboard, Car, CalendarDays, Users, TrendingUp,
   FileText, Mail, Settings, ChevronsLeft, ChevronsRight,
   LogOut, Menu, X, Star, Wrench, DollarSign, Award,
-  MessageSquare, Truck, Gauge, Building2, ShieldCheck, KeyRound, ScrollText, LifeBuoy, UsersRound,
+  MessageSquare, Truck, Gauge, Building2, ShieldCheck, KeyRound, ScrollText, LifeBuoy, UsersRound, MapPin,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/stores/authStore';
@@ -32,6 +32,7 @@ const companyNav: NavItem[] = [
   { href: '/admin', icon: LayoutDashboard, labelKey: 'adminDashboardLabel' },
   { href: '/admin/reservations', icon: CalendarDays, labelKey: 'adminReservationsLabel' },
   { href: '/admin/cars', icon: Car, labelKey: 'adminCarsLabel' },
+  { href: '/admin/branches', icon: MapPin, labelKey: 'adminBranchesLabel' },
   { href: '/admin/customers', icon: Users, labelKey: 'adminCustomersLabel' },
   { href: '/admin/deliveries', icon: Truck, labelKey: 'adminDeliveriesLabel' },
   { href: '/admin/maintenance', icon: Wrench, labelKey: 'adminMaintenanceLabel' },

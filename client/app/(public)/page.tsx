@@ -11,7 +11,7 @@ import api from '@/lib/api';
 import CarCard from '@/components/cars/CarCard';
 import { useLanguageStore } from '@/stores/languageStore';
 import { storefrontBrand } from '@/lib/brand';
-import type { Car, Location } from '@/types';
+import type { Car, Branch } from '@/types';
 
 const categories = ['economy', 'compact', 'sedan', 'suv', 'luxury', 'van', 'sports'] as const;
 
@@ -21,13 +21,13 @@ export default function HomePage() {
   const { t } = useLanguageStore();
   const router = useRouter();
   const [featuredCars, setFeaturedCars] = useState<Car[] | null>(null);
-  const [locations, setLocations] = useState<Location[]>([]);
+  const [locations, setLocations] = useState<Branch[]>([]);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('');
 
   useEffect(() => {
     api.get('/cars/featured').then((r) => setFeaturedCars(r.data.cars)).catch(() => setFeaturedCars([]));
-    api.get('/locations').then((r) => setLocations(r.data.locations)).catch(() => {});
+    api.get('/branches').then((r) => setLocations(r.data.branches)).catch(() => {});
   }, []);
 
   // The fleet page reads the same filters from the address.
