@@ -58,7 +58,7 @@ function ReserveContent() {
   const [extras, setExtras] = useState<Extra[]>([]);
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const bookingKey = useRef(createIdempotencyKeys());
+  const bookingKey = useRef(createIdempotencyKeys('nexora:booking-key:storefront'));
   const [confirmationNo, setConfirmationNo] = useState('');
   const [phoneError, setPhoneError] = useState('');
 
@@ -125,8 +125,9 @@ function ReserveContent() {
         payload.guest_phone = store.guestPhone;
       }
       const { data } = await api.post('/reservations', payload, {
-        headers: { [IDEMPOTENCY_HEADER]: bookingKey.current(payload) },
+        headers: { [IDEMPOTENCY_HEADER]: bookingKey.current.keyFor(payload) },
       });
+      bookingKey.current.settle();
       setConfirmationNo(data.reservation.reservation_no);
       store.setStep(6);
     } catch (err: unknown) {
