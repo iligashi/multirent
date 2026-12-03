@@ -273,7 +273,6 @@ export default function AdminNewReservationPage() {
             <select className={inputClass} value={form.status} onChange={e => update('status', e.target.value)}>
               <option value="pending">{t.pending}</option>
               <option value="confirmed">{t.confirmed}</option>
-              <option value="active">{t.active}</option>
             </select>
           </div>
         </div>
