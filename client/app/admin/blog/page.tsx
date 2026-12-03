@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
+import { safeBlogHtml } from '@/lib/safeHtml';
 import api from '@/lib/api';
 import { formatDate } from '@/lib/utils';
 import DataTable from '@/components/admin/DataTable';
@@ -274,7 +275,7 @@ export default function AdminBlogPage() {
           <div className="h-px bg-slate-100 mb-8" />
           <div
             className="prose prose-lg max-w-none prose-headings:prose-headings:text-ink prose-p:text-slate-600 prose-a:text-primary prose-strong:text-ink prose-img:rounded-xl"
-            dangerouslySetInnerHTML={{ __html: form.content }}
+            dangerouslySetInnerHTML={{ __html: safeBlogHtml(form.content) }}
           />
         </div>
       </div>

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
+import { safeBlogHtml } from '@/lib/safeHtml';
 import api from '@/lib/api';
 import { formatDate } from '@/lib/utils';
 import { ArrowLeft, Calendar, User } from 'lucide-react';
@@ -90,7 +91,7 @@ export default function BlogDetailPage() {
 
         <div
           className="prose prose-invert prose-lg max-w-none prose-p:text-text-secondary prose-p:leading-relaxed prose-a:text-accent prose-headings:text-text-primary prose-strong:text-text-primary prose-img:rounded-xl"
-          dangerouslySetInnerHTML={{ __html: post.content }}
+          dangerouslySetInnerHTML={{ __html: safeBlogHtml(post.content) }}
         />
       </motion.article>
     </div>
