@@ -35,6 +35,8 @@ export default function AdminSettingsPage() {
   const [saveError, setSaveError] = useState('');
   /** Minutes kept free after every booking of a car (ADR 13 in nexorarent-api); 0 to 1440. */
   const [turnaround, setTurnaround] = useState('0');
+  /** Whether staff may upload scans of driver documents (ADR 15 in nexorarent-api); off by default. */
+  const [scansEnabled, setScansEnabled] = useState(false);
 
   const [company, setCompany] = useState({
     name: '',
@@ -70,6 +72,7 @@ export default function AdminSettingsPage() {
           tiktok: settingText(s.tiktok),
         });
         setTurnaround(String(Number(decodeSetting(s.turnaround_minutes)) || 0));
+        setScansEnabled(decodeSetting(s.document_scans_enabled) === true);
       } catch (err) {
         console.error('Failed to fetch settings:', err);
       } finally {
@@ -98,6 +101,8 @@ export default function AdminSettingsPage() {
         tiktok: company.tiktok,
         // Sent as a number: the API refuses anything but a whole number of minutes.
         turnaround_minutes: turnaround.trim() === '' ? 0 : Number(turnaround),
+        // A boolean: the API refuses "true" as text.
+        document_scans_enabled: scansEnabled,
       });
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
@@ -156,6 +161,16 @@ export default function AdminSettingsPage() {
           />
           <p className="mt-1.5 text-xs text-ink-muted">{t.turnaroundHint}</p>
         </div>
+      </div>
+
+      {/* Driver documents */}
+      <div className="bg-card rounded-xl border border-line shadow-sm p-6">
+        <h2 className="text-base font-semibold text-ink mb-5">{t.settingsDocumentsTitle}</h2>
+        <label className="flex items-center gap-2 text-sm text-ink">
+          <input type="checkbox" checked={scansEnabled} onChange={e => setScansEnabled(e.target.checked)} />
+          {t.settingsScansLabel}
+        </label>
+        <p className="mt-1.5 text-xs text-ink-muted">{t.settingsScansHint}</p>
       </div>
 
       {/* Company Info */}

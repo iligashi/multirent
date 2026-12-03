@@ -8,6 +8,7 @@ import { formatDate } from '@/lib/utils';
 import { useLanguageStore } from '@/stores/languageStore';
 import { Button, Notice, StatusBadge, controlClass } from '@/components/app';
 import type { RentalDriver, RentalDriverList } from '@/types';
+import DriverScans from './DriverScans';
 
 interface ApiError {
   error?: string;
@@ -257,6 +258,7 @@ export default function RentalDriversPanel({ reservationId, version }: { reserva
                     </button>
                   )}
                 </div>
+                {!driver.purged_at && <DriverScans base={`${base}/${encodeURIComponent(driver.id)}`} closed={closed} />}
               </li>
             ))}
           </ul>
