@@ -11,7 +11,7 @@ jobs:
   client:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -61,9 +61,9 @@ jobs:
       E2E_ADMIN_PASSWORD: TestAdminPassword!2026
       SEED_ADMIN_PASSWORD: TestAdminPassword!2026
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Check out the .NET API
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: iligashi/multirent-api
           ref: main
