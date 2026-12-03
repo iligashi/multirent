@@ -428,3 +428,35 @@ export type CarCategory = 'economy' | 'compact' | 'sedan' | 'suv' | 'luxury' | '
 export type FuelType = 'petrol' | 'diesel' | 'hybrid' | 'electric';
 export type TransmissionType = 'manual' | 'automatic';
 export type ReservationStatus = 'pending' | 'confirmed' | 'active' | 'completed' | 'cancelled' | 'rejected';
+
+/** One driver of a rental and the result of their pick-up check (ADR 12). Personal fields are null once removed. */
+export interface RentalDriver {
+  id: string;
+  reservation_id: string;
+  is_primary: boolean;
+  full_name: string | null;
+  date_of_birth: string | null;
+  licence_number: string | null;
+  licence_country: string | null;
+  licence_categories: string | null;
+  licence_issued_on: string | null;
+  licence_expires_on: string | null;
+  id_document_type: 'kosovo_id' | 'passport' | null;
+  id_document_number: string | null;
+  id_document_expires_on: string | null;
+  check_result: 'passed' | 'failed';
+  check_failures: string[];
+  checked_by: string | null;
+  checked_by_email: string | null;
+  checked_at: string;
+  retention_hold: boolean;
+  purged_at: string | null;
+}
+
+export interface RentalDriverList {
+  reservation_id: string;
+  reservation_status: ReservationStatus;
+  ready_for_pickup: boolean;
+  pickup_problems: string[];
+  drivers: RentalDriver[];
+}

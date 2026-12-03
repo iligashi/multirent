@@ -2,10 +2,13 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import axios from 'axios';
 import api from '@/lib/api';
 import { formatPrice, formatDate } from '@/lib/utils';
 import DataTable from '@/components/admin/DataTable';
 import AdminBadge from '@/components/admin/AdminBadge';
+import RentalDriversPanel, { driverProblemLabel, pickupRefusalCodes } from '@/components/admin/RentalDriversPanel';
+import { Notice } from '@/components/app';
 import { Search, Calendar, X, Plus, FileText, CalendarPlus } from 'lucide-react';
 import type { Reservation, ReservationStatus } from '@/types';
 import { useLanguageStore } from '@/stores/languageStore';
@@ -30,6 +33,9 @@ export default function AdminReservationsPage() {
   const [page, setPage] = useState(1);
   const [selectedRes, setSelectedRes] = useState<Reservation | null>(null);
   const [updatingStatus, setUpdatingStatus] = useState(false);
+  // The last failed status change, kept with its reservation so another row never shows it.
+  const [statusError, setStatusError] = useState<{ id: string; message: string[] | string } | null>(null);
+  const [driversVersion, setDriversVersion] = useState(0);
   const [extendDays, setExtendDays] = useState('');
   const [extending, setExtending] = useState(false);
   const [extendError, setExtendError] = useState('');
@@ -56,12 +62,15 @@ export default function AdminReservationsPage() {
 
   const updateStatus = async (id: string, status: ReservationStatus, adminNotes?: string) => {
     setUpdatingStatus(true);
+    setStatusError(null);
     try {
       await api.put(`/admin/reservations/${id}/status`, { status, admin_notes: adminNotes });
       setReservations(prev => prev.map(r => r.id === id ? { ...r, status } : r));
       if (selectedRes?.id === id) setSelectedRes(prev => prev ? { ...prev, status } : null);
+      setDriversVersion(v => v + 1);
     } catch (err) {
-      console.error('Failed to update status:', err);
+      const message = axios.isAxiosError<{ error?: string }>(err) ? err.response?.data?.error : undefined;
+      setStatusError({ id, message: (message && pickupRefusalCodes(message)) || message || t.statusUpdateFailed });
     } finally {
       setUpdatingStatus(false);
     }
@@ -365,6 +374,9 @@ export default function AdminReservationsPage() {
                 </div>
               )}
 
+              {/* Keyed by reservation so no state, documents included, carries over to the next one. */}
+              <RentalDriversPanel key={selectedRes.id} reservationId={selectedRes.id} version={driversVersion} />
+
               {/* Status actions */}
               <div className="border-t border-line pt-4">
                 <p className="text-sm font-medium text-slate-700 mb-3">{t.updateStatus}</p>
@@ -385,6 +397,18 @@ export default function AdminReservationsPage() {
                     <button onClick={() => updateStatus(selectedRes.id, 'completed')} disabled={updatingStatus} className="px-4 py-2 bg-slate-700 text-white text-sm rounded-lg hover:bg-slate-800 disabled:opacity-50">{t.markCompleted}</button>
                   )}
                 </div>
+                {statusError?.id === selectedRes.id && (
+                  <Notice tone="danger" className="mt-3">
+                    {Array.isArray(statusError.message) ? (
+                      <>
+                        {t.driversNotReady}
+                        <ul className="mt-1 list-disc pl-5">
+                          {statusError.message.map((code) => <li key={code}>{driverProblemLabel(t, code)}</li>)}
+                        </ul>
+                      </>
+                    ) : statusError.message}
+                  </Notice>
+                )}
               </div>
             </div>
           </div>
