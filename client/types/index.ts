@@ -161,6 +161,8 @@ export interface Car {
   features: string[];
   is_available: boolean;
   is_featured: boolean;
+  /** The branch the car belongs to (ADR 16 in nexorarent-api); null when none. */
+  home_branch_id?: string | null;
   image?: string;
   images?: CarImage[];
   reviews?: Review[];
@@ -185,6 +187,15 @@ export interface Branch {
   lat: number | null;
   lng: number | null;
   is_active: boolean;
+}
+
+/** A storefront brand of the company and the branches it offers; empty means every branch (ADR 16). */
+export interface CompanyBrand {
+  id: string;
+  slug: string;
+  name: string;
+  status: 'active' | 'inactive';
+  branch_ids: string[];
 }
 
 export interface Extra {

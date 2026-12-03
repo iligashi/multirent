@@ -40,8 +40,9 @@ export default function EditCarPage() {
       await api.put(`/admin/cars/${id}`, formData);
       router.push('/admin/cars');
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : 'Failed to update car';
-      setError(message);
+      // The API's reason (a duplicate plate, a closed home branch) over the HTTP status text.
+      const apiError = axios.isAxiosError<{ error?: string }>(err) ? err.response?.data?.error : undefined;
+      setError(apiError || (err instanceof Error ? err.message : 'Failed to update car'));
     } finally {
       setLoading(false);
     }

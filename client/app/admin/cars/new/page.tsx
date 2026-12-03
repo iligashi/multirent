@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import axios from 'axios';
 import api from '@/lib/api';
 import CarForm from '@/components/admin/CarForm';
 import { useLanguageStore } from '@/stores/languageStore';
@@ -19,8 +20,9 @@ export default function NewCarPage() {
       await api.post('/admin/cars', formData);
       router.push('/admin/cars');
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : 'Failed to create car';
-      setError(message);
+      // The API's reason (a duplicate plate, a closed home branch) over the HTTP status text.
+      const apiError = axios.isAxiosError<{ error?: string }>(err) ? err.response?.data?.error : undefined;
+      setError(apiError || (err instanceof Error ? err.message : 'Failed to create car'));
     } finally {
       setLoading(false);
     }

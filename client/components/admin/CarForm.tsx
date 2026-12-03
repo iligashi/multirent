@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import api from '@/lib/api';
-import type { Car, CarImage } from '@/types';
+import type { Branch, Car, CarImage } from '@/types';
 import { Plus, Trash2, Star, ImageIcon } from 'lucide-react';
 import { useLanguageStore } from '@/stores/languageStore';
 
@@ -47,7 +47,17 @@ export default function CarForm({ car, onSubmit, loading }: CarFormProps) {
     description: car?.description || '',
     features: car?.features || [],
     is_featured: car?.is_featured || false,
+    home_branch_id: car?.home_branch_id ?? '',
   });
+
+  // Open branches to choose from, plus the car's own if it has since closed (it may keep it).
+  const [branches, setBranches] = useState<Branch[]>([]);
+  useEffect(() => {
+    api.get<{ branches: Branch[] }>('/admin/branches')
+      .then(({ data }) => setBranches(data.branches))
+      .catch(() => setBranches([]));
+  }, []);
+  const branchChoices = branches.filter(b => b.is_active || b.id === form.home_branch_id);
 
   // Images state
   const [images, setImages] = useState<CarImage[]>([]);
@@ -113,7 +123,8 @@ export default function CarForm({ car, onSubmit, loading }: CarFormProps) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSubmit(form);
+    // "" is no home branch: sent as null, which the API reads as clearing it (ADR 16).
+    onSubmit({ ...form, home_branch_id: form.home_branch_id || null });
   };
 
   const inputClass = 'w-full px-4 py-2.5 bg-white border border-line rounded-lg text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary';
@@ -194,6 +205,16 @@ export default function CarForm({ car, onSubmit, loading }: CarFormProps) {
             <div>
               <label className={labelClass}>{t.licensePlate}</label>
               <input className={inputClass} value={form.license_plate} onChange={e => update('license_plate', e.target.value)} />
+            </div>
+            <div>
+              <label htmlFor="home-branch" className={labelClass}>{t.homeBranch}</label>
+              <select id="home-branch" className={inputClass} value={form.home_branch_id} onChange={e => update('home_branch_id', e.target.value)}>
+                <option value="">{t.noHomeBranch}</option>
+                {branchChoices.map(b => (
+                  <option key={b.id} value={b.id}>{b.is_active ? b.name : `${b.name} ${t.branchClosedTag}`}</option>
+                ))}
+              </select>
+              <p className="mt-1.5 text-xs text-ink-muted">{t.homeBranchHint}</p>
             </div>
             <div>
               <label className={labelClass}>{t.mileageKm}</label>
