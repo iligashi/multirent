@@ -464,3 +464,21 @@ export interface RentalDriverList {
   pickup_problems: string[];
   drivers: RentalDriver[];
 }
+
+export type DocumentScanKind = 'licence_front' | 'licence_back' | 'id_front' | 'id_back' | 'passport';
+
+/** A photo of a driver's document (ADR 15 in nexorarent-api); the bytes come only from the file route. */
+export interface DocumentScan {
+  id: string;
+  driver_id: string;
+  kind: DocumentScanKind;
+  byte_size: number;
+  uploaded_by: string | null;
+  uploaded_by_email: string | null;
+  created_at: string;
+}
+
+export interface DocumentScanList {
+  enabled: boolean;
+  scans: DocumentScan[];
+}
