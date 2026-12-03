@@ -6,7 +6,7 @@ import api from '@/lib/api';
 import { createIdempotencyKeys, IDEMPOTENCY_HEADER } from '@/lib/idempotency';
 import { formatPrice } from '@/lib/utils';
 import { useLanguageStore } from '@/stores/languageStore';
-import type { Car, Location, Extra } from '@/types';
+import type { Car, Branch, Extra } from '@/types';
 
 interface SelectedExtra {
   extra_id: string;
@@ -23,7 +23,7 @@ export default function AdminNewReservationPage() {
   const router = useRouter();
   const { t } = useLanguageStore();
   const [cars, setCars] = useState<Car[]>([]);
-  const [locations, setLocations] = useState<Location[]>([]);
+  const [locations, setLocations] = useState<Branch[]>([]);
   const [extras, setExtras] = useState<Extra[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -50,11 +50,12 @@ export default function AdminNewReservationPage() {
   useEffect(() => {
     Promise.all([
       api.get('/admin/cars', { params: { limit: 100 } }),
-      api.get('/admin/locations'),
+      api.get('/admin/branches'),
       api.get('/admin/extras'),
     ]).then(([carsRes, locsRes, extrasRes]) => {
       setCars(carsRes.data.cars);
-      setLocations(locsRes.data.locations);
+      // The list has closed branches too; a new booking can use only open ones.
+      setLocations((locsRes.data.branches as Branch[]).filter((b) => b.is_active));
       setExtras(extrasRes.data.extras);
     }).catch(() => {});
   }, []);

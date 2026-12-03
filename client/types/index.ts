@@ -176,13 +176,15 @@ export interface CarImage {
   sort_order: number;
 }
 
-export interface Location {
+/** A place the company rents from: a booking's pick-up and return point (ADR 14 in nexorarent-api). */
+export interface Branch {
   id: string;
   name: string;
-  address: string;
-  city: string;
-  lat: number;
-  lng: number;
+  address: string | null;
+  city: string | null;
+  lat: number | null;
+  lng: number | null;
+  is_active: boolean;
 }
 
 export interface Extra {

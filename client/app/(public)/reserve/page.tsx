@@ -15,7 +15,7 @@ import Input from '@/components/ui/Input';
 import CarCard from '@/components/cars/CarCard';
 import { formatPrice } from '@/lib/utils';
 import { useLanguageStore } from '@/stores/languageStore';
-import type { Location, Car, Extra } from '@/types';
+import type { Branch, Car, Extra } from '@/types';
 
 function StepIndicator({ current, steps }: { current: number; steps: string[] }) {
   return (
@@ -53,7 +53,7 @@ function ReserveContent() {
   const router = useRouter();
   const store = useReservationStore();
   const { user } = useAuthStore();
-  const [locations, setLocations] = useState<Location[]>([]);
+  const [locations, setLocations] = useState<Branch[]>([]);
   const [cars, setCars] = useState<Car[]>([]);
   const [extras, setExtras] = useState<Extra[]>([]);
   const [loading, setLoading] = useState(false);
@@ -63,7 +63,7 @@ function ReserveContent() {
   const [phoneError, setPhoneError] = useState('');
 
   useEffect(() => {
-    api.get('/locations').then(r => setLocations(r.data.locations)).catch(() => {});
+    api.get('/branches').then(r => setLocations(r.data.branches)).catch(() => {});
     api.get('/extras').then(r => setExtras(r.data.extras)).catch(() => {});
     const carId = searchParams.get('car');
     if (carId) store.setCarId(carId);
