@@ -11,6 +11,7 @@ import {
 import { useLanguageStore } from '@/stores/languageStore';
 import { useStaffAccessStore } from '@/stores/staffAccessStore';
 import type { Branch } from '@/types';
+import BrandBranches from '@/components/admin/BrandBranches';
 
 /** The form's text, as typed: coordinates stay strings until they are sent. */
 interface BranchForm {
@@ -188,6 +189,8 @@ export default function AdminBranchesPage() {
           </ul>
         )}
       </Card>
+
+      {!loading && !loadFailed && <BrandBranches branches={branches} canManage={canManage} />}
 
       <Modal isOpen={editing !== null} onClose={() => setEditing(null)} title={editing === 'new' ? t.addBranch : t.editBranch}>
         <form onSubmit={save} className="space-y-4">
