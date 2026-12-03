@@ -1,12 +1,13 @@
 'use client';
 
 import { storefrontBrand } from '@/lib/brand';
-import { useEffect, useState, Suspense } from 'react';
+import { useEffect, useRef, useState, Suspense } from 'react';
 import axios from 'axios';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MapPin, Calendar, Clock, Check, ArrowRight, ArrowLeft, Loader2 } from 'lucide-react';
 import api from '@/lib/api';
+import { createIdempotencyKeys, IDEMPOTENCY_HEADER } from '@/lib/idempotency';
 import { useReservationStore } from '@/stores/reservationStore';
 import { useAuthStore } from '@/stores/authStore';
 import Button from '@/components/ui/Button';
@@ -57,6 +58,7 @@ function ReserveContent() {
   const [extras, setExtras] = useState<Extra[]>([]);
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const bookingKey = useRef(createIdempotencyKeys());
   const [confirmationNo, setConfirmationNo] = useState('');
   const [phoneError, setPhoneError] = useState('');
 
@@ -122,7 +124,9 @@ function ReserveContent() {
         payload.guest_email = store.guestEmail;
         payload.guest_phone = store.guestPhone;
       }
-      const { data } = await api.post('/reservations', payload);
+      const { data } = await api.post('/reservations', payload, {
+        headers: { [IDEMPOTENCY_HEADER]: bookingKey.current(payload) },
+      });
       setConfirmationNo(data.reservation.reservation_no);
       store.setStep(6);
     } catch (err: unknown) {

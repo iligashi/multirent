@@ -18,6 +18,7 @@ const statusTones: Record<string, Tone> = {
   completed: 'neutral',
   cancelled: 'danger',
   rejected: 'danger',
+  expired: 'neutral',
   published: 'success',
   draft: 'neutral',
   trial: 'info',
