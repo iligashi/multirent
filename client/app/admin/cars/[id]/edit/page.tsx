@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import axios from 'axios';
 import api from '@/lib/api';
+import BrandPriceEditor from '@/components/admin/BrandPriceEditor';
 import CarForm from '@/components/admin/CarForm';
 import { useLanguageStore } from '@/stores/languageStore';
 import type { Car } from '@/types';
@@ -62,6 +63,7 @@ export default function EditCarPage() {
       <h1 className="text-2xl font-semibold tracking-tight text-ink">{t.editCarTitle}</h1>
       {error && <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">{error}</div>}
       {car && <CarForm car={car} onSubmit={handleSubmit} loading={loading} />}
+      {car && <BrandPriceEditor carId={car.id} />}
     </div>
   );
 }

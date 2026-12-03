@@ -31,6 +31,22 @@ export interface PlatformRoleGrant {
   granted_by_email: string | null;
 }
 
+/** One brand of the company and its own prices for a car (null: sells at the car's prices). */
+export interface BrandCarPrice {
+  brand_id: string;
+  brand_slug: string;
+  brand_name: string;
+  brand_status: 'active' | 'inactive';
+  price_per_day: number | null;
+  price_per_week: number | null;
+  updated_at: string | null;
+}
+
+export interface CarBrandPrices {
+  car: { id: string; price_per_day: number; price_per_week: number | null };
+  brands: BrandCarPrice[];
+}
+
 export interface PlatformStaffMember {
   user_id: string;
   email: string;
