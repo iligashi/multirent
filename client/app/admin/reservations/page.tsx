@@ -374,7 +374,8 @@ export default function AdminReservationsPage() {
                 </div>
               )}
 
-              <RentalDriversPanel reservationId={selectedRes.id} version={driversVersion} />
+              {/* Keyed by reservation so no state, documents included, carries over to the next one. */}
+              <RentalDriversPanel key={selectedRes.id} reservationId={selectedRes.id} version={driversVersion} />
 
               {/* Status actions */}
               <div className="border-t border-line pt-4">
