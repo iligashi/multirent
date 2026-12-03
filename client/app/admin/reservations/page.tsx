@@ -108,6 +108,7 @@ export default function AdminReservationsPage() {
     { label: t.active, value: 'active' },
     { label: t.completed, value: 'completed' },
     { label: t.cancelled, value: 'cancelled' },
+    { label: t.expired, value: 'expired' },
   ];
 
   const columns = [
@@ -245,6 +246,12 @@ export default function AdminReservationsPage() {
                 <span className="text-sm text-ink-muted">{t.status}</span>
                 <AdminBadge status={selectedRes.status} />
               </div>
+              {selectedRes.status === 'pending' && selectedRes.hold_expires_at && (
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-ink-muted">{t.holdExpires}</span>
+                  <span className="text-ink">{new Date(selectedRes.hold_expires_at).toLocaleString()}</span>
+                </div>
+              )}
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
                   <p className="text-ink-muted">{t.customer}</p>
@@ -333,7 +340,7 @@ export default function AdminReservationsPage() {
               </div>
 
               {/* Extend reservation */}
-              {!['completed', 'cancelled', 'rejected'].includes(selectedRes.status) && (
+              {!['completed', 'cancelled', 'rejected', 'expired'].includes(selectedRes.status) && (
                 <div className="border-t border-line pt-4">
                   <p className="text-sm font-medium text-slate-700 mb-3 flex items-center gap-2">
                     <CalendarPlus className="w-4 h-4" /> {t.extendReservation}
@@ -381,7 +388,7 @@ export default function AdminReservationsPage() {
               <div className="border-t border-line pt-4">
                 <p className="text-sm font-medium text-slate-700 mb-3">{t.updateStatus}</p>
                 <div className="flex flex-wrap gap-2">
-                  {selectedRes.status === 'pending' && (
+                  {(selectedRes.status === 'pending' || selectedRes.status === 'expired') && (
                     <>
                       <button onClick={() => updateStatus(selectedRes.id, 'confirmed')} disabled={updatingStatus} className="px-4 py-2 bg-blue-500 text-white text-sm rounded-lg hover:bg-blue-600 disabled:opacity-50">{t.confirm}</button>
                       <button onClick={() => updateStatus(selectedRes.id, 'rejected')} disabled={updatingStatus} className="px-4 py-2 bg-red-500 text-white text-sm rounded-lg hover:bg-red-600 disabled:opacity-50">{t.reject}</button>

@@ -29,6 +29,7 @@ const STATUS_COLORS: Record<string, string> = {
   completed: '#6B7280',
   cancelled: '#EF4444',
   rejected: '#DC2626',
+  expired: '#9CA3AF',
 };
 
 export default function AdminDashboard() {

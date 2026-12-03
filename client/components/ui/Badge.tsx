@@ -7,6 +7,7 @@ const statusColors: Record<string, string> = {
   completed: 'bg-text-muted/10 text-text-secondary border-text-muted/20',
   cancelled: 'bg-error/10 text-error border-error/20',
   rejected: 'bg-error/10 text-error border-error/20',
+  expired: 'bg-text-muted/10 text-text-secondary border-text-muted/20',
   available: 'bg-success/10 text-success border-success/20',
   booked: 'bg-error/10 text-error border-error/20',
 };

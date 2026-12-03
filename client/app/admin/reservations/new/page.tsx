@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import api from '@/lib/api';
+import { createIdempotencyKeys, IDEMPOTENCY_HEADER } from '@/lib/idempotency';
 import { formatPrice } from '@/lib/utils';
 import { useLanguageStore } from '@/stores/languageStore';
 import type { Car, Location, Extra } from '@/types';
@@ -27,6 +28,7 @@ export default function AdminNewReservationPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [phoneError, setPhoneError] = useState('');
+  const bookingKey = useRef(createIdempotencyKeys('nexora:booking-key:admin'));
 
   const [form, setForm] = useState({
     car_id: '',
@@ -106,7 +108,10 @@ export default function AdminNewReservationPage() {
         status: form.status,
         extras: selectedExtras,
       };
-      const { data } = await api.post('/admin/reservations', payload);
+      const { data } = await api.post('/admin/reservations', payload, {
+        headers: { [IDEMPOTENCY_HEADER]: bookingKey.current.keyFor(payload) },
+      });
+      bookingKey.current.settle();
       // Generate and open the PDF invoice
       try {
         const pdfResponse = await api.get(`/admin/reservations/${data.reservation.id}/invoice`, { responseType: 'blob' });

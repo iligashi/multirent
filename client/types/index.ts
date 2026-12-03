@@ -203,6 +203,8 @@ export interface Reservation {
   pickup_date: string;
   dropoff_date: string;
   status: ReservationStatus;
+  /** When an unanswered pending booking stops holding its car (UTC); null otherwise. */
+  hold_expires_at?: string | null;
   total_days: number;
   daily_rate: number;
   extras_total: number;
@@ -427,7 +429,7 @@ export interface DriverLocation {
 export type CarCategory = 'economy' | 'compact' | 'sedan' | 'suv' | 'luxury' | 'van' | 'sports';
 export type FuelType = 'petrol' | 'diesel' | 'hybrid' | 'electric';
 export type TransmissionType = 'manual' | 'automatic';
-export type ReservationStatus = 'pending' | 'confirmed' | 'active' | 'completed' | 'cancelled' | 'rejected';
+export type ReservationStatus = 'pending' | 'confirmed' | 'active' | 'completed' | 'cancelled' | 'rejected' | 'expired';
 
 /** One driver of a rental and the result of their pick-up check (ADR 12). Personal fields are null once removed. */
 export interface RentalDriver {

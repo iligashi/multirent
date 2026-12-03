@@ -114,7 +114,7 @@ export default function RentalDriversPanel({ reservationId, version }: { reserva
   }, [reservationId, version, reload, t.driversLoadFailed]);
 
   const base = `/admin/reservations/${encodeURIComponent(reservationId)}/drivers`;
-  const closed = data ? ['completed', 'cancelled', 'rejected'].includes(data.reservation_status) : false;
+  const closed = data ? ['completed', 'cancelled', 'rejected', 'expired'].includes(data.reservation_status) : false;
 
   const run = async (action: () => Promise<unknown>) => {
     setSaving(true);

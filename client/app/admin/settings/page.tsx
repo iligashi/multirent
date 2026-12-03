@@ -1,9 +1,30 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import axios from 'axios';
 import api from '@/lib/api';
+import { Notice } from '@/components/app';
 import { Save, Check } from 'lucide-react';
 import { useLanguageStore } from '@/stores/languageStore';
+
+/**
+ * GET /admin/settings returns each value as the JSON text it is stored as, and PUT stores what it
+ * is sent as JSON. Decoding here keeps a save from wrapping every text value in another layer of
+ * quotes (the invoice parses them once, so the layers showed up there).
+ */
+function decodeSetting(value: unknown): unknown {
+  if (typeof value !== 'string') return value;
+  try {
+    return JSON.parse(value);
+  } catch {
+    return value;
+  }
+}
+
+function settingText(value: unknown): string {
+  const decoded = decodeSetting(value);
+  return typeof decoded === 'string' ? decoded : '';
+}
 
 export default function AdminSettingsPage() {
   const { t } = useLanguageStore();
@@ -11,6 +32,9 @@ export default function AdminSettingsPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [saveError, setSaveError] = useState('');
+  /** Minutes kept free after every booking of a car (ADR 13 in nexorarent-api); 0 to 1440. */
+  const [turnaround, setTurnaround] = useState('0');
 
   const [company, setCompany] = useState({
     name: '',
@@ -33,18 +57,19 @@ export default function AdminSettingsPage() {
         setSettings(data.settings);
         const s = data.settings;
         setCompany({
-          name: (s.company_name as string) || '',
-          phone: (s.company_phone as string) || '',
-          email: (s.company_email as string) || '',
-          address: (s.company_address as string) || '',
-          city: (s.company_city as string) || '',
-          whatsapp: (s.whatsapp as string) || '',
-          working_hours_weekday: (s.working_hours_weekday as string) || '',
-          working_hours_weekend: (s.working_hours_weekend as string) || '',
-          facebook: (s.facebook as string) || '',
-          instagram: (s.instagram as string) || '',
-          tiktok: (s.tiktok as string) || '',
+          name: settingText(s.company_name),
+          phone: settingText(s.company_phone),
+          email: settingText(s.company_email),
+          address: settingText(s.company_address),
+          city: settingText(s.company_city),
+          whatsapp: settingText(s.whatsapp),
+          working_hours_weekday: settingText(s.working_hours_weekday),
+          working_hours_weekend: settingText(s.working_hours_weekend),
+          facebook: settingText(s.facebook),
+          instagram: settingText(s.instagram),
+          tiktok: settingText(s.tiktok),
         });
+        setTurnaround(String(Number(decodeSetting(s.turnaround_minutes)) || 0));
       } catch (err) {
         console.error('Failed to fetch settings:', err);
       } finally {
@@ -57,6 +82,7 @@ export default function AdminSettingsPage() {
   const handleSave = async () => {
     setSaving(true);
     setSaved(false);
+    setSaveError('');
     try {
       await api.put('/admin/settings', {
         company_name: company.name,
@@ -70,11 +96,14 @@ export default function AdminSettingsPage() {
         facebook: company.facebook,
         instagram: company.instagram,
         tiktok: company.tiktok,
+        // Sent as a number: the API refuses anything but a whole number of minutes.
+        turnaround_minutes: turnaround.trim() === '' ? 0 : Number(turnaround),
       });
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     } catch (err) {
-      console.error('Failed to save settings:', err);
+      const message = axios.isAxiosError<{ error?: string }>(err) ? err.response?.data?.error : undefined;
+      setSaveError(message || 'Failed to save settings');
     } finally {
       setSaving(false);
     }
@@ -105,6 +134,28 @@ export default function AdminSettingsPage() {
         >
           {saved ? <><Check className="w-4 h-4" /> {t.saved}</> : saving ? t.saving : <><Save className="w-4 h-4" /> {t.saveChanges}</>}
         </button>
+      </div>
+
+      {saveError && <Notice tone="danger">{saveError}</Notice>}
+
+      {/* Bookings */}
+      <div className="bg-card rounded-xl border border-line shadow-sm p-6">
+        <h2 className="text-base font-semibold text-ink mb-5">{t.bookings}</h2>
+        <div className="max-w-sm">
+          <label htmlFor="turnaround-minutes" className={labelClass}>{t.turnaroundMinutes}</label>
+          <input
+            id="turnaround-minutes"
+            type="number"
+            min={0}
+            max={1440}
+            step={1}
+            inputMode="numeric"
+            className={inputClass}
+            value={turnaround}
+            onChange={e => setTurnaround(e.target.value)}
+          />
+          <p className="mt-1.5 text-xs text-ink-muted">{t.turnaroundHint}</p>
+        </div>
       </div>
 
       {/* Company Info */}
