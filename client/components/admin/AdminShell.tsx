@@ -150,6 +150,8 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
 
   const companyItems: NavItem[] = [
     ...(company ? companyNav : []),
+    // Owners and administrators (staff.manage); never in a support session, which the API refuses too.
+    ...(canSeeSupportAccess ? [{ href: '/admin/staff', icon: UsersRound, labelKey: 'adminStaffLabel' as const }] : []),
     ...(canSeeSupportAccess ? [{ href: '/admin/support-access', icon: ShieldCheck, labelKey: 'supportAccessTitle' as const }] : []),
   ];
   const platformItems: NavItem[] = canUsePlatform
