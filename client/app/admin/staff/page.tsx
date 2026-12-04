@@ -67,7 +67,8 @@ export default function AdminStaffPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
-  const [branches, setBranches] = useState<Branch[]>([]);
+  const [branches, setBranches] = useState<Branch[] | null>(null);
+  const [branchesFailed, setBranchesFailed] = useState(false);
   const [scoping, setScoping] = useState<StaffMember | null>(null);
   const [chosenBranches, setChosenBranches] = useState<Set<string>>(new Set());
 
@@ -88,12 +89,17 @@ export default function AdminStaffPage() {
       .finally(() => {
         if (current) setLoading(false);
       });
-    // The names of the branches a member is limited to; without them the page still works.
+    // The names of the branches a member is limited to; without them the page still works, but
+    // branches cannot be set (saving would send an empty list, which means the whole company).
     api.get<{ branches: Branch[] }>('/admin/branches')
       .then(({ data }) => {
-        if (current) setBranches(data.branches);
+        if (!current) return;
+        setBranches(data.branches);
+        setBranchesFailed(false);
       })
-      .catch(() => {});
+      .catch(() => {
+        if (current) setBranchesFailed(true);
+      });
     return () => {
       current = false;
     };
@@ -216,7 +222,7 @@ export default function AdminStaffPage() {
   const branchNames = (member: StaffMember) =>
     member.branch_ids.length === 0
       ? t.staffAllBranches
-      : member.branch_ids.map((id) => branches.find((b) => b.id === id)?.name ?? id).join(', ');
+      : member.branch_ids.map((id) => branches?.find((b) => b.id === id)?.name ?? id).join(', ');
 
   const openBranches = (member: StaffMember) => {
     setScoping(member);
@@ -234,7 +240,7 @@ export default function AdminStaffPage() {
 
   const saveBranches = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!scoping) return;
+    if (!scoping || !branches) return;
     setSaving(true);
     setError('');
     try {
@@ -408,17 +414,21 @@ export default function AdminStaffPage() {
         <form onSubmit={saveBranches} className="space-y-4">
           {error && <Notice tone="danger">{error}</Notice>}
           <p className="text-sm text-ink-muted">{t.staffBranchesHint}</p>
-          <fieldset className="space-y-2 rounded-lg border border-line p-3">
-            {branches.map((branch) => (
-              <label key={branch.id} className="flex items-center gap-2 text-sm text-ink">
-                <input type="checkbox" className="h-4 w-4 rounded border-line" checked={chosenBranches.has(branch.id)} onChange={() => toggleBranch(branch.id)} />
-                {branch.name}{branch.city ? ` · ${branch.city}` : ''}
-              </label>
-            ))}
-          </fieldset>
+          {branchesFailed && <Notice tone="danger">{t.staffBranchesLoadFailed}</Notice>}
+          {!branches && !branchesFailed && <LoadingState />}
+          {branches && (
+            <fieldset className="space-y-2 rounded-lg border border-line p-3">
+              {branches.map((branch) => (
+                <label key={branch.id} className="flex items-center gap-2 text-sm text-ink">
+                  <input type="checkbox" className="h-4 w-4 rounded border-line" checked={chosenBranches.has(branch.id)} onChange={() => toggleBranch(branch.id)} />
+                  {branch.name}{branch.city ? ` · ${branch.city}` : ''}
+                </label>
+              ))}
+            </fieldset>
+          )}
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="secondary" onClick={() => setScoping(null)}>{t.cancel}</Button>
-            <Button type="submit" loading={saving}>{t.save}</Button>
+            <Button type="submit" loading={saving} disabled={!branches}>{t.save}</Button>
           </div>
         </form>
       </Modal>
