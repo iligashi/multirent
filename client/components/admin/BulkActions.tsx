@@ -17,15 +17,30 @@ export interface BulkOutcome {
 /** The most ids the API takes in one request. */
 const MaxIds = 100;
 
+/** A later request of {@link runBulk} failed: `outcomes` are those of the requests already done. */
+export class BulkInterrupted extends Error {
+  constructor(readonly outcomes: BulkOutcome[], readonly reason: unknown) {
+    super('Bulk action interrupted');
+    this.name = 'BulkInterrupted';
+  }
+}
+
+const errorOf = (err: unknown) => (axios.isAxiosError<{ error?: string }>(err) ? err.response?.data?.error : undefined);
+
 /**
  * Sends one bulk action, `MaxIds` ids at a time. Every id is answered on its own: those the API
- * could not change come back with the reason, and the others are done.
+ * could not change come back with the reason, and the others are done. If a request fails after
+ * others went through, it throws {@link BulkInterrupted} with what those did.
  */
 export async function runBulk(path: string, ids: string[], body: Record<string, unknown> = {}): Promise<BulkOutcome[]> {
   const outcomes: BulkOutcome[] = [];
   for (let start = 0; start < ids.length; start += MaxIds) {
-    const { data } = await api.post<{ results: BulkOutcome[] }>(path, { ...body, ids: ids.slice(start, start + MaxIds) });
-    outcomes.push(...data.results);
+    try {
+      const { data } = await api.post<{ results: BulkOutcome[] }>(path, { ...body, ids: ids.slice(start, start + MaxIds) });
+      outcomes.push(...data.results);
+    } catch (err) {
+      throw outcomes.length > 0 ? new BulkInterrupted(outcomes, err) : err;
+    }
   }
   return outcomes;
 }
@@ -76,19 +91,29 @@ export function BulkBar({ selection, actions, onDone }: {
   const [report, setReport] = useState<{ done: number; failed: BulkOutcome[] } | { error: string } | null>(null);
   const { selected } = selection;
 
+  const finish = (outcomes: BulkOutcome[]) => {
+    const failed = outcomes.filter((outcome) => !outcome.ok);
+    setReport({ done: outcomes.length - failed.length, failed });
+    selection.keep(failed.map((outcome) => outcome.id));
+    onDone(outcomes);
+  };
+
   const send = async (action: BulkAction) => {
     setAsking(null);
     setBusy(action.label);
     setReport(null);
+    const ids = selected;
     try {
-      const outcomes = await action.run(selected);
-      const failed = outcomes.filter((outcome) => !outcome.ok);
-      setReport({ done: outcomes.length - failed.length, failed });
-      selection.keep(failed.map((outcome) => outcome.id));
-      onDone(outcomes);
+      finish(await action.run(ids));
     } catch (err) {
-      const message = axios.isAxiosError<{ error?: string }>(err) ? err.response?.data?.error : undefined;
-      setReport({ error: message || t.bulkFailed });
+      if (err instanceof BulkInterrupted) {
+        // Some requests went through: show and apply what they did; the rest were not sent.
+        const answered = new Set(err.outcomes.map((outcome) => outcome.id));
+        const reason = errorOf(err.reason) || t.bulkNotSent;
+        finish([...err.outcomes, ...ids.filter((id) => !answered.has(id)).map((id) => ({ id, ok: false, error: reason }))]);
+      } else {
+        setReport({ error: errorOf(err) || t.bulkFailed });
+      }
     } finally {
       setBusy(null);
     }
