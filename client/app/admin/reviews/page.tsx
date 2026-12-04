@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import api from '@/lib/api';
 import { formatDate, cn } from '@/lib/utils';
 import DataTable from '@/components/admin/DataTable';
+import { BulkBar, runBulk, useSelection } from '@/components/admin/BulkActions';
 import AdminBadge from '@/components/admin/AdminBadge';
 import { Star, Check, X, MessageSquare, Trash2, Eye } from 'lucide-react';
 import { useLanguageStore } from '@/stores/languageStore';
@@ -127,6 +128,13 @@ export default function AdminReviewsPage() {
 
   useEffect(() => { fetchReviews(); }, [statusFilter, page]);
   useEffect(() => { fetchStats(); }, []);
+
+  const selection = useSelection(useMemo(() => reviews.map(r => r.id), [reviews]));
+  const setApproved = (approved: boolean) => (ids: string[]) => runBulk('/admin/reviews/bulk/approval', ids, { approved });
+  const bulkActions = [
+    { label: t.bulkApprove, run: setApproved(true), variant: 'primary' as const },
+    { label: t.bulkHide, run: setApproved(false) },
+  ];
 
   /** Updates a review's status in the list, or drops it when it no longer matches the open tab. */
   const applyStatus = (id: string, status: ReviewStatus) => {
@@ -340,12 +348,20 @@ export default function AdminReviewsPage() {
         ))}
       </div>
 
+      {/* The list and the counts are reloaded after a bulk change. */}
+      <BulkBar selection={selection} actions={bulkActions} onDone={() => { fetchReviews(); fetchStats(); }} />
+
       {/* Table */}
       <DataTable
         columns={columns}
         data={reviews}
         loading={loading}
         emptyMessage={t.noDataAvailable}
+        selection={{
+          state: selection,
+          rowId: (r) => r.id,
+          rowLabel: (r) => t.bulkSelectRow.replace('{name}', [r.first_name, r.last_name].filter(Boolean).join(' ') || r.id),
+        }}
       />
 
       {/* Pagination */}

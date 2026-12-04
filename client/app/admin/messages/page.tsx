@@ -1,11 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import api from '@/lib/api';
 import { formatDateTime, cn } from '@/lib/utils';
 import { Mail, MailOpen, X } from 'lucide-react';
 import type { ContactMessage } from '@/types';
 import { useLanguageStore } from '@/stores/languageStore';
+import { BulkBar, SelectBox, runBulk, useSelection, type BulkOutcome } from '@/components/admin/BulkActions';
 
 export default function AdminMessagesPage() {
   const { t } = useLanguageStore();
@@ -43,6 +44,13 @@ export default function AdminMessagesPage() {
 
   const unreadCount = messages.filter(m => !m.is_read).length;
 
+  const selection = useSelection(useMemo(() => messages.map(m => m.id), [messages]));
+  const bulkActions = [{ label: t.bulkMarkRead, run: (ids: string[]) => runBulk('/admin/messages/bulk/read', ids) }];
+  const applyRead = (outcomes: BulkOutcome[]) => {
+    const read = new Set(outcomes.filter(o => o.ok).map(o => o.id));
+    setMessages(prev => prev.map(m => read.has(m.id) ? { ...m, is_read: true } : m));
+  };
+
   if (loading) {
     return (
       <div className="space-y-6">
@@ -63,6 +71,8 @@ export default function AdminMessagesPage() {
         )}
       </div>
 
+      <BulkBar selection={selection} actions={bulkActions} onDone={applyRead} />
+
       {messages.length === 0 ? (
         <div className="bg-card rounded-xl border border-line shadow-sm p-12 text-center">
           <Mail className="w-12 h-12 text-slate-300 mx-auto mb-3" />
@@ -70,27 +80,33 @@ export default function AdminMessagesPage() {
         </div>
       ) : (
         <div className="bg-card rounded-xl border border-line shadow-sm divide-y divide-line">
+          <div className="flex items-center gap-4 px-6 py-2.5 bg-slate-50/80">
+            <SelectBox checked={selection.allSelected} onChange={selection.toggleAll} label={t.bulkSelectAll} />
+            <span className="text-xs font-semibold uppercase tracking-wide text-ink-muted">{t.messages}</span>
+          </div>
           {messages.map(msg => (
-            <button
-              key={msg.id}
-              onClick={() => openMessage(msg)}
-              className={cn(
-                'w-full text-left px-6 py-4 hover:bg-slate-50 transition-colors flex items-start gap-4',
-                !msg.is_read && 'bg-blue-50/50'
-              )}
-            >
-              <div className="mt-0.5">
-                {msg.is_read ? <MailOpen className="w-5 h-5 text-slate-400" /> : <Mail className="w-5 h-5 text-primary" />}
+            <div key={msg.id} className={cn('flex items-start gap-4 pl-6', !msg.is_read && 'bg-blue-50/50')}>
+              <div className="pt-[1.15rem]">
+                <SelectBox checked={selection.selected.includes(msg.id)} onChange={() => selection.toggle(msg.id)}
+                  label={t.bulkSelectRow.replace('{name}', msg.name)} />
               </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center justify-between gap-2">
-                  <p className={cn('text-sm truncate', !msg.is_read ? 'font-semibold text-ink' : 'font-medium text-slate-700')}>{msg.name}</p>
-                  <span className="text-xs text-slate-400 whitespace-nowrap">{formatDateTime(msg.created_at)}</span>
+              <button
+                onClick={() => openMessage(msg)}
+                className="flex-1 min-w-0 text-left pr-6 py-4 hover:bg-slate-50 transition-colors flex items-start gap-4"
+              >
+                <div className="mt-0.5">
+                  {msg.is_read ? <MailOpen className="w-5 h-5 text-slate-400" /> : <Mail className="w-5 h-5 text-primary" />}
                 </div>
-                <p className="text-sm text-slate-600 truncate">{msg.subject || t.noSubject}</p>
-                <p className="text-xs text-slate-400 truncate mt-0.5">{msg.message}</p>
-              </div>
-            </button>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className={cn('text-sm truncate', !msg.is_read ? 'font-semibold text-ink' : 'font-medium text-slate-700')}>{msg.name}</p>
+                    <span className="text-xs text-slate-400 whitespace-nowrap">{formatDateTime(msg.created_at)}</span>
+                  </div>
+                  <p className="text-sm text-slate-600 truncate">{msg.subject || t.noSubject}</p>
+                  <p className="text-xs text-slate-400 truncate mt-0.5">{msg.message}</p>
+                </div>
+              </button>
+            </div>
           ))}
         </div>
       )}

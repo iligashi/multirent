@@ -1,11 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import axios from 'axios';
 import api from '@/lib/api';
 import { formatPrice, formatDate } from '@/lib/utils';
 import DataTable from '@/components/admin/DataTable';
+import { BulkBar, runBulk, useSelection } from '@/components/admin/BulkActions';
 import AdminBadge from '@/components/admin/AdminBadge';
 import RentalDriversPanel, { driverProblemLabel, pickupRefusalCodes } from '@/components/admin/RentalDriversPanel';
 import { Notice } from '@/components/app';
@@ -59,6 +60,14 @@ export default function AdminReservationsPage() {
   };
 
   useEffect(() => { fetchReservations(); }, [statusFilter, search, page]);
+
+  const selection = useSelection(useMemo(() => reservations.map(r => r.id), [reservations]));
+  const setStatuses = (status: ReservationStatus) => (ids: string[]) => runBulk('/admin/reservations/bulk/status', ids, { status });
+  const bulkActions = [
+    { label: t.bulkConfirm, run: setStatuses('confirmed'), variant: 'primary' as const },
+    { label: t.bulkComplete, run: setStatuses('completed') },
+    { label: t.bulkCancelBookings, run: setStatuses('cancelled'), variant: 'danger' as const, confirm: t.bulkCancelBookingsAsk },
+  ];
 
   const updateStatus = async (id: string, status: ReservationStatus, adminNotes?: string) => {
     setUpdatingStatus(true);
@@ -214,12 +223,16 @@ export default function AdminReservationsPage() {
         />
       </div>
 
+      {/* The list is reloaded after a bulk change: a booking may leave the open tab. */}
+      <BulkBar selection={selection} actions={bulkActions} onDone={() => fetchReservations()} />
+
       <DataTable
         columns={columns}
         data={reservations}
         loading={loading}
         emptyMessage={t.noReservationsFound}
         onRowClick={(r) => setSelectedRes(r as unknown as Reservation)}
+        selection={{ state: selection, rowId: (r) => r.id, rowLabel: (r) => t.bulkSelectRow.replace('{name}', r.reservation_no) }}
       />
 
       {/* Pagination */}

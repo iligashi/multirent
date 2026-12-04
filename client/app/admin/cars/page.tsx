@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import api from '@/lib/api';
 import { formatPrice } from '@/lib/utils';
 import DataTable from '@/components/admin/DataTable';
+import { BulkBar, runBulk, useSelection, type BulkOutcome } from '@/components/admin/BulkActions';
 import AdminBadge from '@/components/admin/AdminBadge';
 import { Plus, Search } from 'lucide-react';
 import type { Car } from '@/types';
@@ -35,6 +36,18 @@ export default function AdminCarsPage() {
   };
 
   useEffect(() => { fetchCars(); }, [search, categoryFilter]);
+
+  const selection = useSelection(useMemo(() => cars.map(c => c.id), [cars]));
+  const setAvailable = (isAvailable: boolean) => (ids: string[]) =>
+    runBulk('/admin/cars/bulk/availability', ids, { is_available: isAvailable });
+  const bulkActions = [
+    { label: t.bulkMakeAvailable, run: setAvailable(true) },
+    { label: t.bulkMakeUnavailable, run: setAvailable(false) },
+  ];
+  /** The cars done take the new availability; which one is told by the action, so it is read back. */
+  const applyAvailability = (outcomes: BulkOutcome[]) => {
+    if (outcomes.some(o => o.ok)) fetchCars();
+  };
 
   const toggleAvailability = async (id: string) => {
     try {
@@ -125,7 +138,10 @@ export default function AdminCarsPage() {
         </select>
       </div>
 
-      <DataTable columns={columns} data={cars} loading={loading} emptyMessage={t.noCarsFound} />
+      <BulkBar selection={selection} actions={bulkActions} onDone={applyAvailability} />
+
+      <DataTable columns={columns} data={cars} loading={loading} emptyMessage={t.noCarsFound}
+        selection={{ state: selection, rowId: (car) => car.id, rowLabel: (car) => t.bulkSelectRow.replace('{name}', `${car.brand} ${car.model}`) }} />
     </div>
   );
 }
