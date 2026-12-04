@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import axios from 'axios';
 import api, { setAccessToken } from '@/lib/api';
 import Modal from '@/components/ui/Modal';
@@ -18,17 +18,20 @@ export class RecentSignInCancelled extends Error {
 const errorCode = (err: unknown) =>
   axios.isAxiosError<{ code?: string }>(err) ? err.response?.data?.code : undefined;
 
-type Pending = { resolve: () => void; reject: (reason: unknown) => void };
+type Waiter = { resolve: () => void; reject: (reason: unknown) => void };
 
 /**
  * Sensitive actions need a sign-in from the last few minutes (ADR 19 in nexorarent-api). `guard`
  * runs a request; when the API answers `recent_sign_in_required`, it asks for the password (and
  * the two-factor code when the API wants it), renews the access token and sends the request once
- * more. Closing the prompt rejects with {@link RecentSignInCancelled}. Render `dialog` once.
+ * more. Requests refused while the prompt is open wait for the same answer. Closing the prompt
+ * rejects them with {@link RecentSignInCancelled}. Render `dialog` once.
  */
 export function useRecentSignIn() {
   const { t } = useLanguageStore();
-  const [pending, setPending] = useState<Pending | null>(null);
+  const [open, setOpen] = useState(false);
+  // Every request waiting for the prompt: all are retried, or all cancelled, together.
+  const waiters = useRef<Waiter[]>([]);
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
   const [needsCode, setNeedsCode] = useState(false);
@@ -41,26 +44,34 @@ export function useRecentSignIn() {
     } catch (err) {
       if (errorCode(err) !== 'recent_sign_in_required') throw err;
       await new Promise<void>((resolve, reject) => {
-        setPassword('');
-        setCode('');
-        setNeedsCode(false);
-        setError('');
-        setPending({ resolve, reject });
+        if (waiters.current.length === 0) {
+          setPassword('');
+          setCode('');
+          setNeedsCode(false);
+          setError('');
+        }
+        waiters.current.push({ resolve, reject });
+        setOpen(true);
       });
       return request();
     }
   }, []);
 
-  const close = () => {
-    pending?.reject(new RecentSignInCancelled());
-    setPending(null);
+  /** Settles every waiting request at once and closes the prompt. */
+  const settle = (settleOne: (waiter: Waiter) => void) => {
+    const waiting = waiters.current;
+    waiters.current = [];
+    setOpen(false);
     setPassword('');
     setCode('');
+    waiting.forEach(settleOne);
   };
+
+  const close = () => settle((waiter) => waiter.reject(new RecentSignInCancelled()));
 
   const confirm = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!pending) return;
+    if (waiters.current.length === 0) return;
     setChecking(true);
     setError('');
     try {
@@ -69,10 +80,7 @@ export function useRecentSignIn() {
         ...(needsCode && code.trim() ? { code: code.trim() } : {}),
       });
       setAccessToken(data.accessToken, 'staff');
-      setPassword('');
-      setCode('');
-      setPending(null);
-      pending.resolve();
+      settle((waiter) => waiter.resolve());
     } catch (err) {
       if (errorCode(err) === 'code_required') {
         setNeedsCode(true);
@@ -86,7 +94,7 @@ export function useRecentSignIn() {
   };
 
   const dialog = (
-    <Modal isOpen={pending !== null} onClose={close} title={t.recentSignInTitle}>
+    <Modal isOpen={open} onClose={close} title={t.recentSignInTitle}>
       <form onSubmit={confirm} className="space-y-4">
         <p className="text-sm text-ink-muted">{t.recentSignInHint}</p>
         {error && <Notice tone="danger">{error}</Notice>}
