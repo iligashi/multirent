@@ -6,6 +6,7 @@ import { Check, Copy, Mail, MapPin, Pencil, UserPlus, UsersRound } from 'lucide-
 import api from '@/lib/api';
 import { formatDateTime } from '@/lib/utils';
 import Modal from '@/components/ui/Modal';
+import { RecentSignInCancelled, useRecentSignIn } from '@/components/admin/RecentSignIn';
 import {
   Button, Card, CardHeader, EmptyState, ErrorState, Field, LoadingState, Notice, PageHeader, StatusBadge, controlClass,
 } from '@/components/app';
@@ -39,6 +40,9 @@ function apiError(err: unknown): string | undefined {
   return axios.isAxiosError<{ error?: string }>(err) ? err.response?.data?.error : undefined;
 }
 
+/** The message to show for a failed change; none when the person closed the password prompt. */
+const failure = (err: unknown, fallback: string) => (err instanceof RecentSignInCancelled ? '' : apiError(err) || fallback);
+
 const nameOf = (member: StaffMember) => [member.first_name, member.last_name].filter(Boolean).join(' ') || member.email;
 
 /**
@@ -49,6 +53,8 @@ const nameOf = (member: StaffMember) => [member.first_name, member.last_name].fi
 export default function AdminStaffPage() {
   const { t } = useLanguageStore();
   const roleLabel = (key: string) => (roleLabels[key] ? t[roleLabels[key]] : key);
+  // Changes that touch an owner ask for the password again when the sign-in is not recent (ADR 19).
+  const { guard, dialog: recentSignInDialog } = useRecentSignIn();
 
   const [staff, setStaff] = useState<CompanyStaff | null>(null);
   const [loading, setLoading] = useState(true);
@@ -130,8 +136,8 @@ export default function AdminStaffPage() {
     setSaving(true);
     setError('');
     try {
-      const { data } = await api.post<{ invitation: CompanyStaff['invitations'][number]; token: string }>(
-        '/admin/staff/invitations', { email: inviteEmail.trim(), role_key: inviteRole });
+      const { data } = await guard(() => api.post<{ invitation: CompanyStaff['invitations'][number]; token: string }>(
+        '/admin/staff/invitations', { email: inviteEmail.trim(), role_key: inviteRole }));
       setStaff((current) => current && {
         ...current,
         invitations: [data.invitation, ...current.invitations.filter((i) => i.email !== data.invitation.email)],
@@ -141,7 +147,7 @@ export default function AdminStaffPage() {
       // The token stays in the fragment, which browsers never send to a server or in a Referer.
       setLink({ email: data.invitation.email, url: `${window.location.origin}/staff/invitation#token=${encodeURIComponent(data.token)}` });
     } catch (err) {
-      setError(apiError(err) || t.staffSaveFailed);
+      setError(failure(err, t.staffSaveFailed));
     } finally {
       setSaving(false);
     }
@@ -161,10 +167,10 @@ export default function AdminStaffPage() {
     setBusyId(id);
     setListError('');
     try {
-      await api.delete(`/admin/staff/invitations/${encodeURIComponent(id)}`);
+      await guard(() => api.delete(`/admin/staff/invitations/${encodeURIComponent(id)}`));
       setStaff((current) => current && { ...current, invitations: current.invitations.filter((i) => i.id !== id) });
     } catch (err) {
-      setListError(apiError(err) || t.staffSaveFailed);
+      setListError(failure(err, t.staffSaveFailed));
     } finally {
       setBusyId(null);
     }
@@ -175,10 +181,10 @@ export default function AdminStaffPage() {
     setBusyId(member.membership_id);
     setListError('');
     try {
-      const { data } = await api.put<{ member: StaffMember }>(`/admin/staff/${encodeURIComponent(member.membership_id)}/status`, { status });
+      const { data } = await guard(() => api.put<{ member: StaffMember }>(`/admin/staff/${encodeURIComponent(member.membership_id)}/status`, { status }));
       replaceMember(data.member);
     } catch (err) {
-      setListError(apiError(err) || t.staffSaveFailed);
+      setListError(failure(err, t.staffSaveFailed));
     } finally {
       setBusyId(null);
     }
@@ -208,12 +214,12 @@ export default function AdminStaffPage() {
     setSaving(true);
     setError('');
     try {
-      const { data } = await api.put<{ member: StaffMember }>(
-        `/admin/staff/${encodeURIComponent(editing.membership_id)}/roles`, { role_keys: [...chosen] });
+      const { data } = await guard(() => api.put<{ member: StaffMember }>(
+        `/admin/staff/${encodeURIComponent(editing.membership_id)}/roles`, { role_keys: [...chosen] }));
       replaceMember(data.member);
       setEditing(null);
     } catch (err) {
-      setError(apiError(err) || t.staffSaveFailed);
+      setError(failure(err, t.staffSaveFailed));
     } finally {
       setSaving(false);
     }
@@ -244,12 +250,12 @@ export default function AdminStaffPage() {
     setSaving(true);
     setError('');
     try {
-      const { data } = await api.put<{ member: StaffMember }>(
-        `/admin/staff/${encodeURIComponent(scoping.membership_id)}/branches`, { branch_ids: [...chosenBranches] });
+      const { data } = await guard(() => api.put<{ member: StaffMember }>(
+        `/admin/staff/${encodeURIComponent(scoping.membership_id)}/branches`, { branch_ids: [...chosenBranches] }));
       replaceMember(data.member);
       setScoping(null);
     } catch (err) {
-      setError(apiError(err) || t.staffSaveFailed);
+      setError(failure(err, t.staffSaveFailed));
     } finally {
       setSaving(false);
     }
@@ -432,6 +438,8 @@ export default function AdminStaffPage() {
           </div>
         </form>
       </Modal>
+
+      {recentSignInDialog}
     </div>
   );
 }
