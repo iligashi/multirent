@@ -48,7 +48,7 @@ export default function Modal({ isOpen, onClose, title, children, maxWidth = 'ma
                 </button>
               </div>
             )}
-            {children}
+            <div className="p-6">{children}</div>
           </motion.div>
         </div>
       )}

@@ -190,6 +190,33 @@ export interface Branch {
 }
 
 /** A storefront brand of the company and the branches it offers; empty means every branch (ADR 16). */
+/** A member of the company's staff (ADR 17 in nexorarent-api). Removed members are not listed; a removal answers with one. */
+export interface StaffMember {
+  membership_id: string;
+  user_id: string;
+  email: string;
+  first_name: string | null;
+  last_name: string | null;
+  status: 'active' | 'suspended' | 'removed';
+  roles: string[];
+  is_you: boolean;
+}
+
+/** An open staff invitation; its link was shown once, when it was made. */
+export interface StaffInvitation {
+  id: string;
+  email: string;
+  role_key: string;
+  expires_at: string;
+}
+
+export interface CompanyStaff {
+  members: StaffMember[];
+  invitations: StaffInvitation[];
+  assignable_roles: string[];
+  manages_owners: boolean;
+}
+
 export interface CompanyBrand {
   id: string;
   slug: string;
