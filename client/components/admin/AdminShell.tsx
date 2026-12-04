@@ -47,6 +47,9 @@ const companyNav: NavItem[] = [
   { href: '/admin/settings', icon: Settings, labelKey: 'adminSettingsLabel' },
 ];
 
+/** The pages open to staff limited to some branches (ADR 18); the first is where they land. */
+const branchAwarePages = ['/admin/reservations', '/admin/branches'];
+
 const roleKeys: Record<StaffCompany['role'], keyof Translations> = {
   owner: 'roleOwner',
   manager: 'roleManager',
@@ -86,9 +89,13 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
     ? { id: supportSession.tenant_id, slug: supportSession.tenant_slug, name: supportSession.tenant_name, status: 'active', role: 'staff' }
     : companies.find((c) => c.id === companyId) ?? null), [supportSession, companies, companyId]);
   // Owners and administrators see who from the platform opened a support session on their company.
-  const canSeeSupportAccess = !supportSession && (company?.role === 'owner' || company?.role === 'manager');
+  // Staff limited to some branches (ADR 18) reach only the pages the API opens to them; the
+  // others would answer 403. A support session always covers the whole company.
+  const scoped = !supportSession && Array.isArray(company?.branch_ids);
+  const canSeeSupportAccess = !scoped && !supportSession && (company?.role === 'owner' || company?.role === 'manager');
   const onPlatformPage = pathname.startsWith(platformHome);
   const onCompanylessPage = onPlatformPage || pathname.startsWith(securityPage);
+  const offScope = scoped && !onCompanylessPage && !branchAwarePages.some((page) => pathname.startsWith(page));
 
   useEffect(() => {
     if (!isLoading && !user) {
@@ -96,8 +103,10 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
     } else if (loaded && !company && canUsePlatform && !onCompanylessPage) {
       // A platform-only user has no company admin to show.
       router.replace(platformHome);
+    } else if (offScope) {
+      router.replace(branchAwarePages[0]);
     }
-  }, [user, isLoading, loaded, company, canUsePlatform, onCompanylessPage, router]);
+  }, [user, isLoading, loaded, company, canUsePlatform, onCompanylessPage, offScope, router]);
 
   // The mobile drawer closes on navigation and on Escape.
   useEffect(() => {
@@ -145,11 +154,11 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
     );
   }
 
-  // Wait for the redirect instead of showing a company page without a company.
-  if (!company && !onCompanylessPage) return null;
+  // Wait for the redirect instead of showing a company page without a company, or one out of scope.
+  if ((!company && !onCompanylessPage) || offScope) return null;
 
   const companyItems: NavItem[] = [
-    ...(company ? companyNav : []),
+    ...(company ? companyNav.filter((item) => !scoped || branchAwarePages.includes(item.href)) : []),
     // Owners and administrators (staff.manage); never in a support session, which the API refuses too.
     ...(canSeeSupportAccess ? [{ href: '/admin/staff', icon: UsersRound, labelKey: 'adminStaffLabel' as const }] : []),
     ...(canSeeSupportAccess ? [{ href: '/admin/support-access', icon: ShieldCheck, labelKey: 'supportAccessTitle' as const }] : []),
