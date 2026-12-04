@@ -15,6 +15,8 @@ export interface StaffCompany {
   name: string;
   status: 'trial' | 'active';
   role: 'owner' | 'manager' | 'staff' | 'driver';
+  /** The only branches they work in (ADR 18 in nexorarent-api); null for the whole company. */
+  branch_ids?: string[] | null;
 }
 
 export interface StaffAccess {
@@ -199,6 +201,8 @@ export interface StaffMember {
   last_name: string | null;
   status: 'active' | 'suspended' | 'removed';
   roles: string[];
+  /** The branches they are limited to; empty for the whole company. */
+  branch_ids: string[];
   is_you: boolean;
 }
 

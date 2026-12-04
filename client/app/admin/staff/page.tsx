@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import axios from 'axios';
-import { Check, Copy, Mail, Pencil, UserPlus, UsersRound } from 'lucide-react';
+import { Check, Copy, Mail, MapPin, Pencil, UserPlus, UsersRound } from 'lucide-react';
 import api from '@/lib/api';
 import { formatDateTime } from '@/lib/utils';
 import Modal from '@/components/ui/Modal';
@@ -10,7 +10,7 @@ import {
   Button, Card, CardHeader, EmptyState, ErrorState, Field, LoadingState, Notice, PageHeader, StatusBadge, controlClass,
 } from '@/components/app';
 import { useLanguageStore } from '@/stores/languageStore';
-import type { CompanyStaff, StaffMember } from '@/types';
+import type { Branch, CompanyStaff, StaffMember } from '@/types';
 
 type Translations = ReturnType<typeof useLanguageStore.getState>['t'];
 
@@ -43,7 +43,7 @@ const nameOf = (member: StaffMember) => [member.first_name, member.last_name].fi
 
 /**
  * The company's own staff (ADR 17 in nexorarent-api): invite colleagues with a role, change roles,
- * suspend or remove access. The API needs staff.manage and refuses what this page hides: changing
+ * limit them to some branches (ADR 18), suspend or remove access. The API needs staff.manage and refuses what this page hides: changing
  * yourself, and owners for anyone but an owner.
  */
 export default function AdminStaffPage() {
@@ -67,6 +67,10 @@ export default function AdminStaffPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
+  const [branches, setBranches] = useState<Branch[]>([]);
+  const [scoping, setScoping] = useState<StaffMember | null>(null);
+  const [chosenBranches, setChosenBranches] = useState<Set<string>>(new Set());
+
   // Bumped by "Try again" to load the list once more.
   const [attempt, setAttempt] = useState(0);
 
@@ -84,6 +88,12 @@ export default function AdminStaffPage() {
       .finally(() => {
         if (current) setLoading(false);
       });
+    // The names of the branches a member is limited to; without them the page still works.
+    api.get<{ branches: Branch[] }>('/admin/branches')
+      .then(({ data }) => {
+        if (current) setBranches(data.branches);
+      })
+      .catch(() => {});
     return () => {
       current = false;
     };
@@ -203,6 +213,42 @@ export default function AdminStaffPage() {
     }
   };
 
+  const branchNames = (member: StaffMember) =>
+    member.branch_ids.length === 0
+      ? t.staffAllBranches
+      : member.branch_ids.map((id) => branches.find((b) => b.id === id)?.name ?? id).join(', ');
+
+  const openBranches = (member: StaffMember) => {
+    setScoping(member);
+    setChosenBranches(new Set(member.branch_ids));
+    setError('');
+  };
+
+  const toggleBranch = (id: string) =>
+    setChosenBranches((set) => {
+      const next = new Set(set);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
+  const saveBranches = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!scoping) return;
+    setSaving(true);
+    setError('');
+    try {
+      const { data } = await api.put<{ member: StaffMember }>(
+        `/admin/staff/${encodeURIComponent(scoping.membership_id)}/branches`, { branch_ids: [...chosenBranches] });
+      replaceMember(data.member);
+      setScoping(null);
+    } catch (err) {
+      setError(apiError(err) || t.staffSaveFailed);
+    } finally {
+      setSaving(false);
+    }
+  };
+
   // The roles offered when editing: what may be given, plus any the member already holds (the legacy one).
   const editable = editing ? [...new Set([...givable, ...editing.roles])] : [];
 
@@ -239,12 +285,22 @@ export default function AdminStaffPage() {
                   </div>
                   <p className="mt-0.5 truncate text-sm text-ink-muted">{member.email}</p>
                   <p className="mt-0.5 text-xs text-ink-muted">{member.roles.map(roleLabel).join(', ') || '—'}</p>
+                  {!member.roles.includes(owner) && (
+                    <p className="mt-0.5 flex items-center gap-1 text-xs text-ink-muted">
+                      <MapPin className="h-3 w-3" aria-hidden /> {branchNames(member)}
+                    </p>
+                  )}
                 </div>
                 {canChange(member) && (
                   <div className="flex flex-wrap items-center gap-2">
                     <Button variant="ghost" size="sm" onClick={() => openRoles(member)} aria-label={`${t.staffEditRoles} ${nameOf(member)}`}>
                       <Pencil className="h-4 w-4" aria-hidden /> {t.staffEditRoles}
                     </Button>
+                    {!member.roles.includes(owner) && (
+                      <Button variant="ghost" size="sm" onClick={() => openBranches(member)} aria-label={`${t.staffBranches} ${nameOf(member)}`}>
+                        <MapPin className="h-4 w-4" aria-hidden /> {t.staffBranches}
+                      </Button>
+                    )}
                     <Button variant="secondary" size="sm" loading={busyId === member.membership_id}
                       onClick={() => setStatus(member, member.status === 'active' ? 'suspended' : 'active')}
                       aria-label={`${member.status === 'active' ? t.staffSuspend : t.staffReactivate} ${nameOf(member)}`}>
@@ -343,6 +399,25 @@ export default function AdminStaffPage() {
           {!managesOwners && <p className="text-xs text-ink-muted">{t.staffOwnersOnly}</p>}
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="secondary" onClick={() => setEditing(null)}>{t.cancel}</Button>
+            <Button type="submit" loading={saving}>{t.save}</Button>
+          </div>
+        </form>
+      </Modal>
+
+      <Modal isOpen={scoping !== null} onClose={() => setScoping(null)} title={scoping ? `${t.staffBranches}: ${nameOf(scoping)}` : ''}>
+        <form onSubmit={saveBranches} className="space-y-4">
+          {error && <Notice tone="danger">{error}</Notice>}
+          <p className="text-sm text-ink-muted">{t.staffBranchesHint}</p>
+          <fieldset className="space-y-2 rounded-lg border border-line p-3">
+            {branches.map((branch) => (
+              <label key={branch.id} className="flex items-center gap-2 text-sm text-ink">
+                <input type="checkbox" className="h-4 w-4 rounded border-line" checked={chosenBranches.has(branch.id)} onChange={() => toggleBranch(branch.id)} />
+                {branch.name}{branch.city ? ` · ${branch.city}` : ''}
+              </label>
+            ))}
+          </fieldset>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button variant="secondary" onClick={() => setScoping(null)}>{t.cancel}</Button>
             <Button type="submit" loading={saving}>{t.save}</Button>
           </div>
         </form>
