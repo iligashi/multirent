@@ -23,6 +23,8 @@ export default function AdminCarsPage() {
       if (search) params.set('search', search);
       if (categoryFilter) params.set('category', categoryFilter);
       params.set('limit', '100');
+      // Staff limited to some branches see the cars based there; for everyone else it is every car.
+      params.set('scope', 'mine');
       const { data } = await api.get(`/admin/cars?${params}`);
       setCars(data.cars);
     } catch (err) {
