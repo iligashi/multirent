@@ -63,6 +63,13 @@ const restoreSupport = async (permissions: string[]): Promise<SupportSession | n
   }
 };
 
+/**
+ * Whether the member works only at some branches of the chosen company (ADR 18 in nexorarent-api).
+ * A support session always covers the whole company.
+ */
+export const selectBranchScoped = (state: Pick<StaffAccessState, 'companies' | 'companyId' | 'supportSession'>) =>
+  !state.supportSession && Array.isArray(state.companies.find((c) => c.id === state.companyId)?.branch_ids);
+
 export const useStaffAccessStore = create<StaffAccessState>((set, get) => ({
   companies: [],
   platformPermissions: [],

@@ -13,7 +13,7 @@ import {
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/stores/authStore';
 import { useLanguageStore } from '@/stores/languageStore';
-import { useStaffAccessStore } from '@/stores/staffAccessStore';
+import { selectBranchScoped, useStaffAccessStore } from '@/stores/staffAccessStore';
 import SupportBanner from '@/components/admin/SupportBanner';
 import { LoadingState, MultiRentLogo, MultiRentMark } from '@/components/app';
 import type { StaffCompany } from '@/types';
@@ -48,7 +48,11 @@ const companyNav: NavItem[] = [
 ];
 
 /** The pages open to staff limited to some branches (ADR 18); the first is where they land. */
-const branchAwarePages = ['/admin/reservations', '/admin/branches'];
+const branchAwarePages = ['/admin', '/admin/reservations', '/admin/cars', '/admin/branches', '/admin/deliveries'];
+
+/** The dashboard is `/admin` itself; every other page also covers the pages below it. */
+const onPage = (pathname: string, page: string) =>
+  page === '/admin' ? pathname === page : pathname === page || pathname.startsWith(`${page}/`);
 
 const roleKeys: Record<StaffCompany['role'], keyof Translations> = {
   owner: 'roleOwner',
@@ -91,11 +95,11 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   // Owners and administrators see who from the platform opened a support session on their company.
   // Staff limited to some branches (ADR 18) reach only the pages the API opens to them; the
   // others would answer 403. A support session always covers the whole company.
-  const scoped = !supportSession && Array.isArray(company?.branch_ids);
+  const scoped = selectBranchScoped({ companies, companyId, supportSession });
   const canSeeSupportAccess = !scoped && !supportSession && (company?.role === 'owner' || company?.role === 'manager');
   const onPlatformPage = pathname.startsWith(platformHome);
   const onCompanylessPage = onPlatformPage || pathname.startsWith(securityPage);
-  const offScope = scoped && !onCompanylessPage && !branchAwarePages.some((page) => pathname.startsWith(page));
+  const offScope = scoped && !onCompanylessPage && !branchAwarePages.some((page) => onPage(pathname, page));
 
   useEffect(() => {
     if (!isLoading && !user) {

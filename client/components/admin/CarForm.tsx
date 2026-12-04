@@ -5,6 +5,7 @@ import api from '@/lib/api';
 import type { Branch, Car, CarImage } from '@/types';
 import { Plus, Trash2, Star, ImageIcon } from 'lucide-react';
 import { useLanguageStore } from '@/stores/languageStore';
+import { selectBranchScoped, useStaffAccessStore } from '@/stores/staffAccessStore';
 
 const categories = ['economy', 'compact', 'sedan', 'suv', 'luxury', 'van', 'sports'] as const;
 const fuelTypes = ['petrol', 'diesel', 'hybrid', 'electric'] as const;
@@ -58,6 +59,8 @@ export default function CarForm({ car, onSubmit, loading }: CarFormProps) {
       .catch(() => setBranches([]));
   }, []);
   const branchChoices = branches.filter(b => b.is_active || b.id === form.home_branch_id);
+  // Staff limited to some branches (ADR 18) must base a car at one of them; the list has only theirs.
+  const scoped = useStaffAccessStore(selectBranchScoped);
 
   // Images state
   const [images, setImages] = useState<CarImage[]>([]);
@@ -208,8 +211,8 @@ export default function CarForm({ car, onSubmit, loading }: CarFormProps) {
             </div>
             <div>
               <label htmlFor="home-branch" className={labelClass}>{t.homeBranch}</label>
-              <select id="home-branch" className={inputClass} value={form.home_branch_id} onChange={e => update('home_branch_id', e.target.value)}>
-                <option value="">{t.noHomeBranch}</option>
+              <select id="home-branch" className={inputClass} value={form.home_branch_id} required={scoped} onChange={e => update('home_branch_id', e.target.value)}>
+                <option value="" disabled={scoped}>{scoped ? t.chooseHomeBranch : t.noHomeBranch}</option>
                 {branchChoices.map(b => (
                   <option key={b.id} value={b.id}>{b.is_active ? b.name : `${b.name} ${t.branchClosedTag}`}</option>
                 ))}
