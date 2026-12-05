@@ -19,8 +19,9 @@ const apiError = (err: unknown) =>
 
 /**
  * The company's MultiRent subscription (ADR 21 in nexorarent-api): plan, status, next charge,
- * card and invoices. Owners only; the API checks it. Saving a card and cancelling need a recent
- * sign-in. With the demo provider the owner picks a test card: no card number is ever typed here.
+ * card and invoices. Owners manage it; saving a card and cancelling need a recent sign-in. With the
+ * demo provider the owner picks a test card: no card number is ever typed here. Administrators see
+ * it read-only (billing.view, ADR 24): the API leaves the card out and the changes are hidden.
  */
 export default function BillingPage() {
   const { t } = useLanguageStore();
@@ -130,7 +131,9 @@ export default function BillingPage() {
         </Card>
       </div>
 
-      {billable && billing.billing_on && (
+      {billable && billing.billing_on && !billing.can_manage && <Notice tone="info">{t.billingViewOnly}</Notice>}
+
+      {billable && billing.billing_on && billing.can_manage && (
         <Card>
           <CardHeader title={t.billingCard} />
           <div className="space-y-4 p-5">

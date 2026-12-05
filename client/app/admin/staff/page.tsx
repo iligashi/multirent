@@ -11,6 +11,7 @@ import {
   Button, Card, CardHeader, EmptyState, ErrorState, Field, LoadingState, Notice, PageHeader, StatusBadge, controlClass,
 } from '@/components/app';
 import { useLanguageStore } from '@/stores/languageStore';
+import { useStaffAccessStore } from '@/stores/staffAccessStore';
 import type { Branch, CompanyStaff, StaffMember } from '@/types';
 
 type Translations = ReturnType<typeof useLanguageStore.getState>['t'];
@@ -49,9 +50,15 @@ const nameOf = (member: StaffMember) => [member.first_name, member.last_name].fi
  * The company's own staff (ADR 17 in nexorarent-api): invite colleagues with a role, change roles,
  * limit them to some branches (ADR 18), suspend or remove access. The API needs staff.manage and refuses what this page hides: changing
  * yourself, and owners for anyone but an owner.
+ *
+ * Without staff.manage, a branch manager sees their own team here instead (ADR 23, /admin/team):
+ * members limited to their branches, invited into those branches, with the roles the API offers.
  */
 export default function AdminStaffPage() {
   const { t } = useLanguageStore();
+  const company = useStaffAccessStore((state) => state.companies.find((c) => c.id === state.companyId));
+  const team = company !== undefined && !(company.permissions ?? []).includes('staff.manage');
+  const base = team ? '/admin/team' : '/admin/staff';
   const roleLabel = (key: string) => (roleLabels[key] ? t[roleLabels[key]] : key);
   // Changes that touch an owner ask for the password again when the sign-in is not recent (ADR 19).
   const { guard, dialog: recentSignInDialog } = useRecentSignIn();
@@ -65,6 +72,7 @@ export default function AdminStaffPage() {
   const [inviting, setInviting] = useState(false);
   const [inviteEmail, setInviteEmail] = useState('');
   const [inviteRole, setInviteRole] = useState('reservation_agent');
+  const [inviteBranches, setInviteBranches] = useState<Set<string>>(new Set());
   const [link, setLink] = useState<{ email: string; url: string } | null>(null);
   const [copied, setCopied] = useState(false);
 
@@ -83,7 +91,7 @@ export default function AdminStaffPage() {
 
   useEffect(() => {
     let current = true;
-    api.get<CompanyStaff>('/admin/staff')
+    api.get<CompanyStaff>(base)
       .then(({ data }) => {
         if (!current) return;
         setStaff(data);
@@ -109,12 +117,14 @@ export default function AdminStaffPage() {
     return () => {
       current = false;
     };
-  }, [attempt]);
+  }, [attempt, base]);
 
   const managesOwners = staff?.manages_owners ?? false;
   /** What the API would refuse anyway: yourself, and an owner unless you are one. */
   const canChange = (member: StaffMember) => !member.is_you && (managesOwners || !member.roles.includes(owner));
   const givable = (staff?.assignable_roles ?? []).filter((key) => managesOwners || key !== owner);
+  // A branch manager picks only from their own branches; everyone else from the company's.
+  const pickable = team ? branches?.filter((branch) => staff?.branch_ids?.includes(branch.id)) ?? null : branches;
 
   const replaceMember = (member: StaffMember) =>
     setStaff((current) => current && {
@@ -128,16 +138,24 @@ export default function AdminStaffPage() {
     setInviting(true);
     setInviteEmail('');
     setInviteRole(givable.includes('reservation_agent') ? 'reservation_agent' : givable[0] ?? '');
+    // A manager of one branch invites into it without choosing.
+    setInviteBranches(new Set(team && staff?.branch_ids?.length === 1 ? staff.branch_ids : []));
     setError('');
   };
 
   const invite = async (event: React.FormEvent) => {
     event.preventDefault();
+    if (team && inviteBranches.size === 0) {
+      setError(t.teamNeedsBranch);
+      return;
+    }
     setSaving(true);
     setError('');
+    // Owners always work across the whole company.
+    const branchIds = inviteRole === owner ? [] : [...inviteBranches];
     try {
       const { data } = await guard(() => api.post<{ invitation: CompanyStaff['invitations'][number]; token: string }>(
-        '/admin/staff/invitations', { email: inviteEmail.trim(), role_key: inviteRole }));
+        `${base}/invitations`, { email: inviteEmail.trim(), role_key: inviteRole, branch_ids: branchIds }));
       setStaff((current) => current && {
         ...current,
         invitations: [data.invitation, ...current.invitations.filter((i) => i.email !== data.invitation.email)],
@@ -167,7 +185,7 @@ export default function AdminStaffPage() {
     setBusyId(id);
     setListError('');
     try {
-      await guard(() => api.delete(`/admin/staff/invitations/${encodeURIComponent(id)}`));
+      await guard(() => api.delete(`${base}/invitations/${encodeURIComponent(id)}`));
       setStaff((current) => current && { ...current, invitations: current.invitations.filter((i) => i.id !== id) });
     } catch (err) {
       setListError(failure(err, t.staffSaveFailed));
@@ -181,7 +199,7 @@ export default function AdminStaffPage() {
     setBusyId(member.membership_id);
     setListError('');
     try {
-      const { data } = await guard(() => api.put<{ member: StaffMember }>(`/admin/staff/${encodeURIComponent(member.membership_id)}/status`, { status }));
+      const { data } = await guard(() => api.put<{ member: StaffMember }>(`${base}/${encodeURIComponent(member.membership_id)}/status`, { status }));
       replaceMember(data.member);
     } catch (err) {
       setListError(failure(err, t.staffSaveFailed));
@@ -215,7 +233,7 @@ export default function AdminStaffPage() {
     setError('');
     try {
       const { data } = await guard(() => api.put<{ member: StaffMember }>(
-        `/admin/staff/${encodeURIComponent(editing.membership_id)}/roles`, { role_keys: [...chosen] }));
+        `${base}/${encodeURIComponent(editing.membership_id)}/roles`, { role_keys: [...chosen] }));
       replaceMember(data.member);
       setEditing(null);
     } catch (err) {
@@ -225,10 +243,10 @@ export default function AdminStaffPage() {
     }
   };
 
-  const branchNames = (member: StaffMember) =>
-    member.branch_ids.length === 0
+  const branchNames = (ids: string[]) =>
+    ids.length === 0
       ? t.staffAllBranches
-      : member.branch_ids.map((id) => branches?.find((b) => b.id === id)?.name ?? id).join(', ');
+      : ids.map((id) => branches?.find((b) => b.id === id)?.name ?? id).join(', ');
 
   const openBranches = (member: StaffMember) => {
     setScoping(member);
@@ -236,22 +254,25 @@ export default function AdminStaffPage() {
     setError('');
   };
 
-  const toggleBranch = (id: string) =>
-    setChosenBranches((set) => {
-      const next = new Set(set);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
+  const toggle = (id: string) => (set: Set<string>) => {
+    const next = new Set(set);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    return next;
+  };
 
   const saveBranches = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!scoping || !branches) return;
+    if (!scoping || !pickable) return;
+    if (team && chosenBranches.size === 0) {
+      setError(t.teamNeedsBranch);
+      return;
+    }
     setSaving(true);
     setError('');
     try {
       const { data } = await guard(() => api.put<{ member: StaffMember }>(
-        `/admin/staff/${encodeURIComponent(scoping.membership_id)}/branches`, { branch_ids: [...chosenBranches] }));
+        `${base}/${encodeURIComponent(scoping.membership_id)}/branches`, { branch_ids: [...chosenBranches] }));
       replaceMember(data.member);
       setScoping(null);
     } catch (err) {
@@ -264,11 +285,28 @@ export default function AdminStaffPage() {
   // The roles offered when editing: what may be given, plus any the member already holds (the legacy one).
   const editable = editing ? [...new Set([...givable, ...editing.roles])] : [];
 
+  const branchPicker = (chosenIds: Set<string>, onToggle: (id: string) => void) => (
+    <>
+      {branchesFailed && <Notice tone="danger">{t.staffBranchesLoadFailed}</Notice>}
+      {!pickable && !branchesFailed && <LoadingState />}
+      {pickable && (
+        <fieldset className="space-y-2 rounded-lg border border-line p-3">
+          {pickable.map((branch) => (
+            <label key={branch.id} className="flex items-center gap-2 text-sm text-ink">
+              <input type="checkbox" className="h-4 w-4 rounded border-line" checked={chosenIds.has(branch.id)} onChange={() => onToggle(branch.id)} />
+              {branch.name}{branch.city ? ` · ${branch.city}` : ''}
+            </label>
+          ))}
+        </fieldset>
+      )}
+    </>
+  );
+
   return (
     <div>
       <PageHeader
-        title={t.adminStaffLabel}
-        description={t.staffDescription}
+        title={team ? t.teamTitle : t.adminStaffLabel}
+        description={team ? t.teamDescription : t.staffDescription}
         actions={staff && (
           <Button onClick={openInvite}>
             <UserPlus className="h-4 w-4" aria-hidden /> {t.staffInvite}
@@ -284,7 +322,7 @@ export default function AdminStaffPage() {
         ) : loadFailed || !staff ? (
           <ErrorState title={t.staffLoadFailed} action={<Button variant="secondary" onClick={() => { setLoading(true); setAttempt((n) => n + 1); }}>{t.tryAgain}</Button>} />
         ) : staff.members.length === 0 ? (
-          <EmptyState icon={UsersRound} title={t.adminStaffLabel} description={t.staffDescription} />
+          <EmptyState icon={UsersRound} title={team ? t.teamTitle : t.adminStaffLabel} description={team ? t.teamDescription : t.staffDescription} />
         ) : (
           <ul className="divide-y divide-line">
             {staff.members.map((member) => (
@@ -299,7 +337,7 @@ export default function AdminStaffPage() {
                   <p className="mt-0.5 text-xs text-ink-muted">{member.roles.map(roleLabel).join(', ') || '—'}</p>
                   {!member.roles.includes(owner) && (
                     <p className="mt-0.5 flex items-center gap-1 text-xs text-ink-muted">
-                      <MapPin className="h-3 w-3" aria-hidden /> {branchNames(member)}
+                      <MapPin className="h-3 w-3" aria-hidden /> {branchNames(member.branch_ids)}
                     </p>
                   )}
                 </div>
@@ -342,6 +380,11 @@ export default function AdminStaffPage() {
                   <p className="mt-0.5 text-xs text-ink-muted">
                     {roleLabel(invitation.role_key)} · {t.staffInvitationExpires.replace('{date}', formatDateTime(invitation.expires_at))}
                   </p>
+                  {invitation.role_key !== owner && (
+                    <p className="mt-0.5 flex items-center gap-1 text-xs text-ink-muted">
+                      <MapPin className="h-3 w-3" aria-hidden /> {branchNames(invitation.branch_ids ?? [])}
+                    </p>
+                  )}
                 </div>
                 {(managesOwners || invitation.role_key !== owner) && (
                   <Button variant="secondary" size="sm" loading={busyId === invitation.id} onClick={() => revoke(invitation.id)}
@@ -371,6 +414,13 @@ export default function AdminStaffPage() {
               </select>
             )}
           </Field>
+          {inviteRole !== owner && (
+            <div className="space-y-2">
+              <p className="text-sm font-medium text-ink">{t.staffBranches}</p>
+              <p className="text-xs text-ink-muted">{team ? t.teamBranchesHint : t.staffInviteBranchesHint}</p>
+              {branchPicker(inviteBranches, (id) => setInviteBranches(toggle(id)))}
+            </div>
+          )}
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="secondary" onClick={() => setInviting(false)}>{t.cancel}</Button>
             <Button type="submit" loading={saving}>{t.staffInvite}</Button>
@@ -419,22 +469,11 @@ export default function AdminStaffPage() {
       <Modal isOpen={scoping !== null} onClose={() => setScoping(null)} title={scoping ? `${t.staffBranches}: ${nameOf(scoping)}` : ''}>
         <form onSubmit={saveBranches} className="space-y-4">
           {error && <Notice tone="danger">{error}</Notice>}
-          <p className="text-sm text-ink-muted">{t.staffBranchesHint}</p>
-          {branchesFailed && <Notice tone="danger">{t.staffBranchesLoadFailed}</Notice>}
-          {!branches && !branchesFailed && <LoadingState />}
-          {branches && (
-            <fieldset className="space-y-2 rounded-lg border border-line p-3">
-              {branches.map((branch) => (
-                <label key={branch.id} className="flex items-center gap-2 text-sm text-ink">
-                  <input type="checkbox" className="h-4 w-4 rounded border-line" checked={chosenBranches.has(branch.id)} onChange={() => toggleBranch(branch.id)} />
-                  {branch.name}{branch.city ? ` · ${branch.city}` : ''}
-                </label>
-              ))}
-            </fieldset>
-          )}
+          <p className="text-sm text-ink-muted">{team ? t.teamBranchesHint : t.staffBranchesHint}</p>
+          {branchPicker(chosenBranches, (id) => setChosenBranches(toggle(id)))}
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="secondary" onClick={() => setScoping(null)}>{t.cancel}</Button>
-            <Button type="submit" loading={saving} disabled={!branches}>{t.save}</Button>
+            <Button type="submit" loading={saving} disabled={!pickable}>{t.save}</Button>
           </div>
         </form>
       </Modal>
