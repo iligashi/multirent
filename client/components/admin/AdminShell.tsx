@@ -101,8 +101,8 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   const permissions = company?.permissions ?? [];
   const canSeeStaff = !scoped && !supportSession && permissions.includes('staff.manage');
   const canSeeSupportAccess = !scoped && !supportSession && permissions.includes('support_sessions.view');
-  // MultiRent's bill is the owners' alone (billing.manage, ADR 21); never in a support session.
-  const canSeeBilling = !scoped && !supportSession && company?.role === 'owner';
+  // Owners manage MultiRent's bill and administrators see it (billing.view, ADR 24); never in a support session.
+  const canSeeBilling = !scoped && !supportSession && permissions.includes('billing.view');
   // A branch manager runs their own team on the Staff page (ADR 23), scoped or not: the same rule
   // the page uses to pick /admin/team.
   const canManageTeam = !supportSession && !permissions.includes('staff.manage') && permissions.includes('staff.branch.manage');

@@ -123,6 +123,8 @@ export interface BillingOverview {
   /** False for the demo provider: no real money moves. */
   live: boolean;
   test_cards: ('approve' | 'decline')[];
+  /** False for someone who may only see billing (billing.view, ADR 24): no card, no changes. */
+  can_manage: boolean;
   plan: { name: string; currency: string; base_price_cents: number; branch_price_cents: number };
   subscription: {
     status: 'trialing' | 'active' | 'past_due' | 'canceled' | 'complimentary';
