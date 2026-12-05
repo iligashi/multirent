@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import axios from 'axios';
-import { CreditCard } from 'lucide-react';
+import { CreditCard, Download } from 'lucide-react';
 import api from '@/lib/api';
+import { downloadFile } from '@/lib/download';
 import { formatCents, formatDate } from '@/lib/utils';
 import { Button, Card, CardHeader, ErrorState, LoadingState, Notice, PageHeader } from '@/components/app';
 import { billingChanged } from '@/components/admin/BillingBanner';
@@ -38,6 +39,15 @@ export default function BillingPage() {
       current = false;
     };
   }, [t.billingLoadFailed]);
+
+  const downloadInvoice = async (invoice: BillingOverview['invoices'][number]) => {
+    setError('');
+    try {
+      await downloadFile(`/admin/billing/invoices/${encodeURIComponent(invoice.id)}/pdf`, `${invoice.number}.pdf`);
+    } catch {
+      setError(t.billingPdfFailed);
+    }
+  };
 
   /** Runs a change; the API answers with the new overview, or an error such as a declined card. */
   const change = async (key: string, request: () => Promise<{ data: BillingOverview }>) => {
@@ -175,11 +185,12 @@ export default function BillingPage() {
                 <th className="px-4 py-3 font-medium">{t.billingInvoiceBranches}</th>
                 <th className="px-4 py-3 font-medium">{t.billingInvoiceAmount}</th>
                 <th className="px-4 py-3 font-medium">{t.billingStatus}</th>
+                <th className="px-4 py-3 font-medium"><span className="sr-only">{t.billingInvoicePdf}</span></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
               {billing.invoices.length === 0 && (
-                <tr><td colSpan={5} className="px-4 py-6 text-center text-ink-muted">{t.billingNoInvoices}</td></tr>
+                <tr><td colSpan={6} className="px-4 py-6 text-center text-ink-muted">{t.billingNoInvoices}</td></tr>
               )}
               {billing.invoices.map((invoice) => (
                 <tr key={invoice.id}>
@@ -195,6 +206,13 @@ export default function BillingPage() {
                           {t.billingFailed}
                         </span>
                       )}
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    <button type="button" onClick={() => downloadInvoice(invoice)}
+                      aria-label={t.billingInvoicePdfLabel.replace('{number}', invoice.number)}
+                      className="inline-flex items-center gap-1 rounded-lg border border-line px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50">
+                      <Download className="h-3.5 w-3.5" aria-hidden /> {t.billingInvoicePdf}
+                    </button>
                   </td>
                 </tr>
               ))}
