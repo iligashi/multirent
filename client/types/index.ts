@@ -17,6 +17,8 @@ export interface StaffCompany {
   role: 'owner' | 'manager' | 'staff' | 'driver';
   /** The only branches they work in (ADR 18 in nexorarent-api); null for the whole company. */
   branch_ids?: string[] | null;
+  /** What their roles allow here; the API still checks every request. */
+  permissions?: string[];
 }
 
 export interface StaffAccess {
@@ -253,6 +255,8 @@ export interface StaffInvitation {
   email: string;
   role_key: string;
   expires_at: string;
+  /** The branches whoever accepts is limited to; empty for the whole company. */
+  branch_ids: string[];
 }
 
 export interface CompanyStaff {
@@ -260,6 +264,8 @@ export interface CompanyStaff {
   invitations: StaffInvitation[];
   assignable_roles: string[];
   manages_owners: boolean;
+  /** Only on a branch manager's team (ADR 23 in nexorarent-api): the branches they manage. */
+  branch_ids?: string[];
 }
 
 export interface CompanyBrand {
