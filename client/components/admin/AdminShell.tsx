@@ -97,11 +97,15 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   // Staff limited to some branches (ADR 18) reach only the pages the API opens to them; the
   // others would answer 403. A support session always covers the whole company.
   const scoped = selectBranchScoped({ companies, companyId, supportSession });
-  const canSeeSupportAccess = !scoped && !supportSession && (company?.role === 'owner' || company?.role === 'manager');
+  // What the user's roles allow in this company (from /auth/staff/access); the API checks each request.
+  const permissions = company?.permissions ?? [];
+  const canSeeStaff = !scoped && !supportSession && permissions.includes('staff.manage');
+  const canSeeSupportAccess = !scoped && !supportSession && permissions.includes('support_sessions.view');
   // MultiRent's bill is the owners' alone (billing.manage, ADR 21); never in a support session.
   const canSeeBilling = !scoped && !supportSession && company?.role === 'owner';
-  // A branch manager runs their own team on the Staff page (ADR 23), scoped or not.
-  const canManageTeam = !supportSession && !canSeeSupportAccess && (company?.permissions ?? []).includes('staff.branch.manage');
+  // A branch manager runs their own team on the Staff page (ADR 23), scoped or not: the same rule
+  // the page uses to pick /admin/team.
+  const canManageTeam = !supportSession && !permissions.includes('staff.manage') && permissions.includes('staff.branch.manage');
   const scopedPages = canManageTeam ? [...branchAwarePages, '/admin/staff'] : branchAwarePages;
   const onPlatformPage = pathname.startsWith(platformHome);
   const onCompanylessPage = onPlatformPage || pathname.startsWith(securityPage);
@@ -170,7 +174,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   const companyItems: NavItem[] = [
     ...(company ? companyNav.filter((item) => !scoped || branchAwarePages.includes(item.href)) : []),
     // Owners and administrators (staff.manage); never in a support session, which the API refuses too.
-    ...(canSeeSupportAccess ? [{ href: '/admin/staff', icon: UsersRound, labelKey: 'adminStaffLabel' as const }] : []),
+    ...(canSeeStaff ? [{ href: '/admin/staff', icon: UsersRound, labelKey: 'adminStaffLabel' as const }] : []),
     ...(canManageTeam ? [{ href: '/admin/staff', icon: UsersRound, labelKey: 'teamTitle' as const }] : []),
     ...(canSeeSupportAccess ? [{ href: '/admin/support-access', icon: ShieldCheck, labelKey: 'supportAccessTitle' as const }] : []),
     ...(canSeeBilling ? [{ href: '/admin/billing', icon: CreditCard, labelKey: 'adminBillingLabel' as const }] : []),
