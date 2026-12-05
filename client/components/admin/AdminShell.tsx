@@ -100,9 +100,12 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   const canSeeSupportAccess = !scoped && !supportSession && (company?.role === 'owner' || company?.role === 'manager');
   // MultiRent's bill is the owners' alone (billing.manage, ADR 21); never in a support session.
   const canSeeBilling = !scoped && !supportSession && company?.role === 'owner';
+  // A branch manager runs their own team on the Staff page (ADR 23), scoped or not.
+  const canManageTeam = !supportSession && !canSeeSupportAccess && (company?.permissions ?? []).includes('staff.branch.manage');
+  const scopedPages = canManageTeam ? [...branchAwarePages, '/admin/staff'] : branchAwarePages;
   const onPlatformPage = pathname.startsWith(platformHome);
   const onCompanylessPage = onPlatformPage || pathname.startsWith(securityPage);
-  const offScope = scoped && !onCompanylessPage && !branchAwarePages.some((page) => onPage(pathname, page));
+  const offScope = scoped && !onCompanylessPage && !scopedPages.some((page) => onPage(pathname, page));
 
   useEffect(() => {
     if (!isLoading && !user) {
@@ -168,6 +171,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
     ...(company ? companyNav.filter((item) => !scoped || branchAwarePages.includes(item.href)) : []),
     // Owners and administrators (staff.manage); never in a support session, which the API refuses too.
     ...(canSeeSupportAccess ? [{ href: '/admin/staff', icon: UsersRound, labelKey: 'adminStaffLabel' as const }] : []),
+    ...(canManageTeam ? [{ href: '/admin/staff', icon: UsersRound, labelKey: 'teamTitle' as const }] : []),
     ...(canSeeSupportAccess ? [{ href: '/admin/support-access', icon: ShieldCheck, labelKey: 'supportAccessTitle' as const }] : []),
     ...(canSeeBilling ? [{ href: '/admin/billing', icon: CreditCard, labelKey: 'adminBillingLabel' as const }] : []),
   ];
