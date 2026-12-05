@@ -543,6 +543,8 @@ function BillingDialog({ company, canManage, onClose }: { company: PlatformCompa
       {!billing && !error && <p className="text-sm text-ink-muted">{t.loading}</p>}
       {billing && sub && (
         <>
+          {!billing.billing_on && <p className="rounded-lg bg-blue-50 px-3 py-2 text-sm text-blue-800">{t.billingOff}</p>}
+          {billing.billing_on && !billing.live && <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">{t.billingDemoNotice}</p>}
           <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
             <dt className="text-ink-muted">{t.billingStatus}</dt>
             <dd className="font-medium text-ink">{statusLine}</dd>
@@ -552,13 +554,32 @@ function BillingDialog({ company, canManage, onClose }: { company: PlatformCompa
             <dd className="text-ink">{billing.active_branches}</dd>
             <dt className="text-ink-muted">{t.billingNextCharge}</dt>
             <dd className="text-ink">
-              {billing.next_charge_at
+              {sub.status === 'past_due' || sub.status === 'canceled'
+                ? t.billingDueNow.replace('{amount}', formatCents(billing.next_charge_cents, billing.plan.currency))
+                : billing.next_charge_at
                 ? t.billingNextChargeOn.replace('{amount}', formatCents(billing.next_charge_cents, billing.plan.currency)).replace('{date}', date(billing.next_charge_at))
                 : t.billingNoNextCharge}
             </dd>
-            <dt className="text-ink-muted">{t.billingInvoices}</dt>
-            <dd className="text-ink">{billing.invoices.length}</dd>
           </dl>
+          <div className="space-y-1">
+            <p className="text-sm font-medium text-ink">{t.billingInvoices}</p>
+            {billing.invoices.length === 0
+              ? <p className="text-sm text-ink-muted">{t.billingNoInvoices}</p>
+              : (
+                <ul className="max-h-48 divide-y divide-line overflow-y-auto rounded-lg border border-line text-sm">
+                  {billing.invoices.map((invoice) => (
+                    <li key={invoice.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2">
+                      <span className="font-medium text-ink">{invoice.number}</span>
+                      <span className="text-slate-600">{formatDate(invoice.period_start)} – {formatDate(invoice.period_end)}</span>
+                      <span className="tabular-nums text-slate-700">{formatCents(invoice.total_cents, invoice.currency)}</span>
+                      {invoice.status === 'paid'
+                        ? <span className="ml-auto rounded bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">{t.billingPaid}</span>
+                        : <span className="ml-auto rounded bg-red-50 px-2 py-0.5 text-xs font-medium text-red-700" title={invoice.failure_reason ?? undefined}>{t.billingFailed}</span>}
+                    </li>
+                  ))}
+                </ul>
+              )}
+          </div>
           <p className={billing.standing.value === 'ok' ? 'text-sm text-emerald-700' : 'text-sm font-medium text-red-700'}>
             {standing}{billing.standing.may_suspend ? ` · ${t.billingMaySuspend}` : ''}
           </p>
