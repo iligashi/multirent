@@ -69,6 +69,7 @@ export default function BillingPage() {
   const money = (cents: number) => formatCents(cents, plan.currency);
   const date = (value: string | null) => (value ? formatDate(value) : '—');
   const billable = sub.status !== 'complimentary';
+  const overdue = sub.status === 'past_due' || sub.status === 'canceled';
 
   const statusLine = sub.cancel_at_period_end
     ? t.billingEndsOn.replace('{date}', date(sub.status === 'trialing' ? sub.trial_ends_at : sub.current_period_end))
@@ -108,11 +109,14 @@ export default function BillingPage() {
         <Card className="p-5">
           <p className="text-xs font-medium uppercase tracking-wide text-ink-muted">{t.billingNextCharge}</p>
           <p className="mt-1 text-lg font-semibold text-ink">
-            {billable && billing.next_charge_at
-              ? t.billingNextChargeOn.replace('{amount}', money(billing.next_charge_cents)).replace('{date}', date(billing.next_charge_at))
-              : t.billingNoNextCharge}
+            {!billable
+              ? t.billingNoNextCharge
+              : overdue
+                ? t.billingDueNow.replace('{amount}', money(billing.next_charge_cents))
+                : billing.next_charge_at
+                  ? t.billingNextChargeOn.replace('{amount}', money(billing.next_charge_cents)).replace('{date}', date(billing.next_charge_at))
+                  : t.billingNoNextCharge}
           </p>
-          {billable && <p className="text-sm text-slate-600">{money(billing.next_charge_cents)}</p>}
         </Card>
       </div>
 
