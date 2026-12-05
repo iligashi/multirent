@@ -7,6 +7,7 @@ import axios from 'axios';
 import { Plus, X, Copy, Check, LifeBuoy, Search, CreditCard } from 'lucide-react';
 import { Button, Card, Notice, PageHeader, controlClass } from '@/components/app';
 import api from '@/lib/api';
+import { downloadFile } from '@/lib/download';
 import { formatCents, formatDate } from '@/lib/utils';
 import AdminBadge from '@/components/admin/AdminBadge';
 import { useLanguageStore } from '@/stores/languageStore';
@@ -508,6 +509,15 @@ function BillingDialog({ company, canManage, onClose }: { company: PlatformCompa
 
   const complimentary = billing?.subscription.status === 'complimentary';
 
+  const downloadInvoice = async (invoiceId: string, number: string) => {
+    setError('');
+    try {
+      await downloadFile(`/platform/companies/${encodeURIComponent(company.id)}/billing/invoices/${encodeURIComponent(invoiceId)}/pdf`, `${number}.pdf`);
+    } catch {
+      setError(t.billingPdfFailed);
+    }
+  };
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
@@ -572,9 +582,16 @@ function BillingDialog({ company, canManage, onClose }: { company: PlatformCompa
                       <span className="font-medium text-ink">{invoice.number}</span>
                       <span className="text-slate-600">{formatDate(invoice.period_start)} – {formatDate(invoice.period_end)}</span>
                       <span className="tabular-nums text-slate-700">{formatCents(invoice.total_cents, invoice.currency)}</span>
-                      {invoice.status === 'paid'
-                        ? <span className="ml-auto rounded bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">{t.billingPaid}</span>
-                        : <span className="ml-auto rounded bg-red-50 px-2 py-0.5 text-xs font-medium text-red-700" title={invoice.failure_reason ?? undefined}>{t.billingFailed}</span>}
+                      <span className="ml-auto flex items-center gap-2">
+                        {invoice.status === 'paid'
+                          ? <span className="rounded bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">{t.billingPaid}</span>
+                          : <span className="rounded bg-red-50 px-2 py-0.5 text-xs font-medium text-red-700" title={invoice.failure_reason ?? undefined}>{t.billingFailed}</span>}
+                        <button type="button" onClick={() => downloadInvoice(invoice.id, invoice.number)}
+                          aria-label={t.billingInvoicePdfLabel.replace('{number}', invoice.number)}
+                          className="rounded border border-line px-2 py-0.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
+                          {t.billingInvoicePdf}
+                        </button>
+                      </span>
                     </li>
                   ))}
                 </ul>
