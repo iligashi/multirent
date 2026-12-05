@@ -7,6 +7,11 @@ export function formatPrice(price: number): string {
   }).format(price);
 }
 
+/** An amount in cents, with its currency: 6800, EUR → "68,00 €". */
+export function formatCents(cents: number, currency = 'EUR'): string {
+  return new Intl.NumberFormat('de-DE', { style: 'currency', currency }).format(cents / 100);
+}
+
 export function formatDate(date: string | Date): string {
   return new Intl.DateTimeFormat('en-GB', {
     day: '2-digit',
