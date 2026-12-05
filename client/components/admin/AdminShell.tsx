@@ -8,13 +8,14 @@ import {
   LayoutDashboard, Car, CalendarDays, Users, TrendingUp,
   FileText, Mail, Settings, ChevronsLeft, ChevronsRight,
   LogOut, Menu, X, Star, Wrench, DollarSign, Award,
-  MessageSquare, Truck, Gauge, Building2, ShieldCheck, KeyRound, ScrollText, LifeBuoy, UsersRound, MapPin,
+  MessageSquare, Truck, Gauge, Building2, ShieldCheck, KeyRound, ScrollText, LifeBuoy, UsersRound, MapPin, CreditCard,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/stores/authStore';
 import { useLanguageStore } from '@/stores/languageStore';
 import { selectBranchScoped, useStaffAccessStore } from '@/stores/staffAccessStore';
 import SupportBanner from '@/components/admin/SupportBanner';
+import BillingBanner from '@/components/admin/BillingBanner';
 import { LoadingState, MultiRentLogo, MultiRentMark } from '@/components/app';
 import type { StaffCompany } from '@/types';
 
@@ -97,6 +98,8 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   // others would answer 403. A support session always covers the whole company.
   const scoped = selectBranchScoped({ companies, companyId, supportSession });
   const canSeeSupportAccess = !scoped && !supportSession && (company?.role === 'owner' || company?.role === 'manager');
+  // MultiRent's bill is the owners' alone (billing.manage, ADR 21); never in a support session.
+  const canSeeBilling = !scoped && !supportSession && company?.role === 'owner';
   const onPlatformPage = pathname.startsWith(platformHome);
   const onCompanylessPage = onPlatformPage || pathname.startsWith(securityPage);
   const offScope = scoped && !onCompanylessPage && !branchAwarePages.some((page) => onPage(pathname, page));
@@ -166,6 +169,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
     // Owners and administrators (staff.manage); never in a support session, which the API refuses too.
     ...(canSeeSupportAccess ? [{ href: '/admin/staff', icon: UsersRound, labelKey: 'adminStaffLabel' as const }] : []),
     ...(canSeeSupportAccess ? [{ href: '/admin/support-access', icon: ShieldCheck, labelKey: 'supportAccessTitle' as const }] : []),
+    ...(canSeeBilling ? [{ href: '/admin/billing', icon: CreditCard, labelKey: 'adminBillingLabel' as const }] : []),
   ];
   const platformItems: NavItem[] = canUsePlatform
     ? [
@@ -338,6 +342,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
         </header>
 
         {supportSession && <SupportBanner session={supportSession} onEnd={endSupportSession} onExpired={leaveSupport} />}
+        {company && !onCompanylessPage && <BillingBanner companyId={company.id} isOwner={canSeeBilling} />}
 
         {/* Keyed by company: switching companies or opening a support session remounts the page, so it loads that company's data. */}
         <main key={supportSession ? `support:${supportSession.id}` : companyId ?? 'platform'} className="mx-auto w-full max-w-[1400px] p-4 lg:p-8">

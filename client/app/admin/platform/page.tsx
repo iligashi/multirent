@@ -4,14 +4,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import axios from 'axios';
-import { Plus, X, Copy, Check, LifeBuoy, Search } from 'lucide-react';
+import { Plus, X, Copy, Check, LifeBuoy, Search, CreditCard } from 'lucide-react';
 import { Button, Card, Notice, PageHeader, controlClass } from '@/components/app';
 import api from '@/lib/api';
-import { formatDate } from '@/lib/utils';
+import { formatCents, formatDate } from '@/lib/utils';
 import AdminBadge from '@/components/admin/AdminBadge';
 import { useLanguageStore } from '@/stores/languageStore';
 import { useStaffAccessStore } from '@/stores/staffAccessStore';
-import type { OwnerInvitation, PlatformCompany, SupportSession } from '@/types';
+import type { BillingOverview, OwnerInvitation, PlatformCompany, SupportSession } from '@/types';
 
 type Transition = 'activate' | 'suspend' | 'reopen' | 'close';
 
@@ -88,6 +88,7 @@ export default function PlatformCompaniesPage() {
   const [changing, setChanging] = useState<{ company: PlatformCompany; transition: Transition } | null>(null);
   const [invitation, setInvitation] = useState<OwnerInvitation | null>(null);
   const [supporting, setSupporting] = useState<PlatformCompany | null>(null);
+  const [billingOf, setBillingOf] = useState<PlatformCompany | null>(null);
 
   // Bumped after every change, which loads the list again.
   const [version, setVersion] = useState(0);
@@ -232,6 +233,13 @@ export default function PlatformCompaniesPage() {
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex flex-wrap justify-end gap-2">
+                        <button
+                          onClick={() => setBillingOf(company)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-line px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                        >
+                          <CreditCard className="h-3.5 w-3.5" aria-hidden />
+                          {t.adminBillingLabel}
+                        </button>
                         {can('platform.support.read') && (company.status === 'trial' || company.status === 'active') && (
                           <button
                             onClick={() => setSupporting(company)}
@@ -311,6 +319,10 @@ export default function PlatformCompaniesPage() {
 
       {supporting && (
         <SupportSessionDialog company={supporting} canWrite={can('platform.support.write')} onClose={() => setSupporting(null)} />
+      )}
+
+      {billingOf && (
+        <BillingDialog company={billingOf} canManage={can('platform.billing.manage')} onClose={() => setBillingOf(null)} />
       )}
     </div>
   );
@@ -472,6 +484,120 @@ function StatusDialog({
           </button>
         </div>
       </form>
+    </Dialog>
+  );
+}
+
+/**
+ * A company's MultiRent subscription as the platform sees it (ADR 21 in nexorarent-api), and the
+ * complimentary switch for platform.billing.manage: on means never charged, off starts a 14-day
+ * trial. Every switch needs a reason and is audited.
+ */
+function BillingDialog({ company, canManage, onClose }: { company: PlatformCompany; canManage: boolean; onClose: () => void }) {
+  const { t } = useLanguageStore();
+  const [billing, setBilling] = useState<BillingOverview | null>(null);
+  const [reason, setReason] = useState('');
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    api.get<BillingOverview>(`/platform/companies/${company.id}/billing`)
+      .then(({ data }) => setBilling(data))
+      .catch((err) => setError(errorMessage(err)));
+  }, [company.id]);
+
+  const complimentary = billing?.subscription.status === 'complimentary';
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    setError('');
+    try {
+      const { data } = await api.put<BillingOverview>(`/platform/companies/${company.id}/billing/complimentary`, { complimentary: !complimentary, reason });
+      setBilling(data);
+      setReason('');
+    } catch (err) {
+      setError(errorMessage(err));
+    }
+    setSaving(false);
+  };
+
+  const date = (value: string | null) => (value ? formatDate(value) : '—');
+  const sub = billing?.subscription;
+  const statusLine = sub && {
+    trialing: t.billingStatusTrialing.replace('{date}', date(sub.trial_ends_at)),
+    active: t.billingStatusActive.replace('{date}', date(sub.current_period_end)),
+    past_due: t.billingStatusPastDue.replace('{date}', date(sub.past_due_since)),
+    canceled: t.billingStatusCanceled,
+    complimentary: t.billingStatusComplimentary,
+  }[sub.status];
+  const standing = billing && {
+    ok: t.billingStandingOk,
+    grace: t.billingStandingGrace.replace('{days}', String(billing.standing.grace_days_left ?? 0)),
+    bookings_paused: t.billingStandingPaused,
+  }[billing.standing.value];
+
+  return (
+    <Dialog title={`${t.adminBillingLabel}: ${company.name}`} onClose={onClose}>
+      {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+      {!billing && !error && <p className="text-sm text-ink-muted">{t.loading}</p>}
+      {billing && sub && (
+        <>
+          {!billing.billing_on && <p className="rounded-lg bg-blue-50 px-3 py-2 text-sm text-blue-800">{t.billingOff}</p>}
+          {billing.billing_on && !billing.live && <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">{t.billingDemoNotice}</p>}
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+            <dt className="text-ink-muted">{t.billingStatus}</dt>
+            <dd className="font-medium text-ink">{statusLine}</dd>
+            <dt className="text-ink-muted">{t.billingPlan}</dt>
+            <dd className="text-ink">{billing.plan.name}</dd>
+            <dt className="text-ink-muted">{t.billingActiveBranches}</dt>
+            <dd className="text-ink">{billing.active_branches}</dd>
+            <dt className="text-ink-muted">{t.billingNextCharge}</dt>
+            <dd className="text-ink">
+              {sub.status === 'past_due' || sub.status === 'canceled'
+                ? t.billingDueNow.replace('{amount}', formatCents(billing.next_charge_cents, billing.plan.currency))
+                : billing.next_charge_at
+                ? t.billingNextChargeOn.replace('{amount}', formatCents(billing.next_charge_cents, billing.plan.currency)).replace('{date}', date(billing.next_charge_at))
+                : t.billingNoNextCharge}
+            </dd>
+          </dl>
+          <div className="space-y-1">
+            <p className="text-sm font-medium text-ink">{t.billingInvoices}</p>
+            {billing.invoices.length === 0
+              ? <p className="text-sm text-ink-muted">{t.billingNoInvoices}</p>
+              : (
+                <ul className="max-h-48 divide-y divide-line overflow-y-auto rounded-lg border border-line text-sm">
+                  {billing.invoices.map((invoice) => (
+                    <li key={invoice.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2">
+                      <span className="font-medium text-ink">{invoice.number}</span>
+                      <span className="text-slate-600">{formatDate(invoice.period_start)} – {formatDate(invoice.period_end)}</span>
+                      <span className="tabular-nums text-slate-700">{formatCents(invoice.total_cents, invoice.currency)}</span>
+                      {invoice.status === 'paid'
+                        ? <span className="ml-auto rounded bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">{t.billingPaid}</span>
+                        : <span className="ml-auto rounded bg-red-50 px-2 py-0.5 text-xs font-medium text-red-700" title={invoice.failure_reason ?? undefined}>{t.billingFailed}</span>}
+                    </li>
+                  ))}
+                </ul>
+              )}
+          </div>
+          <p className={billing.standing.value === 'ok' ? 'text-sm text-emerald-700' : 'text-sm font-medium text-red-700'}>
+            {standing}{billing.standing.may_suspend ? ` · ${t.billingMaySuspend}` : ''}
+          </p>
+          {canManage && (
+            <form onSubmit={submit} className="space-y-3 border-t border-line pt-4">
+              <label className="block space-y-1 text-sm">
+                <span className="font-medium text-slate-700">{t.reasonLabel}</span>
+                <textarea className={inputClass} rows={2} value={reason} required minLength={3} maxLength={500} onChange={(e) => setReason(e.target.value)} />
+              </label>
+              <div className="flex justify-end">
+                <Button type="submit" variant={complimentary ? 'primary' : 'secondary'} loading={saving}>
+                  {complimentary ? t.billingEndComplimentary : t.billingMakeComplimentary}
+                </Button>
+              </div>
+            </form>
+          )}
+        </>
+      )}
     </Dialog>
   );
 }

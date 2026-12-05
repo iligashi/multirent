@@ -97,6 +97,47 @@ export interface PlatformCompany {
   pending_owner_invitation: { email: string; expires_at: string } | null;
 }
 
+/** MultiRent's subscription billing of a company (ADR 21 in nexorarent-api). */
+export type BillingStandingValue = 'ok' | 'grace' | 'bookings_paused';
+
+export interface BillingInvoice {
+  id: string;
+  number: string;
+  period_start: string;
+  period_end: string;
+  branch_count: number;
+  base_price_cents: number;
+  branch_price_cents: number;
+  total_cents: number;
+  currency: string;
+  status: 'paid' | 'failed';
+  failure_reason: string | null;
+  created_at: string;
+}
+
+export interface BillingOverview {
+  billing_on: boolean;
+  provider: string | null;
+  /** False for the demo provider: no real money moves. */
+  live: boolean;
+  test_cards: ('approve' | 'decline')[];
+  plan: { name: string; currency: string; base_price_cents: number; branch_price_cents: number };
+  subscription: {
+    status: 'trialing' | 'active' | 'past_due' | 'canceled' | 'complimentary';
+    trial_ends_at: string | null;
+    current_period_start: string | null;
+    current_period_end: string | null;
+    past_due_since: string | null;
+    cancel_at_period_end: boolean;
+    card_label: string | null;
+  };
+  standing: { value: BillingStandingValue; grace_days_left: number | null; may_suspend: boolean };
+  active_branches: number;
+  next_charge_cents: number;
+  next_charge_at: string | null;
+  invoices: BillingInvoice[];
+}
+
 export interface OwnerInvitation {
   email: string;
   token: string;
