@@ -2,13 +2,60 @@
 
 ![CI](https://github.com/iligashi/multirent/actions/workflows/ci.yml/badge.svg?branch=main)
 
-MultiRent is a multi-company car rental platform. Each rental company gets its own storefront,
-where customers browse the fleet and book. Its staff run reservations, the fleet and operations
-from the admin. The MultiRent team manages companies, support sessions and the audit log from
-platform administration.
+**A multi-company car rental platform.** Every rental company gets its own branded website where
+customers find a car and book it, and a back office where its staff run bookings, the fleet,
+drivers' documents, money and the team. The MultiRent team runs the companies themselves:
+creating them, billing them and giving audited support.
 
 This repository is the Next.js web app. The API is the ASP.NET Core service in
 [multirent-api](https://github.com/iligashi/multirent-api), backed by MySQL.
+
+## Watch it
+
+| 3-minute highlights | Full walkthrough, 15 minutes, 4K |
+|---|---|
+| [![Watch the 3-minute highlights](./docs/video/thumb-highlights.jpg)](https://github.com/iligashi/multirent/releases/download/walkthrough-video/MultiRent-highlights-1080p.mp4) | [![Watch the full 15-minute walkthrough](./docs/video/thumb-full.jpg)](https://github.com/iligashi/multirent/releases/download/walkthrough-video/MultiRent-walkthrough-4K.mp4) |
+| Booking a car, how double bookings are prevented, roles, support access, the security model | A company created from nothing: owner setup, the customer website and booking, documents and scans, every back-office page, all 14 company roles, billing, two-factor sign-in, architecture and tech stack |
+
+Narrated, recorded on demo data. The videos and the [narration script](https://github.com/iligashi/multirent/releases/download/walkthrough-video/MultiRent-walkthrough-script.txt)
+are on the [walkthrough release](https://github.com/iligashi/multirent/releases/tag/walkthrough-video).
+
+## Engineering highlights
+
+- **Many companies, one database, no leaks.** Every company's data is kept apart in a shared
+  schema; the company is resolved on the server from the signed-in staff member or the store's
+  verified domain, never taken on trust from the client
+  ([ADR 2](https://github.com/iligashi/multirent-api/blob/main/docs/adr/0002-pool-tenancy.md),
+  [ADR 5](https://github.com/iligashi/multirent-api/blob/main/docs/adr/0005-tenant-resolution.md)).
+- **No double bookings.** Every write that touches a car's time takes a per-car lock and checks
+  for overlaps inside one transaction, with retry-safe requests, expiring holds on pending
+  bookings and turnaround time between rentals
+  ([ADR 13](https://github.com/iligashi/multirent-api/blob/main/docs/adr/0013-booking-concurrency.md)).
+- **Permissions, not just roles.** 14 company roles map to fine-grained permissions checked by the
+  API on every route, with branch-scoped teams
+  ([ADR 6](https://github.com/iligashi/multirent-api/blob/main/docs/adr/0006-rbac-permissions.md),
+  [ADR 18](https://github.com/iligashi/multirent-api/blob/main/docs/adr/0018-staff-branch-scopes.md)).
+- **Audited support access.** Platform staff can enter a company only through a time-limited
+  session (read or write, at most 60 minutes) with a stated reason. Every request is in the
+  audit log, and the company's owner sees each session
+  ([ADR 9](https://github.com/iligashi/multirent-api/blob/main/docs/adr/0009-platform-administration-and-support-access.md)).
+- **Private driver documents.** Licence and ID scans are re-encoded, kept in a private bucket,
+  served only through the API with `no-store`, audited on every read and deleted 90 days after
+  the rental closes
+  ([ADR 15](https://github.com/iligashi/multirent-api/blob/main/docs/adr/0015-private-document-storage.md)).
+- **Sign-in security.** Two-factor sign-in for staff (TOTP with recovery codes), rotating hashed
+  refresh tokens, and a fresh sign-in required for sensitive actions
+  ([ADR 10](https://github.com/iligashi/multirent-api/blob/main/docs/adr/0010-staff-mfa.md),
+  [ADR 19](https://github.com/iligashi/multirent-api/blob/main/docs/adr/0019-recent-sign-in-for-sensitive-actions.md)).
+- **Subscription billing** with trials, plans, invoices and PDF billing documents
+  ([ADR 21](https://github.com/iligashi/multirent-api/blob/main/docs/adr/0021-subscription-billing.md)).
+- **A live migration.** The API was moved from Express to .NET route by route with no downtime,
+  with parity tests comparing both APIs' responses in CI
+  ([migration plan](https://github.com/iligashi/multirent-api/blob/main/docs/migration-plan.md)).
+- **Decisions written down.** More than 20 [architecture decision records](https://github.com/iligashi/multirent-api/tree/main/docs/adr)
+  explain what was chosen, what was rejected and why.
+- **Tested.** Unit tests and full HTTP integration tests against real MySQL (Testcontainers) in
+  the API, Playwright browser tests here, all run in GitHub Actions.
 
 > **Status:** the project includes local development tooling and automated tests, but this
 > repository does not provision production infrastructure. Review
@@ -18,7 +65,7 @@ This repository is the Next.js web app. The API is the ASP.NET Core service in
 
 ## Product preview
 
-These screenshots were captured from the running application using local development data.
+These screenshots were captured from the running application using demo data.
 
 ### Storefront
 
@@ -32,8 +79,17 @@ These screenshots were captured from the running application using local develop
 
 ![Car details with price and booking actions](./docs/screenshots/booking.png)
 
-Admin pages are available after signing in with an authorized staff account. Admin screenshots
-are intentionally not published here because they can expose customer and reservation data.
+### Company back office
+
+![Owner dashboard with revenue, bookings and recent reservations](./docs/screenshots/admin-dashboard.jpg)
+
+![A reservation's drivers: licence and passport checks and a private document scan](./docs/screenshots/reservation-drivers.jpg)
+
+### Platform administration
+
+![Platform audit log during a read-only support session](./docs/screenshots/platform-audit.jpg)
+
+The people, bookings and documents in these images are demo data.
 
 ## Design
 
