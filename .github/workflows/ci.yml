@@ -11,8 +11,8 @@ jobs:
   client:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
@@ -61,17 +61,17 @@ jobs:
       E2E_ADMIN_PASSWORD: TestAdminPassword!2026
       SEED_ADMIN_PASSWORD: TestAdminPassword!2026
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Check out the .NET API
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: iligashi/multirent-api
           ref: main
           path: api
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           global-json-file: api/global.json
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
