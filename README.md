@@ -247,3 +247,7 @@ For the full release checklist and known limitations, read [Production operation
 4. Open a pull request. CI runs database-backed tests, browser workflows, lint/build, and dependency audits.
 
 Avoid committing credentials, customer data, local environment files, or generated test artifacts.
+
+## License
+
+Proprietary, all rights reserved: see [LICENSE](LICENSE). The code is public for reference only.
