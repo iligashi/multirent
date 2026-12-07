@@ -42,7 +42,7 @@ The MultiRent design is documented in [docs/multirent-redesign.md](./docs/multir
 - one palette (primary `#2563EB`, slate neutrals) and Inter, self-hosted;
 - a component kit in `client/components/app`;
 - the admin shell, which keeps a company's admin apart from platform administration;
-- the storefront brand config in `client/lib/brand.ts`;
+- each storefront's company profile, loaded from the API by the public layout (`client/lib/storefront.server.ts`);
 - tenant branding (`client/lib/branding.ts`), which only accepts checked colors and logos.
 
 ## What’s included

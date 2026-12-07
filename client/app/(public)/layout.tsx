@@ -3,22 +3,31 @@ import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import { ToastContainer } from '@/components/ui/Toast';
 import BrandStyle from '@/components/layout/BrandStyle';
-import { storefrontBrand } from '@/lib/brand';
+import StorefrontProvider from '@/components/layout/StorefrontProvider';
+import { getStorefrontProfile } from '@/lib/storefront.server';
 
-// The storefront's own title: absolute, so the root's "| MultiRent" template is not added twice.
-export const metadata: Metadata = {
-  title: { absolute: `${storefrontBrand.name} | Car rental in Kosovo`, template: `%s | ${storefrontBrand.name}` },
-  description: 'Car rental in Kosovo: economy, family, SUV and luxury cars. Book online with instant confirmation.',
-  keywords: 'rent a car, Drenas, Kosovo, car rental, SUV rental, luxury cars',
-};
+// The store's own title, from its company's profile: absolute, so the root's "| MultiRent"
+// template is not added twice.
+export async function generateMetadata(): Promise<Metadata> {
+  const profile = await getStorefrontProfile();
+  const where = profile.contact.city ? ` in ${profile.contact.city}` : '';
+  return {
+    title: { absolute: `${profile.name} | Car rental${where}`, template: `%s | ${profile.name}` },
+    description: profile.tagline ?? `Rent a car from ${profile.name}${where}. Book online with instant confirmation.`,
+    openGraph: { siteName: profile.name },
+  };
+}
 
-export default function PublicLayout({ children }: { children: React.ReactNode }) {
+export default async function PublicLayout({ children }: { children: React.ReactNode }) {
+  const profile = await getStorefrontProfile();
   return (
-    <BrandStyle>
-      <Navbar />
-      <main className="flex-1">{children}</main>
-      <Footer />
-      <ToastContainer />
-    </BrandStyle>
+    <StorefrontProvider profile={profile}>
+      <BrandStyle>
+        <Navbar />
+        <main className="flex-1">{children}</main>
+        <Footer />
+        <ToastContainer />
+      </BrandStyle>
+    </StorefrontProvider>
   );
 }

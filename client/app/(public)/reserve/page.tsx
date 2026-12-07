@@ -1,7 +1,8 @@
 'use client';
 
-import { storefrontBrand } from '@/lib/brand';
 import { useEffect, useRef, useState, Suspense } from 'react';
+import { useStorefront } from '@/components/layout/StorefrontProvider';
+import { whatsappHref } from '@/lib/storefrontProfile';
 import axios from 'axios';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -48,6 +49,7 @@ export default function ReservePage() {
 
 function ReserveContent() {
   const { t } = useLanguageStore();
+  const { contact } = useStorefront();
   const steps = [t.datesAndLocation, t.chooseCar, t.extras, t.yourDetailsStep, t.confirmStep];
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -163,9 +165,16 @@ function ReserveContent() {
           </p>
           <div className="flex gap-4 justify-center">
             <Button onClick={() => { store.reset(); router.push('/'); }}>{t.backToHome}</Button>
-            <a href={`${storefrontBrand.whatsappHref}?text=${encodeURIComponent(`Hi, my reservation number is ${confirmationNo}`)}`} target="_blank" rel="noopener noreferrer">
-              <Button variant="outline">{t.whatsappUs}</Button>
-            </a>
+            {whatsappHref(contact.whatsapp) && (
+              <a
+                href={whatsappHref(contact.whatsapp, `Hi, my reservation number is ${confirmationNo}`)!}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center rounded-xl border border-border bg-white px-5 py-2.5 text-sm font-semibold text-text-primary transition-colors hover:bg-bg-tertiary"
+              >
+                {t.whatsappUs}
+              </a>
+            )}
           </div>
         </motion.div>
       </div>

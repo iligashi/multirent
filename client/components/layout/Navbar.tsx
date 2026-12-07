@@ -7,7 +7,8 @@ import { Menu, X, Phone, ChevronDown, Globe, Star, CalendarCheck, LogOut } from 
 import { useAuthStore } from '@/stores/authStore';
 import { useLanguageStore } from '@/stores/languageStore';
 import StoreLogo from '@/components/ui/Logo';
-import { storefrontBrand } from '@/lib/brand';
+import { useStorefront } from '@/components/layout/StorefrontProvider';
+import { telHref } from '@/lib/storefrontProfile';
 import { cn } from '@/lib/utils';
 import api from '@/lib/api';
 
@@ -18,6 +19,8 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { user, logout } = useAuthStore();
   const { lang, setLang, t } = useLanguageStore();
+  const { contact } = useStorefront();
+  const phoneHref = telHref(contact.phone);
   // The balance of the signed-in customer; null while signed out or not loaded.
   const [loyalty, setLoyalty] = useState<{ userId: string; points: number } | null>(null);
   const loyaltyPoints = user && loyalty?.userId === user.id ? loyalty.points : null;
@@ -84,10 +87,12 @@ export default function Navbar() {
         </div>
 
         <div className="hidden items-center gap-2 lg:flex">
-          <a href={storefrontBrand.phoneHref} className="mr-1 hidden items-center gap-2 text-sm text-text-secondary transition-colors hover:text-text-primary xl:flex">
-            <Phone className="h-4 w-4" aria-hidden />
-            {storefrontBrand.phone}
-          </a>
+          {phoneHref && (
+            <a href={phoneHref} className="mr-1 hidden items-center gap-2 text-sm text-text-secondary transition-colors hover:text-text-primary xl:flex">
+              <Phone className="h-4 w-4" aria-hidden />
+              {contact.phone}
+            </a>
+          )}
           <button
             onClick={toggleLang}
             className="flex h-9 items-center gap-1.5 rounded-lg border border-border px-2.5 text-xs font-semibold uppercase text-text-secondary transition-colors hover:bg-bg-tertiary hover:text-text-primary"
@@ -191,9 +196,11 @@ export default function Navbar() {
             ) : (
               <Link href="/auth/login" onClick={() => setMobileOpen(false)} className="rounded-lg px-3 py-2.5 text-text-secondary hover:bg-bg-tertiary">{t.login}</Link>
             )}
-            <a href={storefrontBrand.phoneHref} className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-text-secondary hover:bg-bg-tertiary">
-              <Phone className="h-4 w-4" aria-hidden />{storefrontBrand.phone}
-            </a>
+            {phoneHref && (
+              <a href={phoneHref} className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-text-secondary hover:bg-bg-tertiary">
+                <Phone className="h-4 w-4" aria-hidden />{contact.phone}
+              </a>
+            )}
             <Link href="/reserve" onClick={() => setMobileOpen(false)} className="mt-2 rounded-lg bg-accent py-3 text-center font-semibold text-white">
               {t.reserveNow}
             </Link>

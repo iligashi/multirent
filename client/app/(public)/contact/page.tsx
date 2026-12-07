@@ -1,17 +1,47 @@
 'use client';
 
-import { storefrontBrand } from '@/lib/brand';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { MapPin, Phone, Mail, MessageCircle, Send } from 'lucide-react';
+import { MapPin, Phone, Mail, MessageCircle, Send, Clock, ExternalLink } from 'lucide-react';
 import api from '@/lib/api';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 import { toast } from '@/components/ui/Toast';
 import { useLanguageStore } from '@/stores/languageStore';
+import { useStorefront } from '@/components/layout/StorefrontProvider';
+import { fullAddress, mapsHref, telHref, whatsappHref } from '@/lib/storefrontProfile';
+import type { Branch } from '@/types';
+
+const actionClass =
+  'flex flex-1 items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition-colors';
 
 export default function ContactPage() {
   const { t } = useLanguageStore();
+  const profile = useStorefront();
+  const { contact, hours } = profile;
+  const address = fullAddress(profile);
+  const phoneHref = telHref(contact.phone);
+  const chatHref = whatsappHref(contact.whatsapp, t.whatsappGreeting);
+  const [branches, setBranches] = useState<Branch[]>([]);
+
+  useEffect(() => {
+    api.get('/branches').then((r) => setBranches(r.data.branches ?? [])).catch(() => {});
+  }, []);
+
+  const details = [
+    address && { icon: MapPin, title: t.ourOffice, detail: address, href: mapsHref(address) },
+    phoneHref && { icon: Phone, title: t.phone, detail: contact.phone, href: phoneHref },
+    contact.email && { icon: Mail, title: t.email, detail: contact.email, href: `mailto:${contact.email}` },
+    (hours.weekday || hours.weekend) && {
+      icon: Clock,
+      title: t.workingHours,
+      detail: [hours.weekday && `${t.weekdays}: ${hours.weekday}`, hours.weekend && `${t.weekends}: ${hours.weekend}`]
+        .filter(Boolean)
+        .join(' · '),
+      href: null,
+    },
+  ].filter((item): item is { icon: typeof MapPin; title: string; detail: string; href: string | null } => Boolean(item));
+  const hasInfo = details.length > 0 || branches.length > 0 || Boolean(chatHref || phoneHref);
   const [form, setForm] = useState({ name: '', email: '', phone: '', subject: '', message: '' });
   const [loading, setLoading] = useState(false);
   const [phoneError, setPhoneError] = useState('');
@@ -49,61 +79,82 @@ export default function ContactPage() {
           <p className="text-accent text-sm font-semibold mb-3">{t.contactUs}</p>
           <h1 className="font-semibold tracking-tight text-4xl text-text-primary mb-4">{t.getInTouch}</h1>
           <p className="text-text-secondary max-w-xl mx-auto">
-            {t.contactSubtitle}
+            {profile.name} · {t.contactSubtitle}
           </p>
         </motion.div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+        <div className={hasInfo ? 'grid grid-cols-1 lg:grid-cols-2 gap-12' : 'mx-auto max-w-2xl'}>
           {/* Contact Info */}
-          <div className="space-y-6">
-            {[
-              { icon: MapPin, title: t.ourOffice, detail: storefrontBrand.address },
-              { icon: Phone, title: t.phone, detail: storefrontBrand.phone },
-              { icon: Mail, title: t.email, detail: storefrontBrand.email },
-            ].map(item => (
+          <div className={hasInfo ? 'space-y-6' : 'hidden'}>
+            {details.map(item => (
               <div key={item.title} className="flex items-start gap-4 p-5 bg-white border border-border rounded-2xl shadow-sm">
                 <div className="w-10 h-10 bg-accent/10 rounded-lg flex items-center justify-center shrink-0">
-                  <item.icon className="w-5 h-5 text-accent" />
+                  <item.icon className="w-5 h-5 text-accent" aria-hidden />
                 </div>
                 <div>
                   <p className="text-text-primary font-medium">{item.title}</p>
-                  <p className="text-text-secondary text-sm">{item.detail}</p>
+                  {item.href ? (
+                    <a
+                      href={item.href}
+                      {...(item.href.startsWith('https:') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                      className="text-text-secondary text-sm hover:text-accent"
+                    >
+                      {item.detail}
+                    </a>
+                  ) : (
+                    <p className="text-text-secondary text-sm">{item.detail}</p>
+                  )}
                 </div>
               </div>
             ))}
 
             {/* Quick action buttons */}
-            <div className="flex gap-4">
-              <a
-                href={`${storefrontBrand.whatsappHref}?text=${encodeURIComponent("Hi, I'd like to rent a car")}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex-1"
-              >
-                <Button variant="outline" size="lg" className="w-full">
-                  <MessageCircle className="w-4 h-4 mr-2" /> WhatsApp
-                </Button>
-              </a>
-              <a href={storefrontBrand.phoneHref} className="flex-1">
-                <Button variant="secondary" size="lg" className="w-full">
-                  <Phone className="w-4 h-4 mr-2" /> {t.callUs}
-                </Button>
-              </a>
-            </div>
+            {(chatHref || phoneHref) && (
+              <div className="flex gap-4">
+                {chatHref && (
+                  <a href={chatHref} target="_blank" rel="noopener noreferrer" className={`${actionClass} border border-border bg-white text-text-primary hover:bg-bg-tertiary`}>
+                    <MessageCircle className="w-4 h-4" aria-hidden /> WhatsApp
+                  </a>
+                )}
+                {phoneHref && (
+                  <a href={phoneHref} className={`${actionClass} bg-accent text-white hover:bg-accent-hover`}>
+                    <Phone className="w-4 h-4" aria-hidden /> {t.callUs}
+                  </a>
+                )}
+              </div>
+            )}
 
-            {/* Map */}
-            <div className="aspect-video bg-white border border-border rounded-2xl shadow-sm overflow-hidden">
-              <iframe
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d23478.84825498741!2d20.879!3d42.627!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x13538c4bbd9b0b4d%3A0x3e1b6e68e4481e6a!2sDrenas%2C%20Kosovo!5e0!3m2!1sen!2s!4v1700000000000"
-                width="100%"
-                height="100%"
-                style={{ border: 0 }}
-                allowFullScreen
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                title="Drenas, Kosovo"
-              />
-            </div>
+            {/* The company's own pickup locations, each with a map link. */}
+            {branches.length > 0 && (
+              <div className="bg-white border border-border rounded-2xl shadow-sm p-5">
+                <h2 className="text-text-primary font-semibold mb-4">{t.whereToFindUs}</h2>
+                <ul className="divide-y divide-border">
+                  {branches.map((branch) => {
+                    const where = [branch.address, branch.city].filter(Boolean).join(', ');
+                    const query = branch.lat != null && branch.lng != null ? `${branch.lat},${branch.lng}` : where || branch.name;
+                    return (
+                      <li key={branch.id} className="flex items-start justify-between gap-4 py-3 first:pt-0 last:pb-0">
+                        <div className="flex items-start gap-3">
+                          <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden />
+                          <div>
+                            <p className="text-sm font-medium text-text-primary">{branch.name}</p>
+                            {where && <p className="text-sm text-text-secondary">{where}</p>}
+                          </div>
+                        </div>
+                        <a
+                          href={mapsHref(query)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-accent hover:underline"
+                        >
+                          {t.openInMaps} <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
           </div>
 
           {/* Contact Form */}
