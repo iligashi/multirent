@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useId } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
+import { useLanguageStore } from '@/stores/languageStore';
 
 interface ModalProps {
   isOpen: boolean;
@@ -13,14 +14,22 @@ interface ModalProps {
 }
 
 export default function Modal({ isOpen, onClose, title, children, maxWidth = 'max-w-lg' }: ModalProps) {
+  const { t } = useLanguageStore();
+  const titleId = useId();
+
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
+    if (!isOpen) return;
+    document.body.style.overflow = 'hidden';
+    // Escape closes the dialog, as screen reader and keyboard users expect.
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
       document.body.style.overflow = '';
-    }
-    return () => { document.body.style.overflow = ''; };
-  }, [isOpen]);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [isOpen, onClose]);
 
   return (
     <AnimatePresence>
@@ -34,6 +43,9 @@ export default function Modal({ isOpen, onClose, title, children, maxWidth = 'ma
             onClick={onClose}
           />
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={title ? titleId : undefined}
             initial={{ opacity: 0, scale: 0.95, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
@@ -42,9 +54,9 @@ export default function Modal({ isOpen, onClose, title, children, maxWidth = 'ma
           >
             {title && (
               <div className="flex items-center justify-between p-6 border-b border-border">
-                <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
-                <button onClick={onClose} className="p-1 hover:bg-bg-tertiary rounded-lg transition-colors">
-                  <X className="w-5 h-5 text-text-secondary" />
+                <h2 id={titleId} className="text-lg font-semibold tracking-tight">{title}</h2>
+                <button type="button" onClick={onClose} aria-label={t.close} className="p-1 hover:bg-bg-tertiary rounded-lg transition-colors">
+                  <X className="w-5 h-5 text-text-secondary" aria-hidden />
                 </button>
               </div>
             )}
