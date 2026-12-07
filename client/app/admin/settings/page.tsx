@@ -50,6 +50,8 @@ export default function AdminSettingsPage() {
     facebook: '',
     instagram: '',
     tiktok: '',
+    tagline: '',
+    about: '',
   });
 
   useEffect(() => {
@@ -70,6 +72,8 @@ export default function AdminSettingsPage() {
           facebook: settingText(s.facebook),
           instagram: settingText(s.instagram),
           tiktok: settingText(s.tiktok),
+          tagline: settingText(s.storefront_tagline),
+          about: settingText(s.storefront_about),
         });
         setTurnaround(String(Number(decodeSetting(s.turnaround_minutes)) || 0));
         setScansEnabled(decodeSetting(s.document_scans_enabled) === true);
@@ -99,6 +103,8 @@ export default function AdminSettingsPage() {
         facebook: company.facebook,
         instagram: company.instagram,
         tiktok: company.tiktok,
+        storefront_tagline: company.tagline,
+        storefront_about: company.about,
         // Sent as a number: the API refuses anything but a whole number of minutes.
         turnaround_minutes: turnaround.trim() === '' ? 0 : Number(turnaround),
         // A boolean: the API refuses "true" as text.
@@ -200,6 +206,23 @@ export default function AdminSettingsPage() {
           <div>
             <label className={labelClass}>{t.city}</label>
             <input className={inputClass} value={company.city} onChange={e => setCompany(c => ({ ...c, city: e.target.value }))} />
+          </div>
+        </div>
+      </div>
+
+      {/* Storefront text: shown on the company's public site (home, about, footer). */}
+      <div className="bg-card rounded-xl border border-line shadow-sm p-6">
+        <h2 className="text-base font-semibold text-ink mb-1">{t.storefrontText}</h2>
+        <p className="text-sm text-slate-500 mb-5">{t.storefrontTextHint}</p>
+        <div className="space-y-5">
+          <div>
+            <label htmlFor="storefront-tagline" className={labelClass}>{t.storefrontTagline}</label>
+            <input id="storefront-tagline" className={inputClass} maxLength={160} value={company.tagline} onChange={e => setCompany(c => ({ ...c, tagline: e.target.value }))} />
+          </div>
+          <div>
+            <label htmlFor="storefront-about" className={labelClass}>{t.storefrontAbout}</label>
+            <textarea id="storefront-about" rows={6} className={inputClass} maxLength={2000} value={company.about} onChange={e => setCompany(c => ({ ...c, about: e.target.value }))} />
+            <p className="mt-1 text-xs text-slate-500 tabular-nums">{company.about.length}/2000</p>
           </div>
         </div>
       </div>

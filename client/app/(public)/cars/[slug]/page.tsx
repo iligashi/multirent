@@ -9,7 +9,8 @@ import {
 } from 'lucide-react';
 import api from '@/lib/api';
 import Button from '@/components/ui/Button';
-import { storefrontBrand } from '@/lib/brand';
+import { useStorefront } from '@/components/layout/StorefrontProvider';
+import { whatsappHref } from '@/lib/storefrontProfile';
 import CarCard from '@/components/cars/CarCard';
 import { formatPrice, formatDate } from '@/lib/utils';
 import { useLanguageStore } from '@/stores/languageStore';
@@ -17,6 +18,7 @@ import type { Car } from '@/types';
 
 export default function CarDetailPage() {
   const { t } = useLanguageStore();
+  const { contact } = useStorefront();
   const { slug } = useParams<{ slug: string }>();
   const [car, setCar] = useState<Car | null>(null);
   const [similarCars, setSimilarCars] = useState<Car[]>([]);
@@ -240,15 +242,16 @@ export default function CarDetailPage() {
                 </Button>
               </Link>
 
-              <a
-                href={`${storefrontBrand.whatsappHref}?text=${encodeURIComponent(`${t.interestedInRenting} ${car.brand} ${car.model}`)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Button variant="outline" size="lg" className="w-full">
-                  <MessageCircle className="w-4 h-4 mr-2" /> WhatsApp
-                </Button>
-              </a>
+              {car && whatsappHref(contact.whatsapp) && (
+                <a
+                  href={whatsappHref(contact.whatsapp, `${t.interestedInRenting} ${car.brand} ${car.model}`)!}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-white px-5 py-3 text-sm font-semibold text-text-primary transition-colors hover:bg-bg-tertiary"
+                >
+                  <MessageCircle className="w-4 h-4" aria-hidden /> WhatsApp
+                </a>
+              )}
             </div>
           </div>
         </div>

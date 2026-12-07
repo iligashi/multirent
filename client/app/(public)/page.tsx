@@ -10,7 +10,8 @@ import {
 import api from '@/lib/api';
 import CarCard from '@/components/cars/CarCard';
 import { useLanguageStore } from '@/stores/languageStore';
-import { storefrontBrand } from '@/lib/brand';
+import { useStorefront } from '@/components/layout/StorefrontProvider';
+import { telHref } from '@/lib/storefrontProfile';
 import type { Car, Branch } from '@/types';
 
 const categories = ['economy', 'compact', 'sedan', 'suv', 'luxury', 'van', 'sports'] as const;
@@ -19,6 +20,8 @@ const heroImage = 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?
 
 export default function HomePage() {
   const { t } = useLanguageStore();
+  const profile = useStorefront();
+  const phoneHref = telHref(profile.contact.phone);
   const router = useRouter();
   const [featuredCars, setFeaturedCars] = useState<Car[] | null>(null);
   const [locations, setLocations] = useState<Branch[]>([]);
@@ -61,12 +64,12 @@ export default function HomePage() {
           <div>
             <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-accent/20 bg-accent/5 px-3 py-1 text-xs font-semibold text-accent">
               <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden />
-              {t.premiumCarRental}
+              {profile.name}
             </p>
             <h1 className="text-4xl font-semibold leading-[1.1] tracking-tight text-text-primary sm:text-5xl lg:text-6xl">
               {t.heroHeadline}
             </h1>
-            <p className="mt-5 max-w-xl text-lg text-text-secondary">{t.heroLead}</p>
+            <p className="mt-5 max-w-xl text-lg text-text-secondary">{profile.tagline ?? t.heroLead}</p>
 
             <form onSubmit={search} className="mt-8 rounded-2xl border border-border bg-white p-2 shadow-lg shadow-slate-900/5 sm:flex sm:items-center sm:gap-2">
               <label className="flex flex-1 items-center gap-2 px-3 py-2">
@@ -220,9 +223,11 @@ export default function HomePage() {
               <Link href="/reserve" className="inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-accent-hover">
                 {t.reserveNow} <ArrowRight className="h-4 w-4" aria-hidden />
               </Link>
-              <a href={storefrontBrand.phoneHref} className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10">
-                <Phone className="h-4 w-4" aria-hidden /> {storefrontBrand.phone}
-              </a>
+              {phoneHref && (
+                <a href={phoneHref} className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10">
+                  <Phone className="h-4 w-4" aria-hidden /> {profile.contact.phone}
+                </a>
+              )}
             </div>
           </div>
         </div>
